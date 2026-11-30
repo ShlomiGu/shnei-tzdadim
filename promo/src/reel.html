@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --bg:#F6F2F4; --ink:#241821; --muted:#776A73;
+  --gold:#9A7426; --gold2:#D9B568;
+  --groom:#22686C; --groom2:#7CC6C1;
+  --bride:#B2486A; --bride2:#F09DB6;
+  --dark:#140F16; --dark2:#1E1720; --dark3:#281F2B;
+  --fd:"Frank Ruhl Libre",serif; --fb:"Rubik",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--dark)}
+body{font-family:var(--fb);color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.abs{position:absolute}
+.center{left:0;right:0;text-align:center}
+.emo{font-family:"Noto Color Emoji";}
+.h1{font-family:var(--fd);font-weight:900;line-height:1.08;letter-spacing:-1px}
+.h2{font-family:var(--fb);font-weight:800;line-height:1.15}
+
+/* photo tiles */
+.tile{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 18px 50px rgb(0 0 0/.35)}
+.tile .ph{position:absolute;inset:0}
+.tile .bk{position:absolute;border-radius:50%;filter:blur(6px);opacity:.55}
+.tile .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Noto Color Emoji"}
+.lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.lockbadge{background:rgb(20 15 22/.55);border:2px solid rgb(255 255 255/.35);color:#fff;border-radius:999px;padding:14px 30px;font-weight:700;font-size:34px;display:flex;gap:12px;align-items:center;backdrop-filter:blur(4px)}
+
+/* phone */
+.phone{position:absolute;background:var(--dark2);border-radius:70px;border:10px solid #3a2d3d;box-shadow:0 40px 120px rgb(0 0 0/.6);overflow:hidden}
+.notch{position:absolute;top:18px;left:50%;width:190px;height:44px;margin-left:-95px;background:#000;border-radius:30px}
+.bubble{position:absolute;border-radius:36px;padding:28px 32px;font-size:38px;font-weight:500;line-height:1.3}
+.chip{position:absolute;display:flex;align-items:center;gap:18px;padding:26px 40px;border-radius:999px;font-size:48px;font-weight:700;white-space:nowrap}
+.card{position:absolute;left:90px;right:90px;background:#fff;border-radius:40px;padding:34px 40px;display:flex;gap:34px;align-items:center;box-shadow:0 20px 60px rgb(36 24 33/.12);color:var(--ink)}
+.card .ic{width:130px;height:130px;border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:72px;flex:none;font-family:"Noto Color Emoji"}
+.card .t{font-size:52px;font-weight:800;line-height:1.1}
+.card .s{font-size:34px;color:var(--muted);margin-top:10px;font-weight:400}
+.conf{position:absolute;width:22px;height:34px;border-radius:5px}
+.progress{position:absolute;top:0;right:0;height:10px;background:linear-gradient(90deg,var(--bride),var(--gold2),var(--groom2))}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1 hook -->
+  <div class="scene" id="s1">
+    <div class="abs" id="s1glow" style="inset:0;background:radial-gradient(900px 900px at 50% 58%,rgb(178 72 106/.35),transparent 70%)"></div>
+    <div class="abs center h1" id="s1a" style="top:190px;font-size:96px">החברות של הכלה<br>שלחו לחתן <span style="color:var(--bride2)">את זה</span> <span class="emo">👀</span></div>
+    <div class="abs center h1" id="s1b" style="top:190px;font-size:96px;opacity:0">והוא לא יראה את זה<br><span style="color:var(--gold2)">עד החופה</span> <span class="emo">😅</span></div>
+    <div class="abs" id="s1card" style="left:150px;top:600px;width:780px;height:1000px;border-radius:46px;background:var(--dark2);border:2px solid #3a2d3d;box-shadow:0 40px 120px rgb(0 0 0/.55);overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:130px;display:flex;align-items:center;gap:22px;padding:0 36px;border-bottom:2px solid #352a37">
+        <div style="width:72px;height:72px;border-radius:22px;background:var(--bride);display:flex;align-items:center;justify-content:center;font-size:40px" class="emo">👰</div>
+        <div><div style="font-size:36px;font-weight:700">טיזר מחבורת הכלה</div><div style="font-size:28px;color:#A99BA6">עכשיו · שני צדדים</div></div>
+      </div>
+      <div id="s1tile" style="position:absolute;top:160px;left:30px;right:30px;bottom:150px"></div>
+      <div style="position:absolute;bottom:40px;left:36px;right:36px;font-size:36px;color:#F3ECF1">״אתם לא מוכנים למה שראינו עכשיו״ <span class="emo">🔥</span></div>
+    </div>
+  </div>
+
+  <!-- S2 split -->
+  <div class="scene" id="s2">
+    <div class="abs" id="s2r" style="top:0;bottom:0;right:0;width:540px;background:linear-gradient(180deg,#1d5357,#163234)"></div>
+    <div class="abs" id="s2l" style="top:0;bottom:0;left:0;width:540px;background:linear-gradient(180deg,#8d3553,#3B1C27)"></div>
+    <div class="abs h2" id="s2lr" style="top:170px;right:0;width:540px;text-align:center;font-size:58px">חבורת החתן <span class="emo">🤵</span></div>
+    <div class="abs h2" id="s2ll" style="top:170px;left:0;width:540px;text-align:center;font-size:58px">חבורת הכלה <span class="emo">👰</span></div>
+    <div class="abs" id="s2cr" style="top:255px;right:0;width:540px;text-align:center;font-size:44px;font-weight:500;color:#DCEDEC"></div>
+    <div class="abs" id="s2cl" style="top:255px;left:0;width:540px;text-align:center;font-size:44px;font-weight:500;color:#F8E1E8"></div>
+    <div id="s2tiles"></div>
+    <div class="abs" id="s2lock" style="left:440px;top:860px;width:200px;height:200px;border-radius:50%;background:var(--dark);border:6px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:96px" ><span class="emo">🔒</span></div>
+    <div class="abs center h1" id="s2t" style="top:1360px;font-size:84px;text-shadow:0 6px 30px rgb(0 0 0/.6)">כל צד מצלם לעצמו.<br><span style="font-family:var(--fb);font-weight:700;font-size:56px;color:#F1DCA8">הצד השני לא רואה כלום.</span></div>
+  </div>
+
+  <!-- S3 teasers -->
+  <div class="scene" id="s3">
+    <div class="abs center h1" id="s3t" style="top:120px;font-size:88px">שולחים טיזרים<br><span style="color:var(--gold2)">מטושטשים</span> <span class="emo">🤫</span></div>
+    <div class="phone" id="s3p" style="left:150px;top:420px;width:780px;height:1500px">
+      <div class="notch"></div>
+      <div style="position:absolute;top:96px;left:0;right:0;text-align:center;font-size:40px;font-weight:700">טיזרים מהצד השני</div>
+      <div style="position:absolute;top:156px;left:0;right:0;text-align:center;font-size:28px;color:#A99BA6">התמונות נחשפות במלואן בחופה</div>
+      <div id="s3feed"></div>
+    </div>
+  </div>
+
+  <!-- S4 countdown -->
+  <div class="scene" id="s4">
+    <div class="abs" id="s4glow" style="inset:0;background:radial-gradient(700px 700px at 50% 50%,rgb(217 181 104/.28),transparent 70%)"></div>
+    <div class="abs center h2" id="s4lab" style="top:250px;font-size:56px;color:#A99BA6;font-weight:500">עד החשיפה</div>
+    <div id="s4chips"></div>
+    <div class="abs center h1" id="s4n" style="top:560px;font-size:620px;line-height:1;color:var(--gold2)">3</div>
+  </div>
+
+  <!-- S5 reveal -->
+  <div class="scene" id="s5" style="background:var(--bg)">
+    <div id="s5tiles"></div>
+    <div class="abs" id="s5veil" style="inset:0;background:radial-gradient(ellipse 760px 620px at 50% 50%,rgb(246 242 244/.97) 0%,rgb(246 242 244/.93) 50%,rgb(246 242 244/0) 80%)"></div>
+    <svg class="abs" id="s5rings" style="left:340px;top:610px" width="400" height="300" viewBox="0 0 400 300">
+      <g id="ringB"><circle cx="150" cy="150" r="105" fill="none" stroke="#B2486A" stroke-width="24"/></g>
+      <g id="ringG"><circle cx="250" cy="150" r="105" fill="none" stroke="#22686C" stroke-width="24"/></g>
+      <rect id="dia" x="137" y="23" width="26" height="26" fill="#9A7426" transform="rotate(45 150 36)"/>
+    </svg>
+    <div class="abs center h1" id="s5t" style="top:930px;font-size:120px;color:var(--ink)">בחופה.<br>הכל נחשף. <span class="emo">💥</span></div>
+    <div class="abs center h2" id="s5c" style="top:1230px;font-size:52px;color:var(--ink);font-weight:700"></div>
+    <div id="s5emo"></div>
+    <div id="conf"></div>
+    <div class="abs" id="flash" style="inset:0;background:#fff;opacity:0"></div>
+  </div>
+
+  <!-- S6 features -->
+  <div class="scene" id="s6" style="background:var(--bg)">
+    <div class="abs center h1" id="s6t" style="top:170px;font-size:92px;color:var(--ink)">וכל מה שצריך<br>ליום עצמו <span class="emo">✨</span></div>
+    <div class="card" id="c0" style="top:560px"><div class="ic" style="background:#F4EAD4">🪄</div><div><div class="t">לו״ז שה-AI בונה לכם</div><div class="s">שעת החופה והאולם, וזהו</div></div></div>
+    <div class="card" id="c1" style="top:800px"><div class="ic" style="background:#DCEDEC">🎯</div><div><div class="t">משימות צילום לחבורה</div><div class="s">עם נקודות. מי ינצח?</div></div></div>
+    <div class="card" id="c2" style="top:1040px"><div class="ic" style="background:#F8E1E8">🎬</div><div><div class="t">סרטון סיכום עם מוזיקה</div><div class="s">מוכן לוואטסאפ ולסטורי</div></div></div>
+    <div class="card" id="c3" style="top:1280px"><div class="ic" style="background:#EFE8EC">📲</div><div><div class="t">QR לשולחנות</div><div class="s">גם האורחים מצלמים לאלבום</div></div></div>
+  </div>
+
+  <!-- S7 end -->
+  <div class="scene" id="s7" style="background:radial-gradient(1200px 1200px at 50% 40%,#fff,var(--bg) 70%)">
+    <svg class="abs" id="s7rings" style="left:290px;top:330px" width="500" height="380" viewBox="0 0 400 300">
+      <circle id="e1" cx="150" cy="160" r="105" fill="none" stroke="#B2486A" stroke-width="22" stroke-dasharray="660" stroke-dashoffset="660" transform="rotate(-90 150 160)"/>
+      <circle id="e2" cx="250" cy="160" r="105" fill="none" stroke="#22686C" stroke-width="22" stroke-dasharray="660" stroke-dashoffset="660" transform="rotate(90 250 160)"/>
+      <rect id="e3" x="137" y="33" width="26" height="26" fill="#9A7426" transform="rotate(45 150 46)" opacity="0"/>
+    </svg>
+    <div class="abs center h1" id="s7n" style="top:730px;font-size:190px;color:var(--ink);font-weight:700">שני צדדים</div>
+    <div class="abs center" id="s7tag" style="top:960px;font-size:50px;color:var(--muted);line-height:1.4">צלמו בשקט. שלחו טיזרים.<br><b style="color:var(--ink)">הכל נחשף בחופה.</b></div>
+    <div class="abs" id="s7cta" style="left:130px;right:130px;top:1180px;height:140px;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:50px;font-weight:700">תייגו מישהו שמתחתן <span class="emo">💍</span></div>
+    <div class="abs center" id="s7dl" style="top:1370px;font-size:42px;color:var(--gold);font-weight:700">חפשו ״שני צדדים״ · קישור בביו</div>
+    <div class="abs center" id="s7cr" style="top:1470px;font-size:24px;color:#9a8e97;direction:ltr">Music: "Paradise Found" Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+  </div>
+
+  <div class="progress" id="prog"></div>
+</div>
+
+<script>
+const BEAT = 60/105;           // 0.5714s
+const B = n => +(n*BEAT).toFixed(4);
+const T = { s1:0, s1b:B(5), s2:B(8), s3:B(13), s4:B(18), reveal:B(23), s6:B(33), s7:B(42), end:31 };
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,d)=>clamp((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
+
+// ---------- photo tiles ----------
+const PHOTOS = [
+  {e:"🤵🍾", a:"#2b6f72", b:"#0f2e30", side:"g"},
+  {e:"👰💐", a:"#d46b8c", b:"#5a2035", side:"b"},
+  {e:"💍",   a:"#c9a14e", b:"#3a2a10", side:"g"},
+  {e:"👗✨", a:"#e7a3b8", b:"#7a3350", side:"b"},
+  {e:"🕺🎉", a:"#3f8f8a", b:"#13383a", side:"g"},
+  {e:"💄🪞", a:"#c0567a", b:"#3b1426", side:"b"},
+  {e:"👞👔", a:"#4a7d80", b:"#1a3436", side:"g"},
+  {e:"🥂",   a:"#e0bf73", b:"#5a4212", side:"b"},
+  {e:"📸😂", a:"#5aa7a1", b:"#173c3e", side:"g"},
+  {e:"💃🌸", a:"#e690ab", b:"#6a2741", side:"b"},
+  {e:"🚗💨", a:"#2f6d70", b:"#0e2729", side:"g"},
+  {e:"👠💎", a:"#d17895", b:"#4a1a2c", side:"b"},
+  {e:"🤝🥹", a:"#7ab8b3", b:"#1d4648", side:"g"},
+  {e:"💐🤍", a:"#efb8c9", b:"#8a3d5a", side:"b"},
+  {e:"🎩😎", a:"#357a7d", b:"#102a2c", side:"g"},
+  {e:"👯‍♀️🎀", a:"#de8ca6", b:"#5e2139", side:"b"},
+];
+function tile(ph, w, h, seed){
+  const r=rnd(seed*97+13), d=document.createElement('div');
+  d.className='tile'; d.style.width=w+'px'; d.style.height=h+'px';
+  let bk='';
+  for(let i=0;i<7;i++){const s=(0.25+r()*0.5)*w;bk+=`<div class="bk" style="width:${s}px;height:${s}px;left:${r()*w-s/2}px;top:${r()*h-s/2}px;background:radial-gradient(circle,rgb(255 255 255/.55),transparent 65%)"></div>`;}
+  const fs=Math.min(w,h)*(ph.e.length>3?0.36:0.5);
+  d.innerHTML=`<div class="ph" style="background:radial-gradient(120% 90% at 30% 20%,${ph.a},${ph.b})"></div>${bk}<div class="em" style="font-size:${fs}px">${ph.e}</div>`;
+  return d;
+}
+
+// S1 tile
+const s1t=tile(PHOTOS[3],720,690,1); s1t.style.left='0';s1t.style.top='0';s1t.style.boxShadow='none';
+s1t.querySelector('.em').style.fontSize='300px';
+const lk=document.createElement('div');lk.className='lock';lk.innerHTML='<div class="lockbadge"><span class="emo">🔒</span> נפתח בחופה</div>';
+const s1wrap=document.createElement('div');s1wrap.style.cssText='position:absolute;inset:0;overflow:hidden;border-radius:28px';
+s1wrap.appendChild(s1t);$('s1tile').appendChild(s1wrap);$('s1tile').appendChild(lk);
+
+// S2 tiles: 2 cols x 3 rows each side
+const s2tiles=[];
+['g','b'].forEach((side,si)=>{
+  const list=PHOTOS.filter(x=>x.side===side);
+  for(let i=0;i<6;i++){
+    const col=i%2,row=Math.floor(i/2);
+    const x=(si===0?540:0)+40+col*240, y=360+row*300;
+    const el=tile(list[i%list.length],220,270,i+si*10);
+    el.style.left=x+'px';el.style.top=y+'px';
+    $('s2tiles').appendChild(el);
+    s2tiles.push({el,t:T.s2+0.15+ (i*2+si)*0.19});
+  }
+});
+
+// S3 feed bubbles
+const feed=[
+  {side:'b',txt:'אתם לא מוכנים למה שראינו עכשיו 🔥',ph:[1,3],t:T.s3+0.35,y:240},
+  {side:'g',txt:'ניחוש: מה הוא לובש? 😏',ph:[6],t:T.s3+1.45,y:700},
+  {side:'b',txt:'מישהו פה כבר מתרגש… 🥹',ph:[],t:T.s3+2.15,y:1100},
+];
+const s3els=feed.map((f,i)=>{
+  const w=document.createElement('div');
+  w.style.cssText=`position:absolute;top:${f.y}px;${f.side==='b'?'left:34px':'right:34px'};width:560px`;
+  const tag=f.side==='b'?'<span style="color:#F09DB6;font-weight:700;font-size:28px">חבורת הכלה</span>':'<span style="color:#7CC6C1;font-weight:700;font-size:28px">חבורת החתן</span>';
+  let html=`<div style="margin-bottom:10px">${tag}</div><div class="bubble" style="position:relative;background:${f.side==='b'?'#3B1C27':'#163234'};border:2px solid ${f.side==='b'?'#B2486A':'#22686C'}">${f.txt.replace(/([\u{1F300}-\u{1FAFF}])/gu,'<span class="emo">$1</span>')}</div>`;
+  w.innerHTML=html;
+  if(f.ph.length){
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:16px;margin-top:16px;position:relative;height:250px';
+    f.ph.forEach((k,j)=>{const t=tile(PHOTOS[k],f.ph.length>1?270:300,250,k+40);t.style.position='relative';t.style.flex='none';t.style.filter='blur(16px)';const box=document.createElement('div');box.style.cssText='position:relative;border-radius:28px;overflow:hidden;width:'+(f.ph.length>1?270:300)+'px;height:250px';box.appendChild(t);const l=document.createElement('div');l.className='lock';l.innerHTML='<span class="emo" style="font-size:64px">🔒</span>';box.appendChild(l);row.appendChild(box);});
+    w.appendChild(row);
+  }
+  $('s3feed').appendChild(w);return {el:w,t:f.t,side:f.side};
+});
+
+// S4 chips
+const chips=[['🚗','יצאנו לדרך','#163234','#7CC6C1'],['🏛️','הגענו לאולם','#3B1C27','#F09DB6'],['💍','מוכנים לחופה','#3A2F19','#F1DCA8']];
+const s4c=chips.map((c,i)=>{const d=document.createElement('div');d.className='chip';d.style.background=c[2];d.style.color=c[3];d.style.border='3px solid '+c[3]+'55';d.innerHTML=`<span class="emo">${c[0]}</span>${c[1]}`;d.style.top=(420+i*170)+'px';$('s4chips').appendChild(d);return d});
+
+// S5 mosaic 4x5
+const s5tiles=[];
+for(let i=0;i<20;i++){
+  const col=i%4,row=Math.floor(i/4);
+  const ph=PHOTOS[(i*5+row)%16];
+  const el=tile(ph,245,330,i+200);
+  el.style.left=(30+col*258)+'px';el.style.top=(130+row*345)+'px';
+  el.style.border='6px solid '+(ph.side==='g'?'#22686C':'#B2486A');
+  $('s5tiles').appendChild(el);
+  const dist=Math.hypot(col-1.5,row-2);
+  s5tiles.push({el,d:dist});
+}
+// confetti
+const cr=rnd(7), CONF=[];
+const cc=['#B2486A','#22686C','#D9B568','#F09DB6','#7CC6C1','#ffffff'];
+for(let i=0;i<120;i++){const d=document.createElement('div');d.className='conf';d.style.background=cc[i%cc.length];$('conf').appendChild(d);
+  const ang=cr()*Math.PI*2, sp=900+cr()*1500;
+  CONF.push({d,vx:Math.cos(ang)*sp*0.8,vy:Math.sin(ang)*sp-900,rot:cr()*720,vr:(cr()-.5)*1400,s:.6+cr()*.8,del:cr()*0.12});}
+// reaction emojis
+const EM=['😍','😭','🤯','❤️','😂','🥹','🔥','😱'];const er=rnd(3);
+const s5e=[];for(let i=0;i<18;i++){const d=document.createElement('div');d.className='abs emo';d.textContent=EM[i%EM.length];d.style.fontSize=(80+er()*60)+'px';$('s5emo').appendChild(d);s5e.push({d,x:60+er()*900,t:T.reveal+3.0+er()*2.2,sp:500+er()*300,w:er()*6});}
+
+// ---------- render ----------
+function show(id,t,a,b,fade=0.12){const el=$(id);let o=0;if(t>=a&&t<b){o=Math.min(p(t,a,fade), t>b-fade?1-p(t,b-fade,fade):1)}el.style.opacity=o;el.style.display=o>0?'block':'none';return o>0}
+function popIn(el,t,a,d=0.35,from=0.5){const k=p(t,a,d);const s=from+(1-from)*back(k);el.style.opacity=clamp(k*3);el.style.transform=`scale(${k>0?s:from})`;}
+
+function render(t){
+  $('prog').style.width=(t/T.end*1080)+'px';
+  $('prog').style.opacity=t<T.s7?1:0;
+  // S1
+  if(show('s1',t,T.s1,T.s2,0.001)){
+    const k=p(t,0,0.45);
+    $('s1card').style.transform=`translateY(${(1-eo(k))*700}px) rotate(${(1-eo(k))*-6}deg)`;
+    popIn($('s1a'),t,0.05,0.4,0.7); if(t>=T.s1b) $('s1a').style.opacity=1-p(t,T.s1b,0.1);
+    const kb=p(t,T.s1b,0.35); $('s1b').style.opacity=clamp(kb*3); $('s1b').style.transform=`scale(${0.7+0.3*back(kb)})`;
+    // blur breathes, never resolves
+    const bl=26+Math.sin(t*5)*3; s1t.style.filter=`blur(${bl}px) saturate(1.2)`; s1t.style.transform=`scale(${1.15+t*0.02})`;
+    // shake on "won't see"
+    const sh=t>T.s1b&&t<T.s1b+0.4?Math.sin(t*90)*14*(1-p(t,T.s1b,0.4)):0;
+    lk.style.transform=`translateX(${sh}px) scale(${1+0.06*Math.max(0,Math.sin((t)*Math.PI*2/BEAT))})`;
+    $('s1glow').style.opacity=0.7+0.3*Math.sin(t*4);
+  }
+  // S2
+  if(show('s2',t,T.s2,T.s3,0.001)){
+    const k=eo(p(t,T.s2,0.4));
+    $('s2r').style.transform=`translateX(${(1-k)*540}px)`; $('s2l').style.transform=`translateX(${-(1-k)*540}px)`;
+    $('s2lr').style.opacity=k;$('s2ll').style.opacity=k;
+    s2tiles.forEach(o=>popIn(o.el,t,o.t,0.32,0.3));
+    const nr=Math.floor(clamp((t-T.s2-0.2)/2.4)*47), nl=Math.floor(clamp((t-T.s2-0.3)/2.4)*63);
+    $('s2cr').innerHTML=`<span class="emo">📸</span> ${nr} תמונות`; $('s2cl').innerHTML=`<span class="emo">📸</span> ${nl} תמונות`;
+    popIn($('s2lock'),t,T.s2+0.5,0.4,0.2);
+    popIn($('s2t'),t,T.s2+B(2),0.4,0.7);
+  }
+  // S3
+  if(show('s3',t,T.s3,T.s4,0.001)){
+    const k=eo(p(t,T.s3,0.45));
+    $('s3p').style.transform=`translateY(${(1-k)*1200}px)`;
+    popIn($('s3t'),t,T.s3,0.35,0.7);
+    s3els.forEach(o=>{const kk=p(t,o.t,0.35);o.el.style.opacity=clamp(kk*3);o.el.style.transform=`translateX(${(o.side==='b'?-1:1)*(1-back(kk))*120}px) scale(${0.85+0.15*back(kk)})`;});
+  }
+  // S4
+  if(show('s4',t,T.s4,T.reveal,0.001)){
+    $('s4lab').style.opacity=p(t,T.s4,0.2);
+    s4c.forEach((c,i)=>{const a=T.s4+i*BEAT*0.5;const kk=p(t,a,0.3);c.style.left=(540-c.offsetWidth/2+(1-eo(kk))*800)+'px';c.style.opacity=clamp(kk*2)*(1-p(t,T.s4+B(2)-0.1,0.15));});
+    const n=$('s4n'); const beats=[B(20),B(21),B(22)];
+    let idx=-1;beats.forEach((b,i)=>{if(t>=b)idx=i});
+    if(idx<0){n.style.opacity=0}else{const kk=p(t,beats[idx],0.3);n.textContent=3-idx;n.style.opacity=1-0.3*p(t,beats[idx]+0.3,0.27);n.style.transform=`scale(${1.6-0.6*eo(kk)})`;}
+    const sw=p(t,B(21.6),B(23)-B(21.6));
+    $('s4glow').style.opacity=0.3+sw*1.2; $('s4glow').style.transform=`scale(${1+sw*0.8})`;
+    $('stage').style.transform=`translate(${Math.sin(t*120)*sw*sw*10}px,${Math.cos(t*97)*sw*sw*10}px)`;
+  } else $('stage').style.transform='';
+  // S5 reveal
+  if(show('s5',t,T.reveal,T.s6,0.001)){
+    const r=t-T.reveal;
+    $('flash').style.opacity=1-p(r,0,0.35);
+    s5tiles.forEach(o=>{const kk=eo(p(r,0.05+o.d*0.12,0.7));o.el.style.filter=`blur(${(1-kk)*34}px)`;o.el.style.transform=`scale(${1.08-0.08*kk+0.015*Math.sin(r*2+o.d)})`;});
+    const kr=eio(p(r,0,0.45));
+    $('ringB').setAttribute('transform',`translate(${-(1-kr)*300} 0)`);$('ringG').setAttribute('transform',`translate(${(1-kr)*300} 0)`);
+    $('dia').style.opacity=p(r,0.4,0.15);
+    const pr=1+0.08*Math.max(0,Math.sin(r*Math.PI*2/BEAT));
+    $('s5rings').style.transform=`scale(${pr})`;
+    popIn($('s5t'),t,T.reveal+0.25,0.4,0.6);
+    $('s5veil').style.opacity=p(r,0.2,0.4);
+    const cnt=Math.floor(eo(p(r,B(3),1.4))*247);
+    $('s5c').style.opacity=p(r,B(3),0.2);
+    $('s5c').innerHTML=`<span style="background:#fff;border-radius:999px;padding:18px 40px;box-shadow:0 10px 30px rgb(36 24 33/.12)">${cnt} תמונות נפתחו לשני הצדדים</span>`;
+    CONF.forEach(c=>{const tt=Math.max(0,r-c.del);const x=540+c.vx*tt*0.55, y=860+c.vy*tt*0.55+ 900*tt*tt; c.d.style.transform=`translate(${x}px,${y}px) rotate(${c.rot+c.vr*tt}deg) scale(${c.s})`;c.d.style.opacity=r<c.del?0:1;});
+    s5e.forEach(e=>{const tt=t-e.t;if(tt<0){e.d.style.opacity=0;return}e.d.style.opacity=clamp(tt*4)*(1-p(tt,1.6,0.5));e.d.style.transform=`translate(${e.x+Math.sin(tt*3+e.w)*40}px,${1800-tt*e.sp}px)`;});
+  }
+  // S6
+  if(show('s6',t,T.s6,T.s7,0.001)){
+    popIn($('s6t'),t,T.s6,0.35,0.7);
+    [0,1,2,3].forEach(i=>{const a=T.s6+B(1)+i*B(2);const kk=p(t,a,0.4);const c=$('c'+i);c.style.opacity=clamp(kk*3);c.style.transform=`translateX(${-(1-back(kk))*700}px)`;
+      c.querySelector('.ic').style.transform=`scale(${1+0.12*Math.max(0,Math.sin((t-a)*Math.PI*2/BEAT))*(t>a?1:0)})`;});
+  }
+  // S7
+  if(show('s7',t,T.s7,99,0.25)){
+    const r=t-T.s7;
+    $('e1').setAttribute('stroke-dashoffset',660*(1-eio(p(r,0.1,0.9))));
+    $('e2').setAttribute('stroke-dashoffset',660*(1-eio(p(r,0.25,0.9))));
+    $('e3').setAttribute('opacity',p(r,1.0,0.2));
+    popIn($('s7n'),t,T.s7+0.5,0.45,0.7);
+    $('s7tag').style.opacity=p(r,1.1,0.4);$('s7tag').style.transform=`translateY(${(1-eo(p(r,1.1,0.4)))*40}px)`;
+    popIn($('s7cta'),t,T.s7+1.8,0.4,0.6);
+    if(r>2.2){$('s7cta').style.transform=`scale(${1+0.035*Math.max(0,Math.sin((t)*Math.PI*2/BEAT))})`}
+    $('s7dl').style.opacity=p(r,2.4,0.4);
+    $('s7cr').style.opacity=p(r,2.6,0.4);
+  }
+}
+window.render=render; window.T=T;
+document.fonts.ready.then(()=>{window.READY=true});
+</script>
+</body>
+</html>
