@@ -152,7 +152,7 @@ const PLAN={
  p8:{bg:'ph/10.jpg',z:[1.08,1.16],clk:'13:05',cap:'ושישתגעו'},
  p9:{ui:'duo',clk:'14:40',cap:'ובין המלווים למלוות?',capY:1500},
  p10:{bg:'ph/62.jpg',blur:1,ui:'esc',clk:'14:40',cap:'<b>ערוץ משלכם</b>, בלי החתן והכלה',capY:1330},
- p11:{bg:'ph/44.jpg',z:[1.04,1.1],clk:'14:40',cap:'ככה שתי החבורות מכירות<br><b>עוד לפני החופה</b>'},
+ p11:{bg:'ph/44.jpg',pos:'15% 60%',z:[1.0,1.04],clk:'14:40',cap:'ככה שתי החבורות מכירות<br><b>עוד לפני החופה</b>',capY:1610},
  p12:{clip:'couch',n:96,z:[1.0,1.05],ui:'task',uiDisp:'flex',clk:'16:10',cap:'משימות צילום <b>עם נקודות</b>'},
  p13:{bg:'ph/21.jpg',z:[1.06,1.12],ui:'score',clk:'16:10',cap:'מי תנצח, <b>הכלה או החתן?</b>'},
  p14:{clip:'dj',n:60,slow:0.6,z:[1.0,1.05],clk:'18:30',cap:'גם <b>האורחים</b> מצלמים'},
@@ -186,7 +186,7 @@ async function render(t){
   const hasBg=!!(pl.bg||pl.clip); show('bgL',hasBg); show('shade',hasBg&&!pl.ui?.startsWith?.('end'));
   if(hasBg){const src=pl.bg||clipSrc(pl,t,a);const bg=$('bg'),bgb=$('bgb');await setImg(bg,src);
     if(pl.fit){await setImg(bgb,src);bgb.style.display='block';bg.style.objectFit='contain';}else{bgb.style.display='none';bg.style.objectFit='cover';}
-    const z=pl.z||[1.1,1.14];bg.style.transform=`scale(${z[0]+(z[1]-z[0])*eio(k)})`;
+    bg.style.objectPosition=pl.pos||'50% 50%';const z=pl.z||[1.1,1.14];bg.style.transform=`scale(${z[0]+(z[1]-z[0])*eio(k)})`;
     bg.style.filter=pl.blur?'blur(22px) brightness(.5)':pl.dim?`brightness(${1-0.45*k})`:'';}
   // overlays
   OVER.forEach(id=>{const on=pl.ui===id||(id==='hook'&&pl.ui==='hook');$(id).style.display=on?(pl.uiDisp||'block'):'none';});
