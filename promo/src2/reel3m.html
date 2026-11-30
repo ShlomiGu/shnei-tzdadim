@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#F6F2F4;--ink:#241821;--muted:#776A73;--gold:#D9B568;--groom:#22686C;--bride:#B2486A;--dark:#140F16}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+body{font-family:"Rubik",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}.L{position:absolute;inset:0;overflow:hidden}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 45%}
+/* one type system */
+.title{font-weight:700;font-size:92px;line-height:1.08;letter-spacing:-1px;text-align:center;text-shadow:0 2px 24px rgb(0 0 0/.45)}
+.label{display:inline-flex;align-items:center;gap:18px;font-weight:500;font-size:40px;letter-spacing:.5px;color:#fff;text-shadow:0 2px 16px rgb(0 0 0/.5)}
+.label i{display:inline-block;width:18px;height:18px;border-radius:50%}
+#cap{position:absolute;left:90px;right:90px;top:1290px;text-align:center;font-weight:700;font-size:60px;line-height:1.25;color:#fff;
+  text-shadow:0 2px 3px rgb(0 0 0/.45),0 4px 28px rgb(0 0 0/.55)}
+#cap b{font-weight:700;color:var(--gold)}
+.half{position:absolute;top:0;bottom:0;width:540px;overflow:hidden}
+.half img{position:absolute;left:-80px;top:-80px;width:700px;height:2080px;object-fit:cover;filter:blur(40px) saturate(1.1) brightness(.8)}
+.ico{stroke:#fff;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.note{position:absolute;left:70px;right:70px;top:300px;background:rgb(245 245 247/.9);color:#111;border-radius:40px;padding:28px 32px;display:flex;gap:26px;align-items:center;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+.note .th{width:150px;height:150px;border-radius:22px;overflow:hidden;flex:none}
+.note .th img{width:100%;height:100%;object-fit:cover;filter:blur(12px);transform:scale(1.3)}
+.tile{position:absolute;overflow:hidden;background:#222}
+.tile img{width:100%;height:100%;object-fit:cover}
+.feat{position:absolute;left:110px;right:110px;display:flex;align-items:center;gap:36px;padding:34px 0;border-top:2px solid rgb(255 255 255/.25)}
+.feat svg{flex:none}
+.feat .t{font-weight:700;font-size:56px;line-height:1.1}
+.feat .s{font-weight:400;font-size:36px;color:rgb(255 255 255/.75);margin-top:8px}
+</style></head><body>
+<div class="L" id="stage">
+  <div class="L" id="bgL"><img id="bg" class="full"></div>
+  <div class="L" id="shade" style="background:linear-gradient(180deg,rgb(0 0 0/.45),transparent 22%,transparent 50%,rgb(0 0 0/.6))"></div>
+
+  <div class="abs title" id="hook" style="left:0;right:0;top:200px">כלה לעתיד?<br>זה בשבילך</div>
+  <div class="abs" id="lblB" style="left:0;right:0;top:190px;text-align:center"><span class="label"><i style="background:#F09DB6"></i>חבורת הכלה</span></div>
+  <div class="abs" id="lblG" style="left:0;right:0;top:190px;text-align:center"><span class="label"><i style="background:#7CC6C1"></i>חבורת החתן</span></div>
+
+  <div class="L" id="split">
+    <div class="half" id="hg" style="right:0;background:var(--groom)"><img src="ph/49.jpg"><div class="L" style="background:rgb(34 104 108/.35)"></div></div>
+    <div class="half" id="hb" style="left:0;background:var(--bride)"><img src="ph/51.jpg"><div class="L" style="background:rgb(178 72 106/.35)"></div></div>
+    <div class="abs" style="left:540px;top:0;bottom:0;width:2px;background:rgb(255 255 255/.5)"></div>
+    <div class="abs" style="right:0;width:540px;top:190px;text-align:center"><span class="label"><i style="background:#7CC6C1"></i>חבורת החתן</span></div>
+    <div class="abs" style="left:0;width:540px;top:190px;text-align:center"><span class="label"><i style="background:#F09DB6"></i>חבורת הכלה</span></div>
+    <svg class="abs" id="lock" style="left:470px;top:790px" width="140" height="140" viewBox="0 0 140 140">
+      <circle cx="70" cy="70" r="66" fill="rgb(20 15 22/.55)" stroke="rgb(255 255 255/.6)" stroke-width="3"/>
+      <rect class="ico" x="44" y="64" width="52" height="40" rx="8"/><path class="ico" d="M54 64v-12a16 16 0 0 1 32 0v12"/>
+    </svg>
+    <div class="note" id="note"><div class="th"><img src="ph/52.jpg"></div>
+      <div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:30px;color:#6b6b70;font-weight:500"><span>טיזר מחבורת הכלה</span><span>עכשיו</span></div>
+      <div style="font-size:42px;font-weight:500;margin-top:10px;line-height:1.25">״אתם לא מוכנים למה שראינו עכשיו״</div></div></div>
+  </div>
+
+  <div class="L" id="reveal" style="background:#000">
+    <div id="mosaic"></div>
+    <div class="L" id="scrim" style="background:radial-gradient(ellipse 700px 420px at 50% 50%,rgb(0 0 0/.62),rgb(0 0 0/0) 100%)"></div>
+    <div class="abs title" id="rt" style="left:0;right:0;top:860px;font-size:110px">הכל נחשף</div>
+    <div class="L" id="flash" style="background:#fff"></div>
+  </div>
+
+  <div class="L" id="feat">
+    <div class="abs title" id="fh" style="left:0;right:0;top:300px;font-size:84px">ויש גם</div>
+    <div class="feat" id="f0" style="top:560px">
+      <svg width="110" height="110" viewBox="0 0 110 110"><rect class="ico" x="14" y="22" width="82" height="74" rx="12" stroke="#D9B568"/><path class="ico" d="M14 44h82M36 12v18M74 12v18M34 62h14M34 78h28" stroke="#D9B568"/></svg>
+      <div><div class="t">לו״ז שה-AI בונה לכם</div><div class="s">רק שעת החופה והאולם</div></div></div>
+    <div class="feat" id="f1" style="top:790px">
+      <svg width="110" height="110" viewBox="0 0 110 110"><rect class="ico" x="10" y="30" width="90" height="64" rx="12" stroke="#D9B568"/><path class="ico" d="M38 30l8-14h18l8 14" stroke="#D9B568"/><circle class="ico" cx="55" cy="62" r="18" stroke="#D9B568"/></svg>
+      <div><div class="t">משימות צילום לחברות</div><div class="s">עם נקודות, מי תנצח?</div></div></div>
+    <div class="feat" id="f2" style="top:1020px;border-bottom:2px solid rgb(255 255 255/.25)">
+      <svg width="110" height="110" viewBox="0 0 110 110"><rect class="ico" x="10" y="20" width="90" height="70" rx="12" stroke="#D9B568"/><path d="M47 40v30l26-15z" fill="#D9B568"/></svg>
+      <div><div class="t">סרטון סיכום עם מוזיקה</div><div class="s">מוכן לסטורי ולוואטסאפ</div></div></div>
+  </div>
+
+  <div class="L" id="end" style="background:var(--bg)">
+    <img class="abs" id="mwrap" src="anim/0001.png" style="left:140px;top:128px;width:800px;height:800px">
+    <div class="abs" id="en" style="left:0;right:0;top:740px;text-align:center;font-family:'Bona Nova',serif;font-size:176px;font-weight:400;color:var(--ink)">שני צדדים</div>
+    <div class="abs" id="et" style="left:0;right:0;top:960px;text-align:center;font-size:44px;font-weight:400;color:var(--muted);line-height:1.45">צלמו בשקט. שלחו טיזרים.<br><span style="color:var(--ink);font-weight:500">הכל נחשף בחופה.</span></div>
+    <div class="abs" id="ec" style="left:0;right:0;top:1180px;text-align:center"><span style="display:inline-block;padding:30px 64px;border-radius:999px;background:var(--ink);color:#fff;font-size:46px;font-weight:500">שלחי לחברה שמתחתנת</span></div>
+    <div class="abs" id="ed" style="left:0;right:0;top:1350px;text-align:center;font-size:38px;color:#9A7426;font-weight:500">הקישור בביו</div>
+    <div class="abs" id="ecr" style="left:0;right:0;top:1450px;text-align:center;font-size:24px;color:#9a8e97;direction:ltr">Music: Paradise Found by Kevin MacLeod (incompetech.com), CC BY 4.0</div>
+  </div>
+
+  <div id="cap"></div>
+</div>
+<script>
+const V=0.3, R=18.94, END=33.0;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,d)=>clamp((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+function vis(id,on){$(id).style.display=on?'block':'none'}
+// clean entrance: fade + small rise
+function rise(el,t,a,d=0.4,dy=30){const k=eo(p(t,a,d));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*dy}px)`;}
+
+const SHOTS=[
+ [0,3.4,'ph/42.jpg',1.04,1.12],
+ [3.4,4.3,'ph/19.jpg',1.06,1.12],
+ [4.3,5.2,'ph/76.jpg',1.06,1.12],
+ [5.2,6.0,'ph/64.jpg',1.06,1.12],
+ [6.0,7.25,{clip:'dress',n:90},1.0,1.05],
+ [7.25,8.1,'ph/table.jpg',1.04,1.1],
+ [8.1,9.1,{clip:'dj',n:60},1.0,1.04],
+ [9.1,9.95,'ph/77.jpg',1.04,1.1],
+ [9.95,12.6,{clip:'couch',n:96},1.0,1.06],
+ [17.05,R,{clip:'bride',n:72},1.0,1.15],
+ [20.85,27.15,{clip:'lift',n:210},1.0,1.08],
+];
+const CAPS=[
+ [0.16,3.04,'רגע, כלות, <b>תקשיבו</b>'],
+ [3.28,6.76,'ביום החתונה, החברות שלך<br>מצלמות אותך מתארגנת'],
+ [7.44,10.0,'והחברים של החתן?<br>מצלמים אותו'],
+ [10.1,12.1,'נגיד, <b>מתעלף על הספה</b>'],
+ [12.32,14.9,'אף צד לא רואה<br>את התמונות של הצד השני'],
+ [15.0,16.8,'רק <b>טיזרים מטושטשים</b>'],
+ [16.96,18.6,'ואז, בחופה'],
+];
+// reveal mosaic: 3 cols x 5 rows, full bleed with thin gaps
+const MOS=['ph/42.jpg','ph/table.jpg','ph/76.jpg','ph/77.jpg','ph/19.jpg','ph/10.jpg','ph/64.jpg','ph/25.jpg','ph/75.jpg','ph/43.jpg','ph/21.jpg','ph/14.jpg','ph/49.jpg','ph/11.jpg','ph/62.jpg'];
+const mt=[],G=6,CW=(1080-2*G)/3,RH=(1920-4*G)/5;
+MOS.forEach((src,i)=>{const c=i%3,r=Math.floor(i/3);const d=document.createElement('div');d.className='tile';
+  Object.assign(d.style,{left:(c*(CW+G))+'px',top:(r*(RH+G))+'px',width:CW+'px',height:RH+'px'});
+  d.innerHTML=`<img src="${src}">`;$('mosaic').appendChild(d);mt.push({d,img:d.firstChild,dist:Math.hypot(c-1,r-2)});});
+
+const bg=$('bg');
+async function setBg(src){if(bg.dataset.src!==src){bg.dataset.src=src;bg.src=src;}await bg.decode().catch(()=>{});}
+
+async function render(t){
+  const s=SHOTS.find(s=>t>=s[0]&&t<s[1]);
+  vis('bgL',!!s);vis('shade',!!s);
+  if(s){const k=(t-s[0])/(s[1]-s[0]);let src=s[2];
+    if(typeof src!=='string'){const f=Math.min(src.n,1+Math.floor((t-s[0])*30));src=`clips/${src.clip}/${String(f).padStart(4,'0')}.jpg`;}
+    await setBg(src);
+    bg.style.transform=`scale(${s[3]+(s[4]-s[3])*eio(k)})`;
+    let f='';
+    if(s[0]===17.05){const d=p(t,17.05,R-17.05);f=`brightness(${1-0.4*d})`;}
+    if(s[0]===20.85)f='brightness(.42)';
+    bg.style.filter=f;}
+  vis('hook',t<3.4); if(t<3.4){rise($('hook'),t,0.1,0.5);if(t>3.2)$('hook').style.opacity=1-p(t,3.2,0.2);}
+  vis('lblB',t>=3.4&&t<7.25); if(t>=3.4)rise($('lblB'),t,3.4,0.35,16);
+  vis('lblG',t>=7.25&&t<12.6); if(t>=7.25)rise($('lblG'),t,7.25,0.35,16);
+  const sp=t>=12.6&&t<17.05; vis('split',sp);
+  if(sp){const k=eo(p(t,12.6,0.5));$('hg').style.transform=`translateX(${(1-k)*540}px)`;$('hb').style.transform=`translateX(${-(1-k)*540}px)`;
+    const kl=eo(p(t,13.0,0.4));$('lock').style.opacity=kl;
+    const kn=eo(p(t,14.9,0.45));$('note').style.opacity=kn;$('note').style.transform=`translateY(${-(1-kn)*80}px)`;}
+  const rv=t>=R&&t<20.85; vis('reveal',rv);
+  if(rv){const r=t-R;$('flash').style.opacity=0.85*(1-p(r,0,0.3));
+    mt.forEach(o=>{const k=eo(p(r,0.05+o.dist*0.08,0.55));o.img.style.filter=`blur(${(1-k)*34}px)`;o.img.style.transform=`scale(${1.12-0.1*k+0.02*r})`;});
+    rise($('rt'),t,R+0.35,0.45,20);$('scrim').style.opacity=p(r,0.3,0.4);}
+  const ft=t>=20.85&&t<27.15; vis('feat',ft);
+  if(ft){rise($('fh'),t,20.95,0.4,20);[21.54,23.74,25.26].forEach((a,i)=>rise($('f'+i),t,a,0.45,40));
+    if(t>26.9)$('feat').style.opacity=1-p(t,26.9,0.25);else $('feat').style.opacity=1;}
+  const en=t>=27.15; vis('end',en);
+  if(en){const r=t-27.15;$('end').style.opacity=eo(p(r,0,0.35));
+    {const e=eo(p(r,0.1,1.0));const fr=r<1.1?37:Math.min(78,37+Math.floor((r-1.1)*30));const src='anim/'+String(fr).padStart(4,'0')+'.png';const im=$('mwrap');if(im.dataset.s!==src){im.dataset.s=src;im.src=src;}await im.decode().catch(()=>{});im.style.opacity=eo(p(r,0.1,0.6));im.style.transformOrigin='50% 60%';im.style.transform=`translateY(${(1-e)*60}px) scale(${0.86+0.14*e}) rotate(${(1-e)*-7}deg)`;}
+    rise($('en'),t,27.6,0.6,24);rise($('et'),t,28.2,0.5,20);rise($('ec'),t,28.9,0.5,20);rise($('ed'),t,29.6,0.5,16);$('ecr').style.opacity=p(r,2.6,0.5);}
+  const c=CAPS.find(c=>t>=c[0]+V-0.05&&t<c[1]+V+0.15), cap=$('cap');
+  if(c){if(cap.dataset.k!==c[2]){cap.innerHTML=c[2];cap.dataset.k=c[2];}cap.style.opacity=eo(p(t,c[0]+V-0.05,0.15));}else cap.style.opacity=0;
+}
+window.render=render;
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(()=>{window.READY=true});
+</script></body></html>
