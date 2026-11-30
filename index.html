@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400&family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one phone column — translucent sticky header, cards on a warm-lilac ground, fixed tab bar with a raised camera button.
    Each side has its own colour (groom = deep teal, bride = rose); shared moments are antique gold. */
@@ -31,6 +31,7 @@
   --veil:#EDE5EA; --lace:#D9CDD4; --ok:#2E7D4F; --ok-soft:#DDF0E3; --scrim:rgb(20 12 18 / .55); --glass:rgb(246 242 244 / .82);
   --shadow:0 1px 2px rgb(36 24 33 / .05), 0 8px 24px rgb(36 24 33 / .07);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
+  --f-brand:"Bona Nova","Frank Ruhl Libre","Times New Roman",serif;
   --f-body:"Rubik","Assistant","Arial Hebrew",system-ui,-apple-system,sans-serif;
   --r:22px; --r-s:14px;
   color-scheme:light;
@@ -72,7 +73,7 @@ p{margin:0}
   background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .brand-mark{width:36px;height:22px;flex:none}
-.brand-name{font-family:var(--f-display);font-weight:500;font-size:23px;line-height:1;white-space:nowrap}
+.brand-name{font-family:var(--f-brand);font-weight:400;font-size:24px;line-height:1;white-space:nowrap}
 .side-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--me-soft);color:var(--me);white-space:nowrap}
 .side-pill i{width:7px;height:7px;border-radius:50%;background:var(--me)}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none}
@@ -2992,7 +2993,7 @@ function vTeasers() {
 function bare(html) { const app = $("#app"); app.classList.add("bare"); delete app.dataset.side; app.innerHTML = html; window.scrollTo(0, 0); }
 function renderLanding() {
   bare(`<div class="screen">
-    <div style="text-align:center">${ringsSvg(0.35)}<h1 class="big-title" style="margin-top:8px">שני צדדים</h1>
+    <div style="text-align:center">${ringsSvg(0.35)}<h1 class="big-title" style="margin-top:8px;font-family:var(--f-brand);font-weight:400">שני צדדים</h1>
       <p class="lede" style="margin-top:10px">אפליקציה ליום החתונה. חבורת החתן וחבורת הכלה מצלמות כל אחת לעצמה, שולחות טיזרים, והכל נחשף בחופה.</p></div>
     <div class="feats">
       <div class="feat"><span class="fi" style="color:var(--groom)">${ic("lock", 20)}</span><span><b>כל צד והאלבום שלו</b><span>רק החבורה שלכם רואה את מה שאתם מעלים</span></span></div>
@@ -3192,7 +3193,7 @@ async function tableCard() {
   await img.decode(); x.drawImage(img, (W0 - 640) / 2, 690, 640, 640);
   x.fillStyle = "#241821"; x.font = '500 52px "Rubik", sans-serif'; x.fillText("סרקו עם המצלמה של הטלפון", W0 / 2, 1430);
   x.font = '400 40px "Rubik", sans-serif'; x.fillStyle = "#6E6068"; x.fillText(`או הקלידו את הקוד ${fmtCode(W().guest_code || W().my_code)}`, W0 / 2, 1500);
-  x.font = '500 34px "Frank Ruhl Libre", serif'; x.fillStyle = "#9A7426"; x.fillText("שני צדדים", W0 / 2, 1640);
+  x.font = '400 36px "Bona Nova", "Frank Ruhl Libre", serif'; x.fillStyle = "#9A7426"; x.fillText("שני צדדים", W0 / 2, 1640);
   const blob = await toBlob(c, "image/png", 1);
   return new File([blob], `qr-${coupleName("groom")}-${coupleName("bride")}.png`.replace(/\s+/g, "_"), { type: "image/png" });
 }
