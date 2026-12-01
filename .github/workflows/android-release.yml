@@ -13,7 +13,9 @@ on:
         options: [internal, production]
         default: internal
 
-concurrency: { group: android-${{ github.ref }}, cancel-in-progress: false }
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
