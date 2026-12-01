@@ -16,7 +16,8 @@ _tok = {"v": None}
 
 # product id -> (Hebrew title, Hebrew description, price in ILS micros)
 PRODUCTS = {
-    "com.shneitzdadim.app.pass": ("החבילה המלאה לחתונה", "עוד 10GB והאלבום נשמר לתמיד, לכל החתונה", 99_900_000),
+    "com.shneitzdadim.app.pass": ("החבילה המלאה לחתונה", "צילומים בלי הגבלה והאלבום נשמר לתמיד", 99_900_000),
+    "com.shneitzdadim.app.pass129": ("החבילה המלאה לחתונה", "צילומים בלי הגבלה והאלבום נשמר לתמיד", 129_900_000),
     "com.shneitzdadim.app.keep": ("שמירת האלבום לתמיד", "התמונות המקוריות לא עוברות לארכיון", 59_900_000),
     "com.shneitzdadim.app.storage5": ("עוד 5GB לחתונה", "עוד מקום לתמונות ולסרטונים של החתונה", 29_900_000),
 }
