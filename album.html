@@ -45,7 +45,9 @@ footer a { color: inherit; }
 const SB = "https://yexzrxygjzzgsweiaqcm.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlleHpyeHlnanp6Z3N3ZWlhcWNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODk0NzksImV4cCI6MjEwOTI2NTQ3OX0.oxbOFBA4XqjFJ4-WsBSNyh-60_4Rm8Me8CVxzpPKrJY";
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(jpg|webp|mp4|mov|webm)$/;
-const pub = p => PATH_RE.test(p || "") ? `${SB}/storage/v1/object/public/photos/${p}` : "";
+// originals of albums kept forever move to cold storage after a year: their path starts with "c/" and they load through the cold function
+const pub = p => /^c\//.test(p || "") ? (PATH_RE.test(p.slice(2)) ? `${SB}/functions/v1/cold/${p.slice(2)}` : "")
+  : PATH_RE.test(p || "") ? `${SB}/storage/v1/object/public/photos/${p}` : "";
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
 const fail = t => { $("#hd").innerHTML = `<div class="msg">${esc(t)}</div>`; };

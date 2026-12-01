@@ -24,3 +24,20 @@ supabase functions deploy ai-plan --project-ref yexzrxygjzzgsweiaqcm
 - `pg_cron` מריץ בדיקה מהירה כל שעה (בדקה 41) ובדיקה מלאה כל לילה ב-04:41.
 - שגיאות מהאפליקציה נשמרות ב-`app_events` דרך `log_client_error` (עד 300 בשעה).
 - התראות במייל: `.github/workflows/monitor.yml` בודק כל שעה ונכשל כשיש בעיה. צריך להוסיף ב-GitHub סוד בשם `MONITOR_KEY`.
+
+## אחסון ארכיון (Backblaze B2)
+שנה אחרי החתונה, הקבצים המקוריים של אלבום שנשמר לתמיד עוברים מ-Supabase ל-B2, שזול בערך פי 3. התמונות המוקטנות נשארות ב-Supabase.
+- המעבר נעשה בפונקציה `purge`, שרצה כל יום. היא מעתיקה, בודקת שהגודל זהה, משנה את הנתיב ל-`c/…`, ורק אז מוחקת מ-Supabase. עד 400MB בכל ריצה.
+- הפונקציה `cold` מגישה קובץ מהארכיון. היא מפנה לקישור חתום ל-B2 שתקף לשעה, והדלי נשאר פרטי.
+- מחיקת חשבון מוחקת גם את הקבצים שב-B2.
+
+הגדרה, פעם אחת:
+1. נכנסים ל-backblaze.com, פותחים חשבון B2 ובוחרים אזור **EU Central**.
+2. **Buckets ← Create a Bucket:** דלי פרטי (Private) עם **Default Encryption: Enable**, למשל בשם `shnei-tzdadim-cold`.
+3. בהגדרות הדלי, **CORS Rules:** מסמנים "Share everything in this bucket with all HTTPS origins" (נדרש להורדת ZIP מהאתר).
+4. **Application Keys ← Add a New Application Key:** גישה רק לדלי הזה, Read and Write.
+5. ב-Supabase ← Edge Functions ← Secrets מוסיפים:
+   - `B2_KEY_ID`: ה-keyID של המפתח
+   - `B2_APP_KEY`: ה-applicationKey
+   - `B2_BUCKET`: שם הדלי
+   - `B2_ENDPOINT`: הכתובת שמופיעה בדף הדלי תחת Endpoint, עם `https://` בהתחלה
