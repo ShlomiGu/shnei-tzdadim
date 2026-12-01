@@ -120,7 +120,7 @@ def status():
 
 def cancel_waiting(aid):
     """Pull this version back from the review queue (e.g. to add the in-app purchases), and wait until it can be edited."""
-    d = must("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5", what="waiting submissions")
+    d = must("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5", what="waiting submissions")
     for x in d["data"]:
         st, r = call("PATCH", f"/v1/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
         print(f"::notice title=Pulled back::submission {x['id'][:8]} (HTTP {st})")
@@ -203,6 +203,10 @@ def submit(build_num):
         print("::error::Build did not finish processing within an hour. Re-run with 'submit only'.")
         sys.exit(1)
     bid = build["id"]
+    # a new build for a version that is already waiting at Apple: pull it back first, then it goes in again with this build
+    v = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={APP_VERSION}&limit=1", what="version state")
+    if v["data"] and v["data"][0]["attributes"]["appStoreState"] in ("WAITING_FOR_REVIEW", "IN_REVIEW"):
+        cancel_waiting(aid)
 
     if build["attributes"].get("usesNonExemptEncryption") is None:
         must("PATCH", f"/v1/builds/{bid}", {"data": {"type": "builds", "id": bid,
@@ -307,9 +311,10 @@ def submit(build_num):
 # ---------- in-app purchases ----------
 # product id -> (reference name, Hebrew name (<=30), Hebrew description (<=45), price in ILS)
 IAPS = {
-    "com.shneitzdadim.app.pass": ("Full wedding package", "החבילה המלאה לחתונה", "עוד 10GB והאלבום נשמר לתמיד, לכל החתונה", "99.90"),
+    "com.shneitzdadim.app.pass": ("Full wedding package", "החבילה המלאה לחתונה", "צילומים בלי הגבלה והאלבום נשמר לתמיד", "99.90"),
+    "com.shneitzdadim.app.pass129": ("Full wedding package B", "החבילה המלאה לחתונה", "צילומים בלי הגבלה והאלבום נשמר לתמיד", "129.90"),
     "com.shneitzdadim.app.keep": ("Keep the album forever", "שמירת האלבום לתמיד", "התמונות המקוריות לא עוברות לארכיון", "59.90"),
-    "com.shneitzdadim.app.storage5": ("5 GB more", "עוד 5GB לחתונה", "עוד מקום לתמונות ולסרטונים של החתונה", "29.90"),
+    "com.shneitzdadim.app.storage5": ("5 GB more", "עוד מקום לחתונה", "עוד 5GB לתמונות ולסרטונים של החתונה", "29.90"),
 }
 IAP_NOTE = ("Consumable, bought for one wedding (the whole wedding gets it, whoever pays). "
             "To test: join the demo wedding from the review notes, open Settings > Keeping the photos and space. "
@@ -442,8 +447,8 @@ def iaps(send=False):
                 print(f"::notice title=In-app purchase::{pid} goes to App Review with the next version")
 
 
-WHATS_NEW = ("לוגו ועיצוב חדשים. החבילה המלאה לחתונה: עוד 10GB והאלבום נשמר לתמיד, בתשלום אחד לכל החתונה. "
-             "תזכורת כשהמקום לתמונות מתמלא, כדי שאף תמונה לא תיפול.")
+WHATS_NEW = ("לוגו ועיצוב חדשים. פס שמראה כמה צילומים נשארו לחתונה, ולאורחים מצלמה עם סרט אישי. "
+             "החבילה המלאה לחתונה: צילומים בלי הגבלה והאלבום נשמר לתמיד, בתשלום אחד לכל החתונה.")
 
 
 def ensure_version(aid):

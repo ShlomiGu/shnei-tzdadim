@@ -15,6 +15,8 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BUNDLE_ID = "com.shneitzdadim.app";
 const PRODUCTS: Record<string, string> = {
   "com.shneitzdadim.app.pass": "pass",
+  // the same package at ₪129.90, for the price test (half of the new weddings see it)
+  "com.shneitzdadim.app.pass129": "pass",
   "com.shneitzdadim.app.keep": "keep",
   "com.shneitzdadim.app.storage5": "storage5",
 };
@@ -67,6 +69,7 @@ Deno.serve(async (req) => {
       p_txn: String(p.transactionId),
       p_product: product,
       p_raw: {
+        productId: p.productId,
         environment: p.environment,
         transactionId: p.transactionId,
         purchaseDate: p.purchaseDate,

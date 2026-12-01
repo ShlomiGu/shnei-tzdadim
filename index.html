@@ -146,6 +146,8 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .plan-banner.offer{padding:0;gap:0}.plan-offer-go{display:flex;gap:10px;align-items:center;flex:1;text-align:start;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.plan-offer-x{border:0;background:none;color:inherit;padding:12px;cursor:pointer;opacity:.7}
 .plan-best{position:relative;border:1.5px solid var(--gold);border-radius:var(--r-s);padding:16px 12px 6px;margin-top:6px}.plan-tag{position:absolute;top:-11px;inset-inline-start:12px;background:var(--gold);color:#fff;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px}
 .plan-alert{background:var(--bride-soft)}
+.plan-meter .progress{margin:6px 0 4px}.plan-meter .small{display:block;opacity:.85}
+.film{display:flex;gap:10px;align-items:center;padding:12px 14px}.film .progress{margin-top:6px}
 .plan-buy{display:flex;justify-content:space-between;align-items:center;gap:10px}.plan-price{font-weight:700;font-variant-numeric:tabular-nums}
 
 /* hero */
@@ -844,7 +846,8 @@ const ERR = {
   too_many: "יותר מדי ניסיונות. חכו כמה דקות ונסו שוב",
   reveal_owner: "את שעת החשיפה קובעים הזוג או מי שפתח את החתונה",
   bad_path: "ההעלאה לא הצליחה. נסו שוב",
-  quota_full: "המקום לתמונות של החתונה נגמר. אפשר להוסיף עוד בהגדרות ← שמירת התמונות",
+  quota_full: "הצילומים של החתונה נגמרו. אפשר לפתוח את החבילה המלאה בהגדרות ← שמירת התמונות",
+  guest_full: "הסרט שלך נגמר. תודה על הצילומים! 🎞️",
   archived: "האלבום עבר לארכיון ואי אפשר להוסיף אליו תמונות"
 };
 async function act(fn, okMsg) {
@@ -3260,7 +3263,7 @@ async function copyText(t, okMsg) {
 let pendingTask = null;
 const isVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
 const MAX_VIDEO = 50 * 1024 * 1024;
-const DIRECT_MAX = 47 * 1024 * 1024;          // above this a video is compressed on the device first
+const DIRECT_MAX = 20 * 1024 * 1024;          // above this a video is compressed on the device first (to 1080p at most): smaller albums, cheaper to keep forever
 const TARGET_BYTES = 44 * 1024 * 1024;        // leave room under the server's 50MB cap
 let AC = null, compLock = Promise.resolve();
 // H.264 first (plays everywhere, saves to every gallery); WebM only when the phone can't record H.264
@@ -3436,9 +3439,11 @@ function pumpQueue() {
 async function finishBatch(b) {
   if (b.ids.length && b.vis === "teaser") await act(() => rpc("send_teaser", { p_token: S.token, p_body: b.caption, p_photos: b.ids.slice(0, 4) }));
   await refresh();
+  if (b.ids.length) loadPlan(true).then(() => render());   // the bars move after every upload
   if (b.ids.length) toast(b.task ? `משימה הושלמה! +${Number(b.task.pts) || 0}` : b.ids.length === 1 ? "עלה בהצלחה" : `${b.ids.length} פריטים עלו`, "check");
   // out of space in the middle of the wedding: the moment people pay, so open the offer right away (once per batch)
-  if (b.fails && b.err === "quota_full" && STORE) planSheet("full");
+  if (b.fails && b.err === "guest_full") toast(ERR.guest_full, "check");
+  else if (b.fails && b.err === "quota_full" && STORE) planSheet("full");
   else if (b.fails && (b.err === "quota_full" || b.err === "archived")) toast(ERR[b.err], "x", b.err === "quota_full" ? { label: "להוספת מקום", fn: planSheet } : undefined);
   else if (b.fails) toast(b.err === "too_long" ? "הסרטון ארוך מדי לדחיסה (מעל 10 דקות). חתכו אותו לחלקים ונסו שוב" : b.err === "too_big" ? "הסרטון לא נדחס מספיק. נסו לחתוך אותו לחלק קצר יותר" : b.err === "quota" ? ERR.quota : b.fails === 1 ? "פריט אחד לא עלה. בדקו חיבור ונסו שוב" : `${b.fails} פריטים לא עלו. בדקו חיבור ונסו שוב`, "x");
   if (UQ.items.every(x => x.state === "done" || x.state === "fail")) setTimeout(() => { if (UQ.items.every(x => x.state === "done" || x.state === "fail")) { UQ.items = []; renderUQ(); } }, 2200);
@@ -3471,7 +3476,7 @@ async function processItem(it, attempt = 0) {
     if (e && e.code === "decode") { toast("קובץ אחד לא נפתח. נסו JPG או PNG", "x"); return null; }
     if (e && (e.code === "quota" || /413|exceed/i.test(String(e.message || e)))) { it.batch.err = "quota"; return it.registered || null; }
     if (e && (e.code === "too_long" || e.code === "too_big")) { it.batch.err = e.code; return null; }
-    if (e && (e.code === "quota_full" || e.code === "archived")) { it.batch.err = e.code; S.planAt = 0; return null; }
+    if (e && (e.code === "quota_full" || e.code === "archived" || e.code === "guest_full")) { it.batch.err = e.code; S.planAt = 0; return null; }
     if (attempt < 1 && !it.registered) { await new Promise(r => setTimeout(r, 1500)); return processItem(it, attempt + 1); }
     return it.registered || null;
   }
@@ -3892,8 +3897,12 @@ async function albumLinkSheet() {
 // every wedding: 1GB free, archived 7 days after the date (only small copies stay; older weddings: 60 days). Anyone in the wedding can pay, once,
 // for the whole wedding (docs/business-plan.md). In the iPhone app payment goes through Apple, in the Android app through
 // Google Play; the website shows the offer and sends people to the app.
-const PLAN_IDS = { pass: "com.shneitzdadim.app.pass", keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
-const PLAN_PRICE = { pass: "₪99.90", keep: "₪59.90", storage5: "₪29.90" };
+// The full package comes at two prices for a price test: half of the weddings (by wedding id) see ₪129.90.
+const PASS_IDS = { a: "com.shneitzdadim.app.pass", b: "com.shneitzdadim.app.pass129" };
+const passVariant = () => { const id = (W() && W().id) || ""; return parseInt(id.replace(/-/g, "").slice(-1) || "0", 16) % 2 ? "b" : "a"; };
+const PLAN_IDS = { get pass() { return PASS_IDS[passVariant()]; }, keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
+const PRICES = { [PASS_IDS.a]: "₪99.90", [PASS_IDS.b]: "₪129.90", "com.shneitzdadim.app.keep": "₪59.90", "com.shneitzdadim.app.storage5": "₪29.90" };
+const priceOf = k => PRICES[PLAN_IDS[k]];
 const STORE = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Store;
 const STORE_OS = IS_NATIVE && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
 const STORE_NAME = STORE_OS === "android" ? "Google Play" : "Apple";
@@ -3908,58 +3917,74 @@ async function loadPlan(force) {
 async function loadStorePrices() {
   if (!STORE || PLAN_PRICES_LOADED) return;
   try {
-    const r = await STORE.products({ ids: Object.values(PLAN_IDS) });
-    for (const p of (r && r.products) || []) { const k = Object.keys(PLAN_IDS).find(k => PLAN_IDS[k] === p.id); if (k && p.price) PLAN_PRICE[k] = p.price; }
+    const r = await STORE.products({ ids: Object.keys(PRICES) });
+    for (const p of (r && r.products) || []) if (PRICES[p.id] && p.price) PRICES[p.id] = p.price;
     PLAN_PRICES_LOADED = true;
   } catch {}
 }
-const sizeTxt = b => b < 1073741824 ? Math.round(b / 1048576).toLocaleString("he-IL") + "MB" : (b / 1073741824).toLocaleString("he-IL", { maximumFractionDigits: 1 }) + "GB";
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const weddingOver = () => { const d = W() && W().date; return !!d && new Date(d + "T23:59:59") < new Date(); };
+// how full the wedding is, 0..1: free weddings count shots, paid ones count space. People only see a bar, never the arithmetic.
+function planFill(p) {
+  if (!p) return 0;
+  return p.units_quota != null ? p.units / p.units_quota : p.bytes / p.quota_bytes;
+}
+const barHtml = (f, warn) => `<div class="progress"><i style="width:${Math.min(100, Math.round(f * 100))}%;${warn ? "background:var(--bride)" : ""}"></i></div>`;
+// a guest's own "film" (a few shots each, so the album keeps the good ones)
+function filmBar() {
+  const p = S.plan;
+  if (!p || p.role !== "guest" || !p.guest_units) return "";
+  const f = p.my_units / p.guest_units;
+  return `<section class="card film">${ic("camera", 18)}<div style="flex:1"><div class="small"><b>${f >= 1 ? "הסרט שלך נגמר. תודה על הצילומים! 🎞️" : "הסרט שלך"}</b></div>${barHtml(f, f >= .8)}</div></section>`;
+}
 function planBanner() {
   const p = S.plan;
-  if (!p) return "";
-  const full = p.bytes / p.quota_bytes;
+  if (!p) return filmBar();
   if (p.archived) return `<button class="plan-banner" data-act="plan">${ic("album", 18)}<span><b>האלבום בארכיון.</b> נשארו התמונות המוקטנות</span></button>`;
-  if (!p.keep_forever && p.days_left != null && p.days_left <= 30)
-    return `<button class="plan-banner warn" data-act="plan">${ic("bell", 18)}<span><b>${p.days_left <= 1 ? "מחר" : "בעוד " + p.days_left + " ימים"} האלבום עובר לארכיון.</b> הורידו את התמונות או שמרו אותו לתמיד</span></button>`;
-  if (full >= 0.8) return `<button class="plan-banner warn" data-act="plan">${ic("album", 18)}<span><b>המקום לתמונות כמעט נגמר</b> (${Math.round(full * 100)}%). הוסיפו מקום כדי שאף תמונה לא תיפול</span></button>`;
-  // the couple, before the wedding: one gentle offer of the full package (can be closed)
-  const w = W();
-  if (!p.keep_forever && ME().role === "couple" && w && w.wdate && new Date(w.wdate + "T23:59:59") > new Date() && !lsGet("pass-offer-" + w.id))
-    return `<div class="plan-banner offer"><button class="plan-offer-go" data-act="plan">${ic("sparkle", 18)}<span><b>בחינם האלבום נשמר שבוע אחרי החתונה.</b> החבילה המלאה: עוד 10GB והאלבום נשמר לתמיד, בתשלום אחד</span></button><button class="plan-offer-x" data-act="pass-offer-x" aria-label="סגירה">${ic("x", 16)}</button></div>`;
-  return "";
+  if (!p.keep_forever && p.days_left != null && p.days_left <= 30 && weddingOver())
+    return `<button class="plan-banner warn" data-act="plan">${ic("bell", 18)}<span><b>${p.days_left <= 1 ? "מחר" : "בעוד " + p.days_left + " ימים"} האלבום עובר לארכיון.</b> שמרו אותו לתמיד או הורידו את התמונות</span></button>` + filmBar();
+  const f = planFill(p), w = W();
+  // free weddings always see how much is left, as a bar
+  if (p.units_quota != null) {
+    const head = f >= 1 ? "הצילומים החינמיים של החתונה נגמרו" : f >= .8 ? "הצילומים החינמיים כמעט נגמרו" : "הצילומים החינמיים של החתונה";
+    const offer = ME().role === "couple" && !weddingOver() && f < .8 && !lsGet("pass-offer-" + w.id);
+    return `<button class="plan-banner ${f >= .8 ? "warn" : ""} plan-meter" data-act="plan">${ic("camera", 18)}<span style="flex:1"><b>${head}</b>${barHtml(f, f >= .8)}${f >= .8 || offer ? `<span class="small">החבילה המלאה: צילומים בלי הגבלה, והאלבום נשמר לתמיד</span>` : ""}</span></button>` + filmBar();
+  }
+  if (f >= .8) return `<button class="plan-banner warn plan-meter" data-act="plan">${ic("album", 18)}<span style="flex:1"><b>המקום לתמונות כמעט נגמר</b>${barHtml(f, true)}</span></button>` + filmBar();
+  return filmBar();
 }
+// One clear offer for each moment: before and on the day the full package; after the wedding, keeping the album;
+// once the package is bought and fills up, more space.
 async function planSheet(reason) {
   await loadStorePrices();
   const p = await loadPlan(true);
   if (!p) return toast(ERR.network, "x");
-  const pct = Math.min(100, Math.round(p.bytes / p.quota_bytes * 100));
   const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
   const buyers = p.purchases.filter(x => x.product === "keep" || x.product === "pass").map(x => x.by).filter(Boolean);
+  const f = planFill(p);
   const status = p.archived ? `<p><b>האלבום עבר לארכיון.</b> התמונות המוקטנות נשארות כאן. אי אפשר להעלות תמונות חדשות.</p>`
     : p.keep_forever ? `<p><b>האלבום נשמר לתמיד 💛</b>${buyers.length ? ` <span class="muted">· תודה ל${esc(buyers.join(" ול"))}</span>` : ""}</p>`
-    : `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left > 0 ? "בעוד " + p.days_left + " ימים" : "היום"}). אחרי זה יישארו רק תמונות מוקטנות, והמקורות יימחקו.</p>`;
-  const head = reason === "full" ? `<section class="card stack plan-alert"><p><b>המקום לתמונות של החתונה נגמר.</b> התמונות שלא עלו נשארו בטלפון. אחרי שמוסיפים מקום אפשר להעלות אותן שוב.</p></section>` : "";
-  const buy = (k, label, sub, cls) => `<button class="btn ${cls} block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(PLAN_PRICE[k])}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
-  const offers = p.keep_forever
-    ? buy("storage5", "עוד 5GB לתמונות ולסרטונים", "לחתונה הזאת, לכל מי שבחתונה. אפשר להוסיף כמה פעמים", "")
-    : `<div class="plan-best"><span class="plan-tag">הכי משתלם</span>
-        ${buy("pass", "החבילה המלאה לחתונה", "עוד 10GB, והאלבום עם כל המקורות נשמר לתמיד. לכל מי שבחתונה, בתשלום אחד", "")}</div>
-       ${buy("keep", "רק לשמור את האלבום לתמיד", "התמונות והסרטונים המקוריים לא יעברו לארכיון", "line")}
-       ${buy("storage5", "רק עוד 5GB", "לחתונה הזאת. אפשר להוסיף כמה פעמים", "line")}`;
+    : weddingOver() ? `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left > 0 ? "בעוד " + p.days_left + " ימים" : "היום"}). אחרי זה יישארו רק תמונות מוקטנות.</p>`
+    : `<p>בחינם החתונה מקבלת כמות מוגבלת של צילומים, והאלבום המלא נשמר שבוע אחרי החתונה.</p>`;
+  const head = reason === "full" ? `<section class="card stack plan-alert"><p><b>הצילומים של החתונה נגמרו.</b> מה שלא עלה נשאר בטלפון. אחרי שפותחים את החבילה אפשר להעלות שוב.</p></section>` : "";
+  const buy = (k, label, sub) => `<button class="btn block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(priceOf(k))}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
+  const kind = p.archived ? "" : p.keep_forever ? (p.units_quota == null && f >= .7 ? "storage5" : "") : weddingOver() && p.units_quota == null ? "keep" : weddingOver() && f < 1 ? "keep" : "pass";
+  const offer = kind === "pass" ? buy("pass", "החבילה המלאה לחתונה", "צילומים בלי הגבלה, והאלבום עם כל המקורות נשמר לתמיד. לכל מי שבחתונה")
+    : kind === "keep" ? buy("keep", "לשמור את האלבום לתמיד", "כל התמונות והסרטונים המקוריים נשארים, לכל מי שבחתונה")
+    : kind === "storage5" ? buy("storage5", "עוד מקום לחתונה", "עוד 5GB לתמונות ולסרטונים")
+    : "";
   openSheet("שמירת התמונות", `<div class="stack">
     ${head}
     <section class="card stack">
       ${status}
-      <div><div class="small muted">נוצלו ${sizeTxt(p.bytes)} מתוך ${sizeTxt(p.quota_bytes)}</div><div class="progress" style="margin-top:6px"><i style="width:${pct}%;${pct > 80 ? "background:var(--bride)" : ""}"></i></div></div>
+      ${p.archived || (p.keep_forever && p.units_quota == null && f < .5) ? "" : barHtml(f, f >= .8)}
     </section>
-    ${p.archived ? "" : STORE ? `<section class="card stack">
-      ${offers}
-      <p class="small muted">תשלום חד-פעמי ומאובטח דרך ${STORE_NAME}, בלי מנוי. כל אחד בחתונה יכול לשלם, וזה חל על כל החתונה.</p>
+    ${!offer ? "" : STORE ? `<section class="card stack">
+      ${offer}
+      <p class="small muted">תשלום אחד דרך ${STORE_NAME}, בלי מנוי. כל אחד בחתונה יכול לשלם, וזה חל על כל החתונה. "לתמיד": כל עוד השירות פעיל, ואם ייסגר נודיע 90 יום מראש כדי שתורידו הכל.</p>
     </section>` : `<section class="card stack">
-      <p><b>החבילה המלאה לחתונה</b> (${esc(PLAN_PRICE.pass)}): עוד 10GB והאלבום נשמר לתמיד. ${p.keep_forever ? "" : "אפשר גם רק <b>לשמור לתמיד</b> או "}להוסיף <b>נפח</b>.</p>
-      <p class="small muted">הרכישה נעשית באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
+      <p><b>${kind === "pass" ? "החבילה המלאה לחתונה" : kind === "keep" ? "שמירת האלבום לתמיד" : "עוד מקום"}</b> (${esc(priceOf(kind))}) נרכשת באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
       <div class="row" style="gap:8px"><a class="btn line" style="flex:1" href="${APP_LINKS.ios}" target="_blank" rel="noopener">לאייפון</a><a class="btn line" style="flex:1" href="${APP_LINKS.android}" target="_blank" rel="noopener">לאנדרואיד</a></div>
     </section>`}
     <button class="btn ghost block" id="pl-zip">${ic("album", 20)}הורדת כל התמונות והסרטונים</button>
@@ -3968,7 +3993,6 @@ async function planSheet(reason) {
     sh.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyPlan(b.dataset.buy, b));
   });
 }
-// the payment, checked by our server with Apple or Google, and delivered to this wedding
 async function deliverPurchase(it) {
   const android = STORE_OS === "android";
   let res;
@@ -3982,7 +4006,7 @@ async function deliverPurchase(it) {
   if (!res.ok) throw new ApiError(d.error || "pay_failed");
   return d;
 }
-const BOUGHT = { pass: "החבילה המלאה נפתחה 💛 עוד 10GB והאלבום נשמר לתמיד", keep: "האלבום נשמר לתמיד 💛", storage5: "נוספו 5GB לחתונה" };
+const BOUGHT = { pass: "החבילה המלאה נפתחה 💛 צילומים בלי הגבלה, והאלבום נשמר לתמיד", keep: "האלבום נשמר לתמיד 💛", storage5: "נוסף מקום לחתונה" };
 async function buyPlan(kind, btn) {
   if (!STORE) return toast("הרכישה זמינה באפליקציה של שני צדדים", "sparkle");
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>פותחים את ${STORE_NAME}…`;

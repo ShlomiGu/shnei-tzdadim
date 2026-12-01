@@ -4,7 +4,7 @@
 // - drops the notification log after 3 days and the wrong-code counters after a day
 // - archives weddings keep_days (7; 60 for older weddings) after their date (warns the morning after, 3 and 1 days before): originals are removed, the small copies stay;
 //   weddings that were kept forever (or protected by the owner) are never touched
-// - a year after the wedding, moves the originals of weddings kept forever to cold storage (Backblaze B2),
+// - 90 days after the wedding, moves the originals of weddings kept forever to cold storage (Backblaze B2),
 //   copy first, verify the size, then switch the path to 'c/…' and only then delete from Supabase
 import { b2Delete, b2Put, b2Ready, b2Size } from "./b2.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;

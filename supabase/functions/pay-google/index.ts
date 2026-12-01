@@ -14,6 +14,8 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PKG = "com.shneitzdadim.app";
 const PRODUCTS: Record<string, string> = {
   "com.shneitzdadim.app.pass": "pass",
+  // the same package at ₪129.90, for the price test (half of the new weddings see it)
+  "com.shneitzdadim.app.pass129": "pass",
   "com.shneitzdadim.app.keep": "keep",
   "com.shneitzdadim.app.storage5": "storage5",
 };
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
       p_provider: "google",
       p_txn: String(p.orderId || purchaseToken.slice(0, 180)),
       p_product: PRODUCTS[productId],
-      p_raw: { orderId: p.orderId, purchaseTimeMillis: p.purchaseTimeMillis, regionCode: p.regionCode, purchaseType: p.purchaseType ?? null },
+      p_raw: { productId, orderId: p.orderId, purchaseTimeMillis: p.purchaseTimeMillis, regionCode: p.regionCode, purchaseType: p.purchaseType ?? null },
     }),
   });
   const text = await r.text();
