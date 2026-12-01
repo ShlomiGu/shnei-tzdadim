@@ -2,7 +2,7 @@
 // - removes the files of people who deleted their account (a day after they asked), but never a file
 //   that another photo or the couple photo still uses (purge_plan decides that in the database)
 // - drops the notification log after 3 days and the wrong-code counters after a day
-// - archives weddings 60 days after their date (warns 30/7/1 days before): originals are removed, the small copies stay;
+// - archives weddings keep_days (7; 60 for older weddings) after their date (warns the morning after, 3 and 1 days before): originals are removed, the small copies stay;
 //   weddings that were kept forever (or protected by the owner) are never touched
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
