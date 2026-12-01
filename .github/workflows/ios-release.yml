@@ -42,6 +42,7 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && [ -z "$TAG" ] && grep -qi '^submit' release.txt 2>/dev/null; then ONLY=latest; fi
           NOSUBMIT=""; if [ "${{ github.event_name }}" = "push" ] && grep -qi '^build only' release.txt 2>/dev/null; then NOSUBMIT=1; fi
           if [ "${{ github.event_name }}" = "push" ] && grep -qi '^status' release.txt 2>/dev/null; then ONLY=status; NOSUBMIT=1; fi
+          if [ "$ONLY" = "status" ]; then NOSUBMIT=1; fi
           echo "ONLY=$ONLY" >> $GITHUB_ENV; echo "NOSUBMIT=$NOSUBMIT" >> $GITHUB_ENV
           echo "mode: ${ONLY:-build and submit}"
 
@@ -139,7 +140,6 @@ jobs:
         run: python3 scripts/asc.py status
 
       - name: In-app purchases
-        if: env.ONLY != 'status'
         continue-on-error: true
         env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
         run: python3 scripts/asc.py iaps | tee -a $GITHUB_STEP_SUMMARY

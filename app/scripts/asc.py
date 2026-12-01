@@ -274,6 +274,7 @@ def _upload_screenshot(iid):
         urllib.request.urlopen(req, timeout=120).read()
     st, d = call("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{sid}", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots", "id": sid,
                  "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    print(f"  review screenshot uploaded: HTTP {st}")
     if st >= 300:
         report(st, d, "commit review screenshot")
 
@@ -316,6 +317,7 @@ def _availability(iid):
                  "attributes": {"availableInNewTerritories": True},
                  "relationships": {"inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}},
                                    "availableTerritories": {"data": terr}}}})
+    print(f"  set availability ({len(terr)} territories): HTTP {st}")
     if st >= 300 and st != 409:
         report(st, d, "availability")
 
@@ -343,25 +345,29 @@ def iaps():
         print(f"{pid}: {state}", flush=True)
         if state in (None, "MISSING_METADATA"):
             loc = must("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations", what="localizations")
+            print("  texts:", [(l["attributes"].get("locale"), l["attributes"].get("state")) for l in loc["data"]])
             if not any(l["attributes"].get("locale") == "he" for l in loc["data"]):
                 st, d = call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations",
                              "attributes": {"locale": "he", "name": name, "description": desc},
                              "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+                print(f"  add Hebrew text: HTTP {st}")
                 if st >= 300:
                     report(st, d, f"Hebrew text {pid}")
-            st, d = call("GET", f"/v2/inAppPurchases/{iid}/iapPriceSchedule")
-            if st >= 300 or not (d.get("data") or {}).get("id"):
+            st, d = call("GET", f"/v2/inAppPurchases/{iid}/iapPriceSchedule?include=manualPrices")
+            has_price = st < 300 and any(x.get("type") == "inAppPurchasePrices" for x in d.get("included") or [])
+            print(f"  price schedule: HTTP {st}, has price: {has_price}")
+            if not has_price:
                 _price(iid, ils)
-            else:
-                ps, pd_ = call("GET", f"/v1/inAppPurchasePriceSchedules/{d['data']['id']}/manualPrices?limit=1")
-                if ps >= 300 or not pd_.get("data"):
-                    _price(iid, ils)
             st, d = call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseAvailability")
+            print(f"  availability: HTTP {st}, {bool((d.get('data') or {}).get('id'))}")
             if st >= 300 or not (d.get("data") or {}).get("id"):
                 _availability(iid)
             st, d = call("GET", f"/v2/inAppPurchases/{iid}/appStoreReviewScreenshot")
-            if st >= 300 or not (d.get("data") or {}).get("id"):
+            shot = (d.get("data") or {})
+            print(f"  review screenshot: HTTP {st}, {((shot.get('attributes') or {}).get('assetDeliveryState') or {}).get('state') if shot else None}")
+            if st >= 300 or not shot.get("id"):
                 _upload_screenshot(iid)
+            time.sleep(5)
             st, d = call("GET", f"/v2/inAppPurchases/{iid}")
             state = (d.get("data") or {}).get("attributes", {}).get("state", state)
             print(f"  now {state}")
