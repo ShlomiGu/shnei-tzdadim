@@ -14,6 +14,7 @@ const SB = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BUNDLE_ID = "com.shneitzdadim.app";
 const PRODUCTS: Record<string, string> = {
+  "com.shneitzdadim.app.pass": "pass",
   "com.shneitzdadim.app.keep": "keep",
   "com.shneitzdadim.app.storage5": "storage5",
 };

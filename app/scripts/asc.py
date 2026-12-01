@@ -3,6 +3,8 @@
 
   asc.py team               -> prints the Team ID (seedId) of the registered bundle id
   asc.py capability NAME    -> makes sure the App ID has a capability (e.g. PUSH_NOTIFICATIONS)
+  asc.py iaps               -> makes sure the in-app purchases exist (consumables, Hebrew text, price in ILS,
+                               every territory, review screenshot) and sends new ones to review with the next version
   asc.py submit BUILD_NUM   -> waits for the uploaded build to finish processing,
                                attaches it to the editable App Store version and
                                submits that version for App Review.
@@ -149,6 +151,7 @@ def submit(build_num):
         must("PATCH", f"/v1/builds/{bid}", {"data": {"type": "builds", "id": bid,
              "attributes": {"usesNonExemptEncryption": False}}}, what="export compliance")
 
+    ensure_version(aid)
     d = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&limit=20", what="list versions")
     editable = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY")
     vers = [v for v in d["data"] if v["attributes"]["appStoreState"] in editable]
@@ -239,6 +242,160 @@ def submit(build_num):
     print(f"\nSubmitted for App Review. Version {APP_VERSION} build {build_num}.")
 
 
+# ---------- in-app purchases ----------
+# product id -> (reference name, Hebrew name (<=30), Hebrew description (<=45), price in ILS)
+IAPS = {
+    "com.shneitzdadim.app.pass": ("Full wedding package", "החבילה המלאה לחתונה", "עוד 10GB והאלבום נשמר לתמיד, לכל החתונה", "99.90"),
+    "com.shneitzdadim.app.keep": ("Keep the album forever", "שמירת האלבום לתמיד", "התמונות המקוריות לא עוברות לארכיון", "59.90"),
+    "com.shneitzdadim.app.storage5": ("5 GB more", "עוד 5GB לחתונה", "עוד מקום לתמונות ולסרטונים של החתונה", "29.90"),
+}
+IAP_NOTE = ("Consumable, bought for one wedding (the whole wedding gets it, whoever pays). "
+            "To test: join the demo wedding from the review notes, open Settings > Keeping the photos and space. "
+            "The server (Supabase edge function pay-apple) verifies the signed transaction and updates the wedding.")
+SHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "iap-review.png")
+
+
+def _upload_screenshot(iid):
+    import hashlib
+    if not os.path.exists(SHOT):
+        print(f"::warning::{SHOT} is missing; add a review screenshot to the in-app purchase in App Store Connect.")
+        return
+    data = open(SHOT, "rb").read()
+    st, d = call("POST", "/v1/inAppPurchaseAppStoreReviewScreenshots", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
+                 "attributes": {"fileName": "iap-review.png", "fileSize": len(data)},
+                 "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+    if st >= 300:
+        report(st, d, "review screenshot"); return
+    sid = d["data"]["id"]
+    for op in d["data"]["attributes"].get("uploadOperations") or []:
+        chunk = data[op["offset"]:op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], method=op["method"], data=chunk,
+                                     headers={h["name"]: h["value"] for h in op.get("requestHeaders") or []})
+        urllib.request.urlopen(req, timeout=120).read()
+    st, d = call("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{sid}", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots", "id": sid,
+                 "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    if st >= 300:
+        report(st, d, "commit review screenshot")
+
+
+def _price(iid, ils):
+    # the Israeli price point closest to the wanted price, then a schedule with Israel as the base territory
+    url = f"/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=ISR&limit=200"
+    best = None
+    while url:
+        d = must("GET", url, what="price points")
+        for pp in d["data"]:
+            v = float(pp["attributes"]["customerPrice"])
+            if best is None or abs(v - float(ils)) < abs(best[1] - float(ils)):
+                best = (pp["id"], v)
+        nxt = (d.get("links") or {}).get("next")
+        url = nxt.replace(API, "") if nxt else None
+    if not best:
+        print(f"::warning::No Israeli price point for {iid}"); return
+    st, d = call("POST", "/v1/inAppPurchasePriceSchedules", {
+        "data": {"type": "inAppPurchasePriceSchedules", "relationships": {
+            "inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}},
+            "baseTerritory": {"data": {"type": "territories", "id": "ISR"}},
+            "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": "${p1}"}]}}},
+        "included": [{"type": "inAppPurchasePrices", "id": "${p1}", "attributes": {"startDate": None},
+                      "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": best[0]}}}}]})
+    if st >= 300:
+        report(st, d, "price")
+    else:
+        print(f"  price ₪{best[1]}")
+
+
+def _availability(iid):
+    terr, url = [], "/v1/territories?limit=200"
+    while url:
+        d = must("GET", url, what="territories")
+        terr += [{"type": "territories", "id": t["id"]} for t in d["data"]]
+        nxt = (d.get("links") or {}).get("next")
+        url = nxt.replace(API, "") if nxt else None
+    st, d = call("POST", "/v1/inAppPurchaseAvailabilities", {"data": {"type": "inAppPurchaseAvailabilities",
+                 "attributes": {"availableInNewTerritories": True},
+                 "relationships": {"inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}},
+                                   "availableTerritories": {"data": terr}}}})
+    if st >= 300 and st != 409:
+        report(st, d, "availability")
+
+
+def iaps():
+    aid = app_id()
+    have, url = {}, f"/v1/apps/{aid}/inAppPurchasesV2?limit=200"
+    while url:
+        d = must("GET", url, what="list in-app purchases")
+        for x in d["data"]:
+            have[x["attributes"]["productId"]] = x
+        nxt = (d.get("links") or {}).get("next")
+        url = nxt.replace(API, "") if nxt else None
+    for pid, (ref, name, desc, ils) in IAPS.items():
+        x = have.get(pid)
+        if not x:
+            st, d = call("POST", "/v2/inAppPurchases", {"data": {"type": "inAppPurchases",
+                         "attributes": {"name": ref, "productId": pid, "inAppPurchaseType": "CONSUMABLE", "reviewNote": IAP_NOTE},
+                         "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+            if st >= 300:
+                report(st, d, f"create {pid}"); continue
+            x = d["data"]
+            print(f"::notice title=In-app purchase::created {pid}")
+        iid, state = x["id"], x["attributes"].get("state")
+        print(f"{pid}: {state}", flush=True)
+        if state in (None, "MISSING_METADATA"):
+            loc = must("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations", what="localizations")
+            if not any(l["attributes"].get("locale") == "he" for l in loc["data"]):
+                st, d = call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations",
+                             "attributes": {"locale": "he", "name": name, "description": desc},
+                             "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+                if st >= 300:
+                    report(st, d, f"Hebrew text {pid}")
+            st, d = call("GET", f"/v2/inAppPurchases/{iid}/iapPriceSchedule")
+            if st >= 300 or not (d.get("data") or {}).get("id"):
+                _price(iid, ils)
+            else:
+                ps, pd_ = call("GET", f"/v1/inAppPurchasePriceSchedules/{d['data']['id']}/manualPrices?limit=1")
+                if ps >= 300 or not pd_.get("data"):
+                    _price(iid, ils)
+            st, d = call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseAvailability")
+            if st >= 300 or not (d.get("data") or {}).get("id"):
+                _availability(iid)
+            st, d = call("GET", f"/v2/inAppPurchases/{iid}/appStoreReviewScreenshot")
+            if st >= 300 or not (d.get("data") or {}).get("id"):
+                _upload_screenshot(iid)
+            st, d = call("GET", f"/v2/inAppPurchases/{iid}")
+            state = (d.get("data") or {}).get("attributes", {}).get("state", state)
+            print(f"  now {state}")
+        if state == "READY_TO_SUBMIT":
+            st, d = call("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions",
+                         "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+            if st >= 300:
+                report(st, d, f"send {pid} to review")
+            else:
+                print(f"::notice title=In-app purchase::{pid} goes to App Review with the next version")
+
+
+WHATS_NEW = ("לוגו ועיצוב חדשים. החבילה המלאה לחתונה: עוד 10GB והאלבום נשמר לתמיד, בתשלום אחד לכל החתונה. "
+             "תזכורת כשהמקום לתמונות מתמלא, כדי שאף תמונה לא תיפול.")
+
+
+def ensure_version(aid):
+    """The App Store version for APP_VERSION: created when the previous one is already live or in review."""
+    d = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={APP_VERSION}&limit=5", what="find version")
+    if d["data"]:
+        return
+    st, d = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
+                 "attributes": {"platform": "IOS", "versionString": APP_VERSION},
+                 "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+    if st >= 300:
+        report(st, d, f"create version {APP_VERSION}"); return
+    vid = d["data"]["id"]
+    print(f"::notice title=New version::{APP_VERSION} created in App Store Connect")
+    loc = must("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations", what="version texts")
+    for l in loc["data"]:
+        call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"],
+             "attributes": {"whatsNew": WHATS_NEW}}})
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "team":
@@ -247,6 +404,8 @@ if __name__ == "__main__":
         status()
     elif cmd == "capability":
         capability(sys.argv[2])
+    elif cmd == "iaps":
+        iaps()
     elif cmd == "submit":
         submit(sys.argv[2])
     else:

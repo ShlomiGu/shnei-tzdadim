@@ -23,7 +23,7 @@ permissions:
 
 env:
   BUNDLE_ID: com.shneitzdadim.app
-  APP_VERSION: "1.0"
+  APP_VERSION: "1.1"
 
 jobs:
   release:
@@ -137,6 +137,12 @@ jobs:
         if: env.ONLY == 'status'
         env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
         run: python3 scripts/asc.py status
+
+      - name: In-app purchases
+        if: env.ONLY != 'status'
+        continue-on-error: true
+        env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: python3 scripts/asc.py iaps | tee -a $GITHUB_STEP_SUMMARY
 
       - name: Submit for App Review
         if: env.NOSUBMIT != '1' && (github.event_name != 'workflow_dispatch' || inputs.submit || env.ONLY != '')

@@ -32,3 +32,6 @@ verify_jwt = true
 
 [functions.pay-apple]
 verify_jwt = true
+
+[functions.pay-google]
+verify_jwt = true

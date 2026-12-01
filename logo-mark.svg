@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>שני צדדים</title>
+  <defs>
+    <!-- rose-gold band (the bride's side) -->
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0" stop-color="#F3B8C6"/><stop offset=".18" stop-color="#C9577A"/><stop offset=".42" stop-color="#8E2F4F"/>
+      <stop offset=".58" stop-color="#E58AA6"/><stop offset=".72" stop-color="#FCE3EA"/><stop offset=".86" stop-color="#B2486A"/><stop offset="1" stop-color="#7A2443"/>
+    </linearGradient>
+    <linearGradient id="roseIn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6E1F3B"/><stop offset=".5" stop-color="#B85477"/><stop offset="1" stop-color="#5E1932"/>
+    </linearGradient>
+    <!-- teal band (the groom's side) -->
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0" stop-color="#9ED8D6"/><stop offset=".2" stop-color="#2D7E80"/><stop offset=".45" stop-color="#14494C"/>
+      <stop offset=".62" stop-color="#5DB3B1"/><stop offset=".76" stop-color="#D9F3F1"/><stop offset=".9" stop-color="#22686C"/><stop offset="1" stop-color="#103B3E"/>
+    </linearGradient>
+    <linearGradient id="tealIn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0D3537"/><stop offset=".5" stop-color="#2A7375"/><stop offset="1" stop-color="#0B2E30"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DCA8"/><stop offset=".5" stop-color="#C79A45"/><stop offset="1" stop-color="#8A6522"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E3ECF4"/><stop offset="1" stop-color="#A9B8C8"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#241821" stop-opacity=".28"/><stop offset="1" stop-color="#241821" stop-opacity="0"/></radialGradient>
+    <!-- the part of the teal ring that passes in front of the rose ring -->
+    <clipPath id="front"><rect x="200" y="0" width="312" height="240"/></clipPath>
+  </defs>
+
+  <ellipse cx="262" cy="440" rx="190" ry="20" fill="url(#shadow)"/>
+
+  <!-- teal ring: inner face then outer band -->
+  <g id="tealRing">
+    <ellipse cx="318" cy="290" rx="118" ry="140" fill="none" stroke="url(#tealIn)" stroke-width="40"/>
+    <ellipse cx="326" cy="290" rx="118" ry="140" fill="none" stroke="url(#teal)" stroke-width="30"/>
+  </g>
+
+  <!-- rose ring with the stone -->
+  <g id="roseRing">
+    <ellipse cx="190" cy="294" rx="112" ry="136" fill="none" stroke="url(#roseIn)" stroke-width="26"/>
+    <ellipse cx="196" cy="294" rx="112" ry="136" fill="none" stroke="url(#rose)" stroke-width="20"/>
+  </g>
+
+  <!-- teal again, only where it crosses in front (top right of the overlap) -->
+  <g clip-path="url(#front)" opacity=".999">
+    <ellipse cx="318" cy="290" rx="118" ry="140" fill="none" stroke="url(#tealIn)" stroke-width="40"/>
+    <ellipse cx="326" cy="290" rx="118" ry="140" fill="none" stroke="url(#teal)" stroke-width="30"/>
+  </g>
+
+  <!-- setting and diamond -->
+  <path d="M176 160 L216 160 L210 146 L182 146 Z" fill="url(#gold)"/>
+  <g transform="translate(196 108)">
+    <path d="M-34 0 L-20 -18 L20 -18 L34 0 L0 40 Z" fill="url(#gem)" stroke="#8FA0B3" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M-34 0 H34 M-20 -18 L-10 0 L0 -18 L10 0 L20 -18 M-10 0 L0 40 L10 0" fill="none" stroke="#9FB0C2" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M-22 -14 L-12 -2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M236 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff" opacity=".95"/>
+</svg>

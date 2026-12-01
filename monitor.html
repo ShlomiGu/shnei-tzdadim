@@ -79,7 +79,7 @@ const num = n => Number(n || 0).toLocaleString("he-IL");
 const ago = t => { if (!t) return "—"; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? "עכשיו" : m < 60 ? `לפני ${m} דק׳` : m < 1440 ? `לפני ${Math.round(m / 60)} שע׳` : `לפני ${Math.round(m / 1440)} ימים`; };
 const time = t => new Date(t).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const pubImg = p => /^[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(jpg|webp)$/.test(p || "") ? `${SB}/storage/v1/object/public/photos/${p}` : "";
-const PROD = { keep: "שמירה לתמיד", storage5: "5GB נוספים" };
+const PROD = { pass: "החבילה המלאה", keep: "שמירה לתמיד", storage5: "5GB נוספים" };
 const mb = b => (b / 1048576).toLocaleString("he-IL", { maximumFractionDigits: 1 }) + " MB";
 let KEY = ""; try { KEY = localStorage.getItem("mon_key") || ""; } catch {}
 

@@ -1,0 +1,86 @@
+name: Android · Google Play
+
+on:
+  push:
+    tags: ["android-*"]                 # android-v… builds, signs and uploads to Google Play
+    branches: ["main", "claude/**"]
+    paths: ["app/android/**", "app/package*.json", ".github/workflows/android-release.yml"]   # build check only
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Google Play track"
+        type: choice
+        options: [internal, production]
+        default: internal
+
+concurrency: { group: android-${{ github.ref }}, cancel-in-progress: false }
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults: { run: { working-directory: app, shell: bash } }
+    env:
+      RELEASE: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Web app → native shell
+        run: |
+          npm ci
+          SITE_DIR=.. node scripts/sync-web.mjs
+          npx cap sync android
+
+      - name: Upload key
+        if: env.RELEASE == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KK: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KS" ] && missing="$missing ANDROID_KEYSTORE_B64"
+          [ -z "$KP" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KA" ] && missing="$missing ANDROID_KEY_ALIAS"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KP"
+            echo "ANDROID_KEY_ALIAS=$KA"
+            echo "ANDROID_KEY_PASSWORD=${KK:-$KP}"
+          } >> $GITHUB_ENV
+
+      - name: Build
+        working-directory: app/android
+        run: |
+          # every upload needs a larger versionCode: minutes since 2026-01-01
+          export ANDROID_VERSION_CODE=$(( ( $(date -u +%s) - 1767225600 ) / 60 ))
+          export ANDROID_VERSION_NAME="1.1"
+          echo "versionCode $ANDROID_VERSION_CODE"
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+          ls -la app/build/outputs/bundle/release/
+
+      - uses: actions/upload-artifact@v4
+        with: { name: shnei-tzdadim-aab, path: app/android/app/build/outputs/bundle/release/*.aab }
+
+      - name: Google Play
+        if: env.RELEASE == 'true'
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track || 'internal' }}
+        run: |
+          if [ -z "$PLAY_SA_JSON" ]; then echo "::warning::No PLAY_SERVICE_ACCOUNT_JSON secret: download the .aab from this run and upload it in Play Console."; exit 0; fi
+          python3 -m pip install --quiet "pyjwt[crypto]==2.10.1"
+          python3 scripts/play.py upload android/app/build/outputs/bundle/release/app-release.aab "$TRACK"
+          python3 scripts/play.py products

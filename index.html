@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400&family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one phone column — translucent sticky header, cards on a warm-lilac ground, fixed tab bar with a raised camera button.
    Each side has its own colour (groom = deep teal, bride = rose); shared moments are antique gold. */
@@ -31,6 +31,7 @@
   --veil:#EDE5EA; --lace:#D9CDD4; --ok:#2E7D4F; --ok-soft:#DDF0E3; --scrim:rgb(20 12 18 / .55); --glass:rgb(246 242 244 / .82);
   --shadow:0 1px 2px rgb(36 24 33 / .05), 0 8px 24px rgb(36 24 33 / .07);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
+  --f-brand:"Bona Nova","Frank Ruhl Libre","Times New Roman",serif;
   --f-body:"Rubik","Assistant","Arial Hebrew",system-ui,-apple-system,sans-serif;
   --r:22px; --r-s:14px;
   color-scheme:light;
@@ -71,8 +72,9 @@ p{margin:0}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:6px;padding:10px 0;
   background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-.brand-mark{width:36px;height:22px;flex:none}
-.brand-name{font-family:var(--f-display);font-weight:500;font-size:23px;line-height:1;white-space:nowrap}
+.brand-mark{width:34px;height:34px;flex:none;margin:-6px 0}
+.hero-logo{width:min(150px,42%);height:auto;display:block;margin:0 auto}
+.brand-name{font-family:var(--f-brand);font-weight:400;font-size:24px;line-height:1;white-space:nowrap}
 .side-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--me-soft);color:var(--me);white-space:nowrap}
 .side-pill i{width:7px;height:7px;border-radius:50%;background:var(--me)}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none}
@@ -141,6 +143,9 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-s);background:var(--gold-soft);color:var(--gold-ink);font-size:14px;font-weight:500}
 .plan-banner{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:12px 14px;border:0;border-radius:var(--r-s);background:var(--gold-soft);color:var(--gold-ink);font:inherit;font-size:14px;cursor:pointer}
 .plan-banner.warn{background:var(--bride-soft);color:var(--ink)}
+.plan-banner.offer{padding:0;gap:0}.plan-offer-go{display:flex;gap:10px;align-items:center;flex:1;text-align:start;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.plan-offer-x{border:0;background:none;color:inherit;padding:12px;cursor:pointer;opacity:.7}
+.plan-best{position:relative;border:1.5px solid var(--gold);border-radius:var(--r-s);padding:16px 12px 6px;margin-top:6px}.plan-tag{position:absolute;top:-11px;inset-inline-start:12px;background:var(--gold);color:#fff;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px}
+.plan-alert{background:var(--bride-soft)}
 .plan-buy{display:flex;justify-content:space-between;align-items:center;gap:10px}.plan-price{font-weight:700;font-variant-numeric:tabular-nums}
 
 /* hero */
@@ -542,8 +547,8 @@ button.link{background:none;border:0;padding:0;font-family:inherit;line-height:i
 <body>
 <div id="app">
   <div class="loading"><div>
-    <svg class="rings" viewBox="0 0 220 100" aria-hidden="true"><circle class="rg" cx="132" cy="50" r="36"/><circle class="rb" cx="88" cy="50" r="36"/></svg>
-    <div class="brand-name" style="font-size:30px;margin-top:10px">שני צדדים</div>
+    <img class="hero-logo" src="logo-mark.svg" alt="" style="width:120px">
+    <div class="brand-name" style="font-size:30px;margin-top:6px">שני צדדים</div>
   </div></div>
 </div>
 <input type="file" id="filepick" accept="image/*,video/*" multiple hidden>
@@ -813,7 +818,7 @@ function ringsSvg(p) {
     <path class="gem" data-gem style="transform:translateX(${-d}px)" d="M110 7l6.5 6.5-6.5 7.5-6.5-7.5z"/>
   </svg>`;
 }
-const brandMark = `<svg class="brand-mark" viewBox="0 0 36 22" aria-hidden="true"><circle cx="22" cy="11" r="8" fill="none" stroke="var(--groom)" stroke-width="2.4"/><circle cx="14" cy="11" r="8" fill="none" stroke="var(--bride)" stroke-width="2.4"/></svg>`;
+const brandMark = `<img class="brand-mark" src="logo-mark.svg" alt="" aria-hidden="true">`;
 
 /* ============ toast ============ */
 function toast(msg, icon = "sparkle", action) {
@@ -2992,7 +2997,7 @@ function vTeasers() {
 function bare(html) { const app = $("#app"); app.classList.add("bare"); delete app.dataset.side; app.innerHTML = html; window.scrollTo(0, 0); }
 function renderLanding() {
   bare(`<div class="screen">
-    <div style="text-align:center">${ringsSvg(0.35)}<h1 class="big-title" style="margin-top:8px">שני צדדים</h1>
+    <div style="text-align:center"><img class="hero-logo" src="logo-mark.svg" alt=""><h1 class="big-title" style="margin-top:4px;font-family:var(--f-brand);font-weight:400">שני צדדים</h1>
       <p class="lede" style="margin-top:10px">אפליקציה ליום החתונה. חבורת החתן וחבורת הכלה מצלמות כל אחת לעצמה, שולחות טיזרים, והכל נחשף בחופה.</p></div>
     <div class="feats">
       <div class="feat"><span class="fi" style="color:var(--groom)">${ic("lock", 20)}</span><span><b>כל צד והאלבום שלו</b><span>רק החבורה שלכם רואה את מה שאתם מעלים</span></span></div>
@@ -3192,7 +3197,7 @@ async function tableCard() {
   await img.decode(); x.drawImage(img, (W0 - 640) / 2, 690, 640, 640);
   x.fillStyle = "#241821"; x.font = '500 52px "Rubik", sans-serif'; x.fillText("סרקו עם המצלמה של הטלפון", W0 / 2, 1430);
   x.font = '400 40px "Rubik", sans-serif'; x.fillStyle = "#6E6068"; x.fillText(`או הקלידו את הקוד ${fmtCode(W().guest_code || W().my_code)}`, W0 / 2, 1500);
-  x.font = '500 34px "Frank Ruhl Libre", serif'; x.fillStyle = "#9A7426"; x.fillText("שני צדדים", W0 / 2, 1640);
+  x.font = '400 36px "Bona Nova", "Frank Ruhl Libre", serif'; x.fillStyle = "#9A7426"; x.fillText("שני צדדים", W0 / 2, 1640);
   const blob = await toBlob(c, "image/png", 1);
   return new File([blob], `qr-${coupleName("groom")}-${coupleName("bride")}.png`.replace(/\s+/g, "_"), { type: "image/png" });
 }
@@ -3430,7 +3435,9 @@ async function finishBatch(b) {
   if (b.ids.length && b.vis === "teaser") await act(() => rpc("send_teaser", { p_token: S.token, p_body: b.caption, p_photos: b.ids.slice(0, 4) }));
   await refresh();
   if (b.ids.length) toast(b.task ? `משימה הושלמה! +${Number(b.task.pts) || 0}` : b.ids.length === 1 ? "עלה בהצלחה" : `${b.ids.length} פריטים עלו`, "check");
-  if (b.fails && (b.err === "quota_full" || b.err === "archived")) toast(ERR[b.err], "x", b.err === "quota_full" ? { label: "להוספת מקום", fn: planSheet } : undefined);
+  // out of space in the middle of the wedding: the moment people pay, so open the offer right away (once per batch)
+  if (b.fails && b.err === "quota_full" && STORE) planSheet("full");
+  else if (b.fails && (b.err === "quota_full" || b.err === "archived")) toast(ERR[b.err], "x", b.err === "quota_full" ? { label: "להוספת מקום", fn: planSheet } : undefined);
   else if (b.fails) toast(b.err === "too_long" ? "הסרטון ארוך מדי לדחיסה (מעל 10 דקות). חתכו אותו לחלקים ונסו שוב" : b.err === "too_big" ? "הסרטון לא נדחס מספיק. נסו לחתוך אותו לחלק קצר יותר" : b.err === "quota" ? ERR.quota : b.fails === 1 ? "פריט אחד לא עלה. בדקו חיבור ונסו שוב" : `${b.fails} פריטים לא עלו. בדקו חיבור ונסו שוב`, "x");
   if (UQ.items.every(x => x.state === "done" || x.state === "fail")) setTimeout(() => { if (UQ.items.every(x => x.state === "done" || x.state === "fail")) { UQ.items = []; renderUQ(); } }, 2200);
 }
@@ -3880,11 +3887,15 @@ async function albumLinkSheet() {
 }
 
 /* ============ storage, archive and keeping the album ============ */
-// every wedding: 1GB, archived 60 days after the date (only small copies stay). Anyone in the wedding can pay to keep it
-// forever or to add space. In the iPhone app payment goes through Apple (In-App Purchase); the website shows prices only.
-const PLAN_IDS = { keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
-const PLAN_PRICE = { keep: "₪59.90", storage5: "₪29.90" };
+// every wedding: 1GB free, archived 60 days after the date (only small copies stay). Anyone in the wedding can pay, once,
+// for the whole wedding (docs/business-plan.md). In the iPhone app payment goes through Apple, in the Android app through
+// Google Play; the website shows the offer and sends people to the app.
+const PLAN_IDS = { pass: "com.shneitzdadim.app.pass", keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
+const PLAN_PRICE = { pass: "₪99.90", keep: "₪59.90", storage5: "₪29.90" };
 const STORE = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Store;
+const STORE_OS = IS_NATIVE && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
+const STORE_NAME = STORE_OS === "android" ? "Google Play" : "Apple";
+const APP_LINKS = { ios: "https://apps.apple.com/app/id6830552852", android: "https://play.google.com/store/apps/details?id=com.shneitzdadim.app" };
 let PLAN_PRICES_LOADED = false;
 async function loadPlan(force) {
   if (!S.token) return null;
@@ -3901,6 +3912,8 @@ async function loadStorePrices() {
   } catch {}
 }
 const sizeTxt = b => b < 1073741824 ? Math.round(b / 1048576).toLocaleString("he-IL") + "MB" : (b / 1073741824).toLocaleString("he-IL", { maximumFractionDigits: 1 }) + "GB";
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 function planBanner() {
   const p = S.plan;
   if (!p) return "";
@@ -3908,31 +3921,44 @@ function planBanner() {
   if (p.archived) return `<button class="plan-banner" data-act="plan">${ic("album", 18)}<span><b>האלבום בארכיון.</b> נשארו התמונות המוקטנות</span></button>`;
   if (!p.keep_forever && p.days_left != null && p.days_left <= 30)
     return `<button class="plan-banner warn" data-act="plan">${ic("bell", 18)}<span><b>${p.days_left <= 1 ? "מחר" : "בעוד " + p.days_left + " ימים"} האלבום עובר לארכיון.</b> הורידו את התמונות או שמרו אותו לתמיד</span></button>`;
-  if (full >= 0.9) return `<button class="plan-banner warn" data-act="plan">${ic("album", 18)}<span><b>המקום לתמונות כמעט נגמר</b> (${Math.round(full * 100)}%). אפשר להוסיף עוד</span></button>`;
+  if (full >= 0.8) return `<button class="plan-banner warn" data-act="plan">${ic("album", 18)}<span><b>המקום לתמונות כמעט נגמר</b> (${Math.round(full * 100)}%). הוסיפו מקום כדי שאף תמונה לא תיפול</span></button>`;
+  // the couple, before the wedding: one gentle offer of the full package (can be closed)
+  const w = W();
+  if (!p.keep_forever && ME().role === "couple" && w && w.wdate && new Date(w.wdate + "T23:59:59") > new Date() && !lsGet("pass-offer-" + w.id))
+    return `<div class="plan-banner offer"><button class="plan-offer-go" data-act="plan">${ic("sparkle", 18)}<span><b>החבילה המלאה לחתונה:</b> עוד 10GB לכל הצילומים של היום, והאלבום נשמר לתמיד. תשלום אחד</span></button><button class="plan-offer-x" data-act="pass-offer-x" aria-label="סגירה">${ic("x", 16)}</button></div>`;
   return "";
 }
-async function planSheet() {
+async function planSheet(reason) {
   await loadStorePrices();
   const p = await loadPlan(true);
   if (!p) return toast(ERR.network, "x");
   const pct = Math.min(100, Math.round(p.bytes / p.quota_bytes * 100));
   const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
-  const buyers = p.purchases.filter(x => x.product === "keep").map(x => x.by).filter(Boolean);
+  const buyers = p.purchases.filter(x => x.product === "keep" || x.product === "pass").map(x => x.by).filter(Boolean);
   const status = p.archived ? `<p><b>האלבום עבר לארכיון.</b> התמונות המוקטנות נשארות כאן. אי אפשר להעלות תמונות חדשות.</p>`
     : p.keep_forever ? `<p><b>האלבום נשמר לתמיד 💛</b>${buyers.length ? ` <span class="muted">· תודה ל${esc(buyers.join(" ול"))}</span>` : ""}</p>`
     : `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left > 0 ? "בעוד " + p.days_left + " ימים" : "היום"}). אחרי זה יישארו רק תמונות מוקטנות, והמקורות יימחקו.</p>`;
-  const buy = (k, label, sub) => `<button class="btn ${k === "keep" ? "" : "line"} block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(PLAN_PRICE[k])}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
+  const head = reason === "full" ? `<section class="card stack plan-alert"><p><b>המקום לתמונות של החתונה נגמר.</b> התמונות שלא עלו נשארו בטלפון. אחרי שמוסיפים מקום אפשר להעלות אותן שוב.</p></section>` : "";
+  const buy = (k, label, sub, cls) => `<button class="btn ${cls} block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(PLAN_PRICE[k])}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
+  const offers = p.keep_forever
+    ? buy("storage5", "עוד 5GB לתמונות ולסרטונים", "לחתונה הזאת, לכל מי שבחתונה. אפשר להוסיף כמה פעמים", "")
+    : `<div class="plan-best"><span class="plan-tag">הכי משתלם</span>
+        ${buy("pass", "החבילה המלאה לחתונה", "עוד 10GB, והאלבום עם כל המקורות נשמר לתמיד. לכל מי שבחתונה, בתשלום אחד", "")}</div>
+       ${buy("keep", "רק לשמור את האלבום לתמיד", "התמונות והסרטונים המקוריים לא יעברו לארכיון", "line")}
+       ${buy("storage5", "רק עוד 5GB", "לחתונה הזאת. אפשר להוסיף כמה פעמים", "line")}`;
   openSheet("שמירת התמונות", `<div class="stack">
+    ${head}
     <section class="card stack">
       ${status}
-      <div><div class="small muted">נוצלו ${sizeTxt(p.bytes)} מתוך ${sizeTxt(p.quota_bytes)}</div><div class="progress" style="margin-top:6px"><i style="width:${pct}%;${pct > 90 ? "background:var(--bride)" : ""}"></i></div></div>
+      <div><div class="small muted">נוצלו ${sizeTxt(p.bytes)} מתוך ${sizeTxt(p.quota_bytes)}</div><div class="progress" style="margin-top:6px"><i style="width:${pct}%;${pct > 80 ? "background:var(--bride)" : ""}"></i></div></div>
     </section>
     ${p.archived ? "" : STORE ? `<section class="card stack">
-      ${p.keep_forever ? "" : buy("keep", "לשמור את האלבום לתמיד", "התמונות והסרטונים המקוריים לא יעברו לארכיון, לכל מי שבחתונה")}
-      ${buy("storage5", "עוד 5GB לתמונות ולסרטונים", "לחתונה הזאת, לכל מי שבחתונה. אפשר להוסיף כמה פעמים")}
-      <p class="small muted">התשלום מאובטח דרך Apple. כל אחד בחתונה יכול לשלם, וזה חל על כל החתונה.</p>
+      ${offers}
+      <p class="small muted">תשלום חד-פעמי ומאובטח דרך ${STORE_NAME}, בלי מנוי. כל אחד בחתונה יכול לשלם, וזה חל על כל החתונה.</p>
     </section>` : `<section class="card stack">
-      <p>${p.keep_forever ? "" : "<b>שמירת האלבום לתמיד</b> ו"}<b>נפח נוסף</b> אפשר לרכוש באפליקציה של שני צדדים לאייפון. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
+      <p><b>החבילה המלאה לחתונה</b> (${esc(PLAN_PRICE.pass)}): עוד 10GB והאלבום נשמר לתמיד. ${p.keep_forever ? "" : "אפשר גם רק <b>לשמור לתמיד</b> או "}להוסיף <b>נפח</b>.</p>
+      <p class="small muted">הרכישה נעשית באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
+      <div class="row" style="gap:8px"><a class="btn line" style="flex:1" href="${APP_LINKS.ios}" target="_blank" rel="noopener">לאייפון</a><a class="btn line" style="flex:1" href="${APP_LINKS.android}" target="_blank" rel="noopener">לאנדרואיד</a></div>
     </section>`}
     <button class="btn ghost block" id="pl-zip">${ic("album", 20)}הורדת כל התמונות והסרטונים</button>
   </div>`, sh => {
@@ -3940,17 +3966,24 @@ async function planSheet() {
     sh.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyPlan(b.dataset.buy, b));
   });
 }
-async function deliverPurchase(jws) {
+// the payment, checked by our server with Apple or Google, and delivered to this wedding
+async function deliverPurchase(it) {
+  const android = STORE_OS === "android";
   let res;
-  try { res = await fetch(`${SUPABASE_URL}/functions/v1/pay-apple`, { method: "POST", headers: { ...AUTH, "Content-Type": "application/json" }, body: JSON.stringify({ token: S.token, jws }) }); }
-  catch { throw new ApiError("network"); }
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/${android ? "pay-google" : "pay-apple"}`, {
+      method: "POST", headers: { ...AUTH, "Content-Type": "application/json" },
+      body: JSON.stringify(android ? { token: S.token, productId: it.productId, purchaseToken: it.purchaseToken } : { token: S.token, jws: it.jws }),
+    });
+  } catch { throw new ApiError("network"); }
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(d.error || "pay_failed");
   return d;
 }
+const BOUGHT = { pass: "החבילה המלאה נפתחה 💛 עוד 10GB והאלבום נשמר לתמיד", keep: "האלבום נשמר לתמיד 💛", storage5: "נוספו 5GB לחתונה" };
 async function buyPlan(kind, btn) {
-  if (!STORE) return toast("הרכישה זמינה באפליקציה לאייפון", "sparkle");
-  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>פותחים את Apple…`;
+  if (!STORE) return toast("הרכישה זמינה באפליקציה של שני צדדים", "sparkle");
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>פותחים את ${STORE_NAME}…`;
   let paid = false;
   try {
     const r = await STORE.purchase({ id: PLAN_IDS[kind], accountToken: ME().id });
@@ -3958,13 +3991,13 @@ async function buyPlan(kind, btn) {
     if (r.status === "pending") return toast("הרכישה ממתינה לאישור. נעדכן כשהיא תאושר", "bell");
     paid = true;
     btn.innerHTML = `<span class="spin"></span>מעדכנים את החתונה…`;
-    S.plan = await deliverPurchase(r.jws); S.planAt = Date.now();
+    S.plan = await deliverPurchase({ ...r, productId: r.productId || PLAN_IDS[kind] }); S.planAt = Date.now();
     await STORE.finish({ transactionId: r.transactionId }).catch(() => {});
     closeSheet(); render();
-    toast(kind === "keep" ? "האלבום נשמר לתמיד 💛" : "נוספו 5GB לחתונה", "check");
+    toast(BOUGHT[kind], "check");
   } catch (e) {
     if (e.code === "bad_token") return logout();
-    // the payment went through but we could not record it yet: it stays unfinished in StoreKit and is retried on the next start
+    // the payment went through but we could not record it yet: it stays unfinished in the store and is retried on the next start
     toast(paid ? "התשלום התקבל. נעדכן את החתונה ברגע שיהיה חיבור" : "הרכישה לא הושלמה. לא חויבתם", paid ? "bell" : "x");
     console.warn(e);
   } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
@@ -3975,10 +4008,10 @@ async function retryPurchases() {
   try {
     const { items } = await STORE.unfinished();
     for (const it of items || []) {
-      let acct = "";
-      try { acct = JSON.parse(atob(it.jws.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).appAccountToken || ""; } catch {}
+      let acct = it.accountToken || "";
+      if (!acct && it.jws) try { acct = JSON.parse(atob(it.jws.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).appAccountToken || ""; } catch {}
       if (acct && acct.toLowerCase() !== String(ME().id).toLowerCase()) continue;
-      try { S.plan = await deliverPurchase(it.jws); S.planAt = Date.now(); await STORE.finish({ transactionId: it.transactionId }); toast("הרכישה עודכנה בחתונה", "check"); render(); } catch {}
+      try { S.plan = await deliverPurchase(it); S.planAt = Date.now(); await STORE.finish({ transactionId: it.transactionId }); toast("הרכישה עודכנה בחתונה", "check"); render(); } catch {}
     }
   } catch {}
 }
@@ -4200,6 +4233,7 @@ document.addEventListener("click", async e => {
     case "album-tab": S.albumTab = a.dataset.tab; return render();
     case "sched-filter": S.schedFilter = a.dataset.f; return render();
     case "plan": closeSheet(); return planSheet();
+    case "pass-offer-x": lsSet("pass-offer-" + W().id, "1"); return render();
     case "album-link": closeSheet(); return albumLinkSheet();
     case "task-filter": S.taskFilter = a.dataset.f; return render();
     case "photo": return openLightbox(id);
