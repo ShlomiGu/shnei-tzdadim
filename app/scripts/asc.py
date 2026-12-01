@@ -118,8 +118,28 @@ def status():
         print(f"::notice title=Submission {x['id'][:8]}::{a.get('state')} | submitted {a.get('submittedDate')}")
 
 
+def cancel_waiting(aid):
+    """Pull this version back from the review queue (e.g. to add the in-app purchases), and wait until it can be edited."""
+    d = must("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5", what="waiting submissions")
+    for x in d["data"]:
+        st, r = call("PATCH", f"/v1/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
+        print(f"::notice title=Pulled back::submission {x['id'][:8]} (HTTP {st})")
+        if st >= 300:
+            report(st, r, "cancel submission")
+    for _ in range(30):
+        v = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={APP_VERSION}&limit=1", what="version state")
+        state = v["data"][0]["attributes"]["appStoreState"] if v["data"] else None
+        print(f"  version {APP_VERSION}: {state}", flush=True)
+        if state in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"):
+            return
+        time.sleep(20)
+
+
 def submit(build_num):
     aid = app_id()
+    if build_num == "resubmit":
+        cancel_waiting(aid)
+        build_num = "latest"
     if build_num == "latest":
         d = must("GET", f"/v1/builds?filter[app]={aid}&filter[preReleaseVersion.version]={APP_VERSION}&sort=-uploadedDate&limit=1", what="latest build")
         if not d["data"]:
@@ -166,6 +186,8 @@ def submit(build_num):
     must("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build",
          {"data": {"type": "builds", "id": bid}}, what="attach build to version")
     print(f"::notice title=Build attached::{APP_VERSION} ({build_num}) is now the build of version {v['attributes']['versionString']}")
+    # in-app purchases that are ready go to review together with this version (Apple requires it for the first ones)
+    iaps(send=True)
 
     # every submission of the app, so the run page shows where things stand
     d = must("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=20", what="list submissions")
@@ -322,7 +344,7 @@ def _availability(iid):
         report(st, d, "availability")
 
 
-def iaps():
+def iaps(send=False):
     aid = app_id()
     have, url = {}, f"/v1/apps/{aid}/inAppPurchasesV2?limit=200"
     while url:
@@ -371,7 +393,7 @@ def iaps():
             st, d = call("GET", f"/v2/inAppPurchases/{iid}")
             state = (d.get("data") or {}).get("attributes", {}).get("state", state)
             print(f"  now {state}")
-        if state == "READY_TO_SUBMIT":
+        if state == "READY_TO_SUBMIT" and send:
             st, d = call("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions",
                          "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iid}}}}})
             if st >= 300:

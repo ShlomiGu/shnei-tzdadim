@@ -140,6 +140,7 @@ jobs:
         run: python3 scripts/asc.py status
 
       - name: In-app purchases
+        if: env.ONLY == 'status' || env.ONLY == ''
         continue-on-error: true
         env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
         run: python3 scripts/asc.py iaps | tee -a $GITHUB_STEP_SUMMARY
