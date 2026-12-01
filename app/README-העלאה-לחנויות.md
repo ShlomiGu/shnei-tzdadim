@@ -69,3 +69,24 @@ npm run sync        # מעתיק את האתר העדכני לאפליקציה �
 - **סעיף 4.2 (אפליקציה שהיא רק אתר):** אפל דוחה לפעמים אפליקציות שעוטפות אתר. לטובתנו עומדים צילום מהמצלמה, שמירה לגלריה, שיתוף מערכת ומסך פתיחה. אם בכל זאת ידחו, אפשר להוסיף התראות push כשמגיע טיזר או ברגע החשיפה, וזה בדרך כלל מספיק.
 - **סעיף 1.2 (תוכן שמשתמשים מעלים):** אפל מבקשת דרך לדווח על תוכן פוגעני ולחסום משתמש. החתונה סגורה לבעלי קוד, וזה עוזר, אבל אם יבקשו, אוסיף כפתור "דיווח" בתמונה ואפשרות להסיר משתמש.
 - **סעיף 5.1.1 (מחיקת משתמש):** אם יבקשו מחיקת משתמש מתוך האפליקציה, אפשר להוסיף כפתור "מחיקת המשתמש שלי" בהגדרות.
+
+## תשלומים (גרסה 1.1)
+
+המודל המלא ב-`docs/business-plan.md`. שלושה מוצרים חד-פעמיים (Consumable) לכל החתונה:
+`com.shneitzdadim.app.pass` ‏(₪99.90), `com.shneitzdadim.app.keep` ‏(₪59.90), `com.shneitzdadim.app.storage5` ‏(₪29.90).
+
+### אייפון
+- **Paid Apps Agreement:** ב-App Store Connect ← Business, חתמו על ההסכם ומלאו בנק ומס. בלי זה אי אפשר למכור.
+- המוצרים נוצרים לבד בשחרור (`asc.py iaps`) ונשלחים לבדיקה יחד עם הגרסה. צילום המסך לבודקים: `store/iap-review.png`.
+- כדאי להירשם ל-**App Store Small Business Program**, שמוריד את העמלה ל-15%.
+
+### אנדרואיד (Google Play)
+1. ב-Play Console צרו את האפליקציה `com.shneitzdadim.app` והגדירו **Payments profile**.
+2. צרו מפתח העלאה:
+   `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+3. ב-GitHub ← Settings ← Secrets הוסיפו: `ANDROID_KEYSTORE_B64` (הפלט של `base64 -w0 upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (‏`upload`), ואם הסיסמה של המפתח שונה גם `ANDROID_KEY_PASSWORD`.
+4. ב-Google Cloud צרו Service Account עם מפתח JSON, ובחשבון Play Console ← Users and permissions הזמינו את המייל שלו עם ההרשאות: Release apps, Manage store presence, View financial data ו-Manage orders.
+   - ב-GitHub: הסוד `PLAY_SERVICE_ACCOUNT_JSON` (כל קובץ ה-JSON).
+   - ב-Supabase ← Edge Functions ← Secrets: `GOOGLE_PLAY_SA_JSON` (אותו JSON). איתו `pay-google` מאמתת רכישות.
+5. שחרור: דחיפת תג `android-v1.1` (או Actions ← Android · Google Play ← Run). הוא בונה, חותם, מעלה למסלול internal ויוצר את המוצרים.
+   ההעלאה הראשונה של אפליקציה חדשה לפעמים חייבת להיעשות ידנית: הורידו את ה-`.aab` מהריצה והעלו אותו ב-Play Console.
