@@ -571,7 +571,9 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const BLUR_RE = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const PATH_RE = /^[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(jpg|webp|mp4|mov|webm)$/;
 const safeBlur = u => typeof u === "string" && u.length < 8000 && BLUR_RE.test(u) ? u : "";
-const pub = p => PATH_RE.test(p || "") ? `${SUPABASE_URL}/storage/v1/object/public/photos/${p}` : "";
+// originals of albums kept forever move to cold storage after a year: their path starts with "c/" and they load through the cold function
+const pub = p => /^c\//.test(p || "") ? (PATH_RE.test(p.slice(2)) ? `${SUPABASE_URL}/functions/v1/cold/${p.slice(2)}` : "")
+  : PATH_RE.test(p || "") ? `${SUPABASE_URL}/storage/v1/object/public/photos/${p}` : "";
 const store = {
   get(k, d) { try { const v = localStorage.getItem("sz." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("sz." + k, JSON.stringify(v)); } catch {} },
@@ -1333,7 +1335,7 @@ function coverSuggestion() {
   // after the chuppah: the most-loved photo from the first hours together
   const w = W(); if (!isRevealed() || w.cover_photo || store.get("cover.sug." + w.id, false)) return null;
   const rt = recapRevealT(); if (!isFinite(rt)) return null;
-  return S.st.photos.filter(p => p.mode === "full" && p.kind !== "video" && PATH_RE.test(p.path || "") && /\.(jpg|webp)$/.test(p.path) && p.vis !== "secret"
+  return S.st.photos.filter(p => p.mode === "full" && p.kind !== "video" && pub(p.path) && /\.(jpg|webp)$/.test(p.path) && p.vis !== "secret"
       && ms(p.created_at) >= rt - 5 * 60e3 && ms(p.created_at) <= rt + 3 * 3600e3)
     .sort((a, b) => (b.hearts || 0) - (a.hearts || 0) || ms(a.created_at) - ms(b.created_at))[0] || null;
 }

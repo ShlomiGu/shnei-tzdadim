@@ -35,3 +35,6 @@ verify_jwt = true
 
 [functions.pay-google]
 verify_jwt = true
+
+[functions.cold]
+verify_jwt = false
