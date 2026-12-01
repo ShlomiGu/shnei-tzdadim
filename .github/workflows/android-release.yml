@@ -67,7 +67,7 @@ jobs:
         run: |
           # every upload needs a larger versionCode: minutes since 2026-01-01
           export ANDROID_VERSION_CODE=$(( ( $(date -u +%s) - 1767225600 ) / 60 ))
-          export ANDROID_VERSION_NAME="1.1"
+          export ANDROID_VERSION_NAME="1.2"
           echo "versionCode $ANDROID_VERSION_CODE"
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease
