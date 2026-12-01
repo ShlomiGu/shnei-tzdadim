@@ -3887,7 +3887,7 @@ async function albumLinkSheet() {
 }
 
 /* ============ storage, archive and keeping the album ============ */
-// every wedding: 1GB free, archived 60 days after the date (only small copies stay). Anyone in the wedding can pay, once,
+// every wedding: 1GB free, archived 7 days after the date (only small copies stay; older weddings: 60 days). Anyone in the wedding can pay, once,
 // for the whole wedding (docs/business-plan.md). In the iPhone app payment goes through Apple, in the Android app through
 // Google Play; the website shows the offer and sends people to the app.
 const PLAN_IDS = { pass: "com.shneitzdadim.app.pass", keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
@@ -3925,7 +3925,7 @@ function planBanner() {
   // the couple, before the wedding: one gentle offer of the full package (can be closed)
   const w = W();
   if (!p.keep_forever && ME().role === "couple" && w && w.wdate && new Date(w.wdate + "T23:59:59") > new Date() && !lsGet("pass-offer-" + w.id))
-    return `<div class="plan-banner offer"><button class="plan-offer-go" data-act="plan">${ic("sparkle", 18)}<span><b>החבילה המלאה לחתונה:</b> עוד 10GB לכל הצילומים של היום, והאלבום נשמר לתמיד. תשלום אחד</span></button><button class="plan-offer-x" data-act="pass-offer-x" aria-label="סגירה">${ic("x", 16)}</button></div>`;
+    return `<div class="plan-banner offer"><button class="plan-offer-go" data-act="plan">${ic("sparkle", 18)}<span><b>בחינם האלבום נשמר שבוע אחרי החתונה.</b> החבילה המלאה: עוד 10GB והאלבום נשמר לתמיד, בתשלום אחד</span></button><button class="plan-offer-x" data-act="pass-offer-x" aria-label="סגירה">${ic("x", 16)}</button></div>`;
   return "";
 }
 async function planSheet(reason) {
