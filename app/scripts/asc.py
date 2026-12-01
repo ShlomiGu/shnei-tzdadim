@@ -135,6 +135,43 @@ def cancel_waiting(aid):
         time.sleep(20)
 
 
+def attach_iaps(aid, sid):
+    """Put every in-app purchase that waits for review into the review submission, next to the version
+    (Apple accepts the first consumable only this way). Returns the ids that could not be attached."""
+    d = must("GET", f"/v1/apps/{aid}/inAppPurchasesV2?limit=200", what="list in-app purchases")
+    have = must("GET", f"/v1/reviewSubmissions/{sid}/items?limit=200", what="submission items")
+    failed = []
+    for x in d["data"]:
+        pid, state, iid = x["attributes"]["productId"], x["attributes"].get("state"), x["id"]
+        if state not in ("READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED", "REJECTED"):
+            continue
+        vs = must("GET", f"/v2/inAppPurchases/{iid}/versions?limit=50", what=f"versions of {pid}")
+        live = [v for v in vs.get("data", []) if (v.get("attributes") or {}).get("state") not in ("APPROVED", "ACCEPTED", "REPLACED_WITH_NEW_VERSION")]
+        if live:
+            vid = live[0]["id"]
+        else:
+            st, r = call("POST", "/v1/inAppPurchaseVersions", {"data": {"type": "inAppPurchaseVersions",
+                         "relationships": {"inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}}}}})
+            if st >= 300:
+                import re
+                m = re.search(r"inflight version with id '([^']+)'", json.dumps(r))
+                if not m:
+                    report(st, r, f"version of {pid}"); failed.append(pid); continue
+                vid = m.group(1)
+            else:
+                vid = r["data"]["id"]
+        if vid in json.dumps(have):
+            print(f"  {pid}: already in the submission"); continue
+        st, r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                     "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
+                     "inAppPurchaseVersion": {"data": {"type": "inAppPurchaseVersions", "id": vid}}}}})
+        if st >= 300:
+            report(st, r, f"add {pid} to the submission"); failed.append(pid)
+        else:
+            print(f"::notice title=In-app purchase::{pid} goes to App Review with version {APP_VERSION}")
+    return failed
+
+
 def submit(build_num):
     aid = app_id()
     if build_num == "resubmit":
@@ -186,8 +223,6 @@ def submit(build_num):
     must("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build",
          {"data": {"type": "builds", "id": bid}}, what="attach build to version")
     print(f"::notice title=Build attached::{APP_VERSION} ({build_num}) is now the build of version {v['attributes']['versionString']}")
-    # in-app purchases that are ready go to review together with this version (Apple requires it for the first ones)
-    iaps(send=True)
 
     # every submission of the app, so the run page shows where things stand
     d = must("GET", f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=20", what="list submissions")
@@ -258,6 +293,11 @@ def submit(build_num):
             report(st, data, "add version to submission")
             sys.exit(1)
 
+    failed = attach_iaps(aid, sid)
+    if failed:
+        print(f"::error title=Not submitted::Apple did not accept {', '.join(failed)} through the API. Version {APP_VERSION} waits as a draft: "
+              "in App Store Connect open the version, tick them under 'In-App Purchases and Subscriptions', and press 'Add for Review'.")
+        sys.exit(1)
     must("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid,
          "attributes": {"submitted": True}}}, what="submit for review")
     print(f"::notice title=Submitted::Version {APP_VERSION} build {build_num} sent to App Review.")
