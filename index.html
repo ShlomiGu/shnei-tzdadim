@@ -71,7 +71,10 @@ p{margin:0}
 /* header */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:6px;padding:10px 0;
   background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.brand-sw{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--veil);color:var(--ink)}
+.wd-row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:12px 14px;cursor:pointer}.wd-row.on{outline:2px solid var(--gold)}
+.wd-row b{display:block}.wd-cover{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.wd-ring{display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
 .brand-mark{width:34px;height:34px;flex:none;margin:-6px 0}
 .hero-logo{width:min(150px,42%);height:auto;display:block;margin:0 auto}
 .brand-name{font-family:var(--f-brand);font-weight:400;font-size:24px;line-height:1;white-space:nowrap}
@@ -605,7 +608,7 @@ const I = {
   send:'<path d="M3.5 10.8 20.5 3.5l-7.3 17-2.6-7.1z"/><path d="m10.6 13.4 4.4-4.4"/>',
   mail:'<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.2 7 7.8 6 7.8-6"/>',
   pin:'<path d="M12 21s6.5-6.1 6.5-11.2a6.5 6.5 0 0 0-13 0C5.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
-  chevL:'<path d="m14.5 6-6 6 6 6"/>', chevR:'<path d="m9.5 6 6 6-6 6"/>',
+  chevL:'<path d="m14.5 6-6 6 6 6"/>', chevR:'<path d="m9.5 6 6 6-6 6"/>', chevD:'<path d="m6 9.5 6 6 6-6"/>',
   star:'<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   sparkle:'<path d="M12 3.5c.6 4.2 2.3 6 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.5 5.9-2.3 6.5-6.5z"/><path d="M18.5 15.5c.3 1.7.9 2.4 2.5 2.6-1.6.3-2.2.9-2.5 2.6-.3-1.7-.9-2.3-2.5-2.6 1.6-.2 2.2-.9 2.5-2.6z"/>',
   user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
@@ -733,6 +736,8 @@ const sideVar = t => t === "groom" ? "var(--groom)" : t === "bride" ? "var(--bri
 const revealMs = () => { const t = Date.parse(W().reveal_at || ""); return isNaN(t) ? Infinity : t; };
 const isRevealed = () => !!S.st.revealed;
 const memberById = id => S.st.members.find(m => m.id === id);
+// the people of a side: members still in the wedding, once per name (someone who joined twice counts once)
+const people = team => { const seen = new Set(); return S.st.members.filter(m => { if (m.team !== team || m.left) return false; const k = String(m.name || "").trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
 const nameOf = id => memberById(id)?.name || "מישהו";
 const avatar = id => { const m = memberById(id); const ch = (m?.name || "?").trim().charAt(0); return `<span class="av" style="background:${sideVar(m?.team)}">${esc(ch)}</span>`; };
 const photoById = id => S.st.photos.find(p => p.id === id);
@@ -870,6 +875,7 @@ async function refresh() {
     S.skew = Date.parse(st.now) - (t0 + Date.now()) / 2;
     const prev = S.st;
     S.st = st;
+    if (!prev) rememberWedding();
     notifyNew(prev, st);
     render();
     if (S.lb) refreshLightbox();
@@ -902,9 +908,51 @@ function startLoop() {
   setInterval(tick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 }
-function logout() {
+async function logout(leave) {
+  const t = S.token;
+  if (leave && t) await Promise.race([rpc("leave_wedding", { p_token: t }).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  forgetWedding(t);
   store.del("token"); S.token = null; S.st = null; closeSheet(); closeLightbox();
+  const next = myWeddings()[0];
+  if (next) return switchWedding(next.token);
   renderLanding();
+}
+
+/* ============ several weddings on one device ============ */
+// someone can be an escort at one wedding and the groom at another: every wedding joined on this device is kept,
+// and switching is one tap (no leaving and joining again, which used to add the same person twice)
+const myWeddings = () => (store.get("weddings", []) || []).filter(x => x && x.token);
+function rememberWedding() {
+  if (!S.token || !S.st) return;
+  const w = W(), me = ME();
+  const e = { token: S.token, id: w.id, groom: w.groom, bride: w.bride, date: w.date, team: me.team, role: me.role, name: me.name, cover: w.cover_thumb || "" };
+  const list = myWeddings().filter(x => x.token !== S.token && x.id !== w.id);
+  store.set("weddings", [e, ...list].slice(0, 30));
+}
+function forgetWedding(token) { if (token) store.set("weddings", myWeddings().filter(x => x.token !== token)); }
+function switchWedding(token) {
+  store.set("token", token);
+  history.replaceState(null, "", location.pathname);
+  location.reload();
+}
+const roleText = x => x.role === "couple" ? (x.team === "groom" ? "החתן" : "הכלה") : x.role === "guest" ? "אורח/ת" : `מלווה ב${teamLabel(x.team)}`;
+const sameWedding = (x, info) => x.groom === info.groom && x.bride === info.bride && String(x.date) === String(info.date);
+function weddingRows(list, current) {
+  return list.map(x => `<button class="card wd-row${x.token === current ? " on" : ""}" data-wd="${esc(x.token)}">
+      ${x.cover && PATH_RE.test(x.cover) ? `<img class="wd-cover" src="${pub(x.cover)}" alt="">` : `<span class="wd-cover wd-ring">${ic("heart", 18)}</span>`}
+      <span style="flex:1;min-width:0"><b>${esc(x.groom)} ו${esc(x.bride)}</b><span class="small muted">${esc(fmtDate(x.date))} · ${esc(roleText(x))}</span></span>
+      ${x.token === current ? `<span class="small" style="color:var(--ok)">${ic("check", 18)}</span>` : ic("chevL", 18)}
+    </button>`).join("");
+}
+function weddingsSheet() {
+  const list = myWeddings();
+  openSheet("החתונות שלי", `<div class="stack">
+    ${weddingRows(list, S.token)}
+    <button class="btn block" data-act="join-more">${ic("userplus", 20)}הצטרפות לחתונה נוספת עם קוד</button>
+    <button class="btn line block" data-act="create-more">פתיחת חתונה חדשה</button>
+  </div>`, sh => {
+    sh.querySelectorAll("[data-wd]").forEach(b => b.onclick = () => { if (b.dataset.wd === S.token) return closeSheet(); switchWedding(b.dataset.wd); });
+  });
 }
 
 /* ============ tick ============ */
@@ -923,14 +971,14 @@ function tick() {
 
 /* ============ render shell ============ */
 function render(scrollTop) {
-  if (!S.st) return;
+  if (!S.st || S.bare) return;
   const app = $("#app");
   app.classList.remove("bare");
   app.dataset.side = mySide();
   if (!$("#view")) {
     app.innerHTML = `
       <header class="top">
-        <div class="brand">${brandMark}<span class="brand-name">שני צדדים</span></div>
+        <button class="brand" data-act="weddings" aria-label="החתונות שלי">${brandMark}<span class="brand-name">שני צדדים</span>${myWeddings().length > 1 ? `<span class="brand-sw">${ic("chevD", 14)}</span>` : ""}</button>
         <span class="side-pill"><i></i><span id="side-pill-t"></span></span>
         <button class="icon-btn" data-act="invite" aria-label="הזמנת חברים">${ic("userplus")}</button>
         <button class="icon-btn" data-act="settings" aria-label="הגדרות">${ic("gear")}</button>
@@ -1128,7 +1176,7 @@ function vHome() {
   const early = S.st.photos.filter(p => p.early).length;
   const lastTeasers = S.st.teasers.filter(t => t.team === other).slice(-2).reverse();
   const myOpen = S.st.tasks.filter(t => !t.done && t.who === ME().id).length;
-  const memberCount = S.st.members.filter(m => m.team === side).length;
+  const memberCount = people(side).length;
   // photos first: before the reveal our side's moments, after it the shared album, newest first
   const feed = rv ? S.st.photos.filter(p => p.mode === "full" && !(p.team === side && p.vis === "secret")) : S.st.photos.filter(p => p.team === side);
   const n = feed.length, take = n >= 6 ? 6 : n >= 3 ? 3 : n;
@@ -2999,7 +3047,8 @@ function vTeasers() {
 }
 
 /* ============ landing / join / create ============ */
-function bare(html) { const app = $("#app"); app.classList.add("bare"); delete app.dataset.side; app.innerHTML = html; window.scrollTo(0, 0); }
+// a full-screen page (landing, join, create): while it is open the wedding behind it does not redraw over it
+function bare(html) { S.bare = true; const app = $("#app"); app.classList.add("bare"); delete app.dataset.side; app.innerHTML = html; window.scrollTo(0, 0); }
 function renderLanding() {
   bare(`<div class="screen">
     <div style="text-align:center"><img class="hero-logo" src="logo-mark.svg" alt=""><h1 class="big-title" style="margin-top:4px;font-family:var(--f-brand);font-weight:400">שני צדדים</h1>
@@ -3009,12 +3058,14 @@ function renderLanding() {
       <div class="feat"><span class="fi" style="color:var(--bride)">${ic("eye", 20)}</span><span><b>טיזרים מטושטשים</b><span>רמזים קטנים לצד השני, בלי לגלות הכל</span></span></div>
       <div class="feat"><span class="fi" style="color:var(--gold)">${ic("sparkle", 20)}</span><span><b>חשיפה בחופה</b><span>כל התמונות נפתחות לשני הצדדים ברגע אחד</span></span></div>
     </div>
+    ${myWeddings().length ? `<div class="stack"><p class="small muted" style="text-align:center">החתונות שלכם במכשיר הזה</p>${weddingRows(myWeddings(), null)}</div>` : ""}
     <div class="stack">
       <button class="btn block" data-act="go-join" style="background:var(--ink);color:var(--bg)">יש לי קוד הצטרפות</button>
       <button class="btn line block" data-act="go-create">פותחים חתונה חדשה</button>
     </div>
     <div class="doc-links" style="justify-content:center"><button type="button" class="link small" data-doc="privacy">פרטיות</button><span aria-hidden="true">·</span><button type="button" class="link small" data-doc="terms">תנאי שימוש</button><span aria-hidden="true">·</span><button type="button" class="link small" data-doc="contact">יצירת קשר</button></div>
   </div>`);
+  $$("[data-wd]").forEach(b => b.onclick = () => switchWedding(b.dataset.wd));
 }
 function renderJoin(prefill = "") {
   let info = null, role = "escort";
@@ -3067,6 +3118,8 @@ function renderJoin(prefill = "") {
   $$("[data-role]").forEach(b => b.onclick = () => { role = b.dataset.role; $$("[data-role]").forEach(x => x.setAttribute("aria-pressed", x.dataset.role === role)); });
   $("#join-form").addEventListener("submit", async e => {
     e.preventDefault(); if (!info) return;
+    const dup = myWeddings().find(x => sameWedding(x, info));
+    if (dup) { toast("כבר הצטרפת לחתונה הזו. עוברים אליה", "check"); return setTimeout(() => switchWedding(dup.token), 600); }
     const name = $("#jn-name").value.trim(); if (!name) { $("#jn-name").focus(); return toast(ERR.missing_name, "user"); }
     $("#jn-go").disabled = true;
     const r = await act(async () => { const x = await rpc("join_wedding", { p_code: input.value, p_name: name, p_role: role }); if (x && x.error) throw { code: x.error }; return x; });
@@ -3132,6 +3185,8 @@ function renderCreate() {
 }
 async function onAuthed(token, msg) {
   registerSW();
+  if (S.st) { S.st = null; S.plan = null; S.planAt = 0; S.seenTeaserIds = undefined; closeSheet(); closeLightbox(); }
+  S.bare = false;
   S.token = token; store.set("token", token);
   history.replaceState(null, "", location.pathname + (location.hash || ""));
   await refresh();
@@ -3774,7 +3829,7 @@ function schedSheet(it) {
 function taskSheet(t) {
   const isNew = !t; t = t || { title: "", side: mySide(), pts: 10, mission: false, who: null };
   let side = t.side;
-  const team = S.st.members.filter(m => m.team === mySide());
+  const team = people(mySide());
   openSheet(isNew ? "משימה חדשה" : "עריכת משימה", `
     <form class="stack" id="tk-form" autocomplete="off">
       <div class="field"><label for="tk-title">מה צריך לעשות</label><input class="input" id="tk-title" required maxlength="90" value="${esc(t.title)}"></div>
@@ -4056,14 +4111,15 @@ function settingsSheet(focus) {
         <button class="btn ghost block" id="st-zip">${ic("album", 20)}הורדת כל התמונות שאני רואה</button>
         <button class="btn ghost block" data-act="plan">${ic("sparkle", 20)}שמירת התמונות ונפח</button>
       </section>
-      <button class="btn danger block" id="st-out">יציאה מהמכשיר הזה</button>
+      <button class="btn line block" data-act="weddings">${ic("heart", 20)}החתונות שלי${myWeddings().length > 1 ? ` (${myWeddings().length})` : ""}</button>
+        <button class="btn danger block" id="st-out">יציאה מהחתונה הזו</button>
       ${accountSection()}
     </div>`, sh => {
       wireAccount(sh);
       $("#st-me", sh).onclick = async () => { if (await mutate(() => rpc("update_me", { p_token: S.token, p_name: $("#st-nick", sh).value, p_role: "guest" }), "נשמר")) closeSheet(); };
       $("#st-zip", sh).onclick = () => backupZip($("#st-zip", sh));
       const out = $("#st-out", sh);
-      out.onclick = () => { if (!out.dataset.sure) { out.dataset.sure = 1; out.textContent = "בטוחים? תצטרכו את הקוד כדי לחזור"; return; } logout(); };
+      out.onclick = () => { if (!out.dataset.sure) { out.dataset.sure = 1; out.textContent = "בטוחים? תצטרכו את הקוד כדי לחזור"; return; } out.disabled = true; logout(true); };
     });
     return;
   }
@@ -4120,10 +4176,11 @@ function settingsSheet(focus) {
         ${me.role === "couple" ? `<p class="small muted">נכנסת בתור ${esc(coupleName(mySide()))}. את התפקיד הזה אי אפשר להחליף, כדי שההפתעות של המלווים יישארו הפתעה.</p>` : `<div class="seg" role="group" aria-label="תפקיד"><button type="button" data-rr="escort" aria-pressed="${role === "escort"}">מלווה</button><button type="button" data-rr="couple" aria-pressed="${role === "couple"}">אני ${esc(coupleName(mySide()))}</button></div>`}
         <button class="btn ghost block" id="st-me">שמירה</button>
         <p class="small muted">את הצד אי אפשר להחליף. מי שנכנס בטעות לצד הלא נכון, יוצא ומצטרף מחדש עם הקוד הנכון.</p>
-        <button class="btn danger block" id="st-out">יציאה מהמכשיר הזה</button>
+        <button class="btn line block" data-act="weddings">${ic("heart", 20)}החתונות שלי${myWeddings().length > 1 ? ` (${myWeddings().length})` : ""}</button>
+        <button class="btn danger block" id="st-out">יציאה מהחתונה הזו</button>
       </section>
       ${accountSection()}
-      <p class="small muted" style="text-align:center">${S.st.members.filter(m => m.team === "groom").length} בחבורת החתן · ${S.st.members.filter(m => m.team === "bride").length} בחבורת הכלה</p>
+      <p class="small muted" style="text-align:center">${people("groom").length} בחבורת החתן · ${people("bride").length} בחבורת הכלה</p>
     </div>`, sh => {
     attachVenuePicker($("#st-v", sh), $("#st-vc", sh));
     wireAccount(sh);
@@ -4156,7 +4213,7 @@ function settingsSheet(focus) {
     $$("[data-rr]", sh).forEach(b => b.onclick = () => { role = b.dataset.rr; $$("[data-rr]", sh).forEach(x => x.setAttribute("aria-pressed", x.dataset.rr === role)); });
     $("#st-me", sh).onclick = async () => { if (await mutate(() => rpc("update_me", { p_token: S.token, p_name: $("#st-nick", sh).value, p_role: role }), "נשמר")) closeSheet(); };
     const out = $("#st-out", sh);
-    out.onclick = () => { if (!out.dataset.sure) { out.dataset.sure = 1; out.textContent = "בטוחים? תצטרכו את הקוד כדי לחזור"; return; } logout(); };
+    out.onclick = () => { if (!out.dataset.sure) { out.dataset.sure = 1; out.textContent = "בטוחים? תצטרכו את הקוד כדי לחזור"; return; } out.disabled = true; logout(true); };
   });
 }
 
@@ -4252,7 +4309,10 @@ document.addEventListener("click", async e => {
   switch (k) {
     case "go-join": return renderJoin();
     case "go-create": return renderCreate();
-    case "go-landing": return renderLanding();
+    case "go-landing": return S.token ? location.reload() : renderLanding();
+    case "weddings": closeSheet(); return weddingsSheet();
+    case "join-more": closeSheet(); return renderJoin();
+    case "create-more": closeSheet(); return renderCreate();
     case "pick": closeSheet(); return pick();
     case "invite": return inviteSheet(false);
     case "settings": return settingsSheet(a.dataset.focus);
@@ -4311,7 +4371,7 @@ window.addEventListener("hashchange", () => {
     if (S.st) {
       startLoop();
       registerSW();
-      if (qCode && qCode.toUpperCase().replace(/[^A-Z0-9]/g, "") !== W().my_code) toast("אתם כבר מחוברים לחתונה. כדי להצטרף עם קוד אחר, צאו מההגדרות", "user");
+      if (qCode && qCode.toUpperCase().replace(/[^A-Z0-9]/g, "") !== W().my_code) { history.replaceState(null, "", location.pathname); return renderJoin(qCode.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)); }
       history.replaceState(null, "", location.pathname + location.hash);
       if (isRevealed()) setTimeout(showRevealOverlay, 500);
       return;
