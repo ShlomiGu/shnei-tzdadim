@@ -23,7 +23,7 @@ permissions:
 
 env:
   BUNDLE_ID: com.shneitzdadim.app
-  APP_VERSION: "1.3"
+  APP_VERSION: "1.4"
 
 jobs:
   release:
