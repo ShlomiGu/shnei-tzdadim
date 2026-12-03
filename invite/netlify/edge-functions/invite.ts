@@ -69,7 +69,7 @@ export default async (req: Request, ctx: Context) => {
   if (!choose) {
     const html = `<!doctype html><html lang="he" dir="rtl"><head>${head}
 <meta http-equiv="refresh" content="0;url=${esc(web)}">
-<style>body{font:16px system-ui;background:#F6F2F4;color:#241821;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#22686C}</style>
+<style>body{font:16px system-ui;background:#F6F2F4;color:#241821;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#22686C}@media (prefers-color-scheme: dark){body{background:#140F16;color:#F3ECF1}a{color:#7CC6C1}}</style>
 </head><body><a href="${esc(web)}">ממשיכים לחתונה…</a><script>location.replace(${JSON.stringify(web)})</script></body></html>`;
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60", vary: "user-agent" } });
   }
@@ -77,17 +77,17 @@ export default async (req: Request, ctx: Context) => {
   const pretty = `${code.slice(0, 3)}-${code.slice(3)}`;
   const html = `<!doctype html><html lang="he" dir="rtl"><head>${head}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400&family=Rubik:wght@400;600&display=swap">
 <style>
 :root{--bg:#F6F2F4;--surface:#fff;--ink:#241821;--muted:#776A73;--line:#E6DDE2;--gold:#9A7426;--teal:#22686C;color-scheme:light}
-@media (prefers-color-scheme: dark){:root{--bg:#140F16;--surface:#1E1720;--ink:#F3ECF1;--muted:#A99BA6;--line:#352A37;--gold:#D9B568;--teal:#7CC7C9;color-scheme:dark}}
+@media (prefers-color-scheme: dark){:root{--bg:#140F16;--surface:#1E1720;--ink:#F3ECF1;--muted:#A99BA6;--line:#352A37;--gold:#D9B568;--teal:#7CC6C1;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Rubik","Arial Hebrew",system-ui,sans-serif;
   display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
 main{max-width:420px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:14px}
-.face{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 auto 4px;box-shadow:0 0 0 4px var(--surface),0 10px 30px rgba(0,0,0,.15)}
-.rings{margin:0 auto 4px}
-h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:34px;line-height:1.1;margin:0}
+.face{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 auto 4px;box-shadow:0 0 0 4px var(--surface),0 0 0 6px var(--gold),0 10px 30px rgba(0,0,0,.15)}
+.mark{width:108px;height:108px;margin:0 auto}
+h1{font-family:"Bona Nova","Frank Ruhl Libre",serif;font-weight:400;font-size:38px;line-height:1.1;margin:0}
 .side{color:var(--muted);margin:0}
 .code{margin:6px auto 0;display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line);
   font:600 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;direction:ltr;cursor:pointer;border:0;color:var(--ink)}
@@ -98,7 +98,7 @@ h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:34px;line-heig
 .note{font-size:14px;color:var(--muted);margin:2px 0 0}
 .link{color:var(--teal);font-weight:600;text-decoration:none;font-size:15px;margin-top:4px}
 </style></head><body><main>
-  ${face ? `<img class="face" src="${esc(face)}" alt="">` : `<svg class="rings" width="92" height="64" viewBox="0 0 92 64" aria-hidden="true"><circle cx="34" cy="32" r="24" fill="none" stroke="#C0517A" stroke-width="5"/><circle cx="58" cy="32" r="24" fill="none" stroke="#22686C" stroke-width="5"/></svg>`}
+  ${face ? `<img class="face" src="${esc(face)}" alt="">` : `<img class="mark" src="${APP}logo-mark.svg" alt="">`}
   <h1>${esc(w.groom)} &amp; ${esc(w.bride)}</h1>
   <p class="side">הוזמנתם ל${esc(side)}</p>
   <button class="code" id="code" type="button" aria-label="העתקת הקוד">${pretty}<small id="code-t">העתקה</small></button>

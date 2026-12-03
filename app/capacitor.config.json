@@ -27,6 +27,9 @@
     "PushNotifications": {
       "presentationOptions": []
     },
-    "LocalNotifications": {}
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_rings",
+      "iconColor": "#22686C"
+    }
   }
 }

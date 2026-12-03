@@ -6,9 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>ניטור · שני צדדים</title>
+<link rel="icon" href="icon-192.png">
 <style>
-:root { --bg:#f6f4f1; --card:#fff; --ink:#1d1b19; --mut:#77716a; --line:#e7e2db; --ok:#1f8a4c; --okb:#e5f4ea; --bad:#c23b31; --badb:#fbe9e7; --warn:#a86a00; --warnb:#fdf2dc; --acc:#6b4fd8; }
-@media (prefers-color-scheme: dark) { :root { --bg:#141312; --card:#1e1c1b; --ink:#f1ede8; --mut:#a49d95; --line:#2f2c29; --okb:#16301f; --badb:#3a1c19; --warnb:#3a2c10; } }
+:root { --bg:#F6F2F4; --card:#fff; --ink:#241821; --mut:#776A73; --line:#E6DDE2; --ok:#1f8a4c; --okb:#e5f4ea; --bad:#c23b31; --badb:#fbe9e7; --warn:#a86a00; --warnb:#fdf2dc; --acc:#22686C; }
+@media (prefers-color-scheme: dark) { :root { --bg:#140F16; --card:#1E1720; --ink:#F3ECF1; --mut:#A99BA6; --line:#352A37; --okb:#16301f; --badb:#3a1c19; --warnb:#3a2c10; --acc:#2D7E80; } }
+.brandmark { width: 34px; height: 34px; vertical-align: middle; margin-inline-end: 6px; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
 main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
@@ -50,7 +52,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
 <body>
 <main>
   <div class="top">
-    <div><h1>ניטור המערכת</h1><div class="muted small" id="when">—</div></div>
+    <div><h1><img class="brandmark" src="logo-mark.svg" alt="">ניטור המערכת</h1><div class="muted small" id="when">—</div></div>
     <div class="row" id="actions" hidden>
       <button id="refresh">רענון</button>
       <button id="quick">בדיקה מהירה</button>

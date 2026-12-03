@@ -1,0 +1,44 @@
+name: Google Play · store images
+
+# Replaces only the store listing images on Google Play (phone screenshots, feature graphic, icon) from
+# app/store/screenshots/android. Never builds, uploads a bundle or touches a release.
+# Starts with the same line as the App Store: write "screenshots" in app/release.txt on main (or run it by hand).
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/release.txt"]
+  workflow_dispatch:
+
+concurrency: { group: play-listing, cancel-in-progress: false }
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: app, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+
+      - name: Mode
+        run: |
+          GO=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || grep -qi '^screenshots' release.txt 2>/dev/null; then GO=1; fi
+          echo "GO=$GO" >> $GITHUB_ENV
+          [ -n "$GO" ] && echo "mode: store images" || echo "release.txt does not say 'screenshots': nothing to do"
+
+      - name: Upload listing images
+        if: env.GO == '1'
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SA_JSON" ]; then
+            echo "::warning::No PLAY_SERVICE_ACCOUNT_JSON secret. Upload by hand in Play Console: Grow users > Store presence > Main store listing (Hebrew): phone screenshots from app/store/screenshots/android/phone, feature graphic and the 512 icon from app/store/screenshots/android."
+            exit 0
+          fi
+          python3 -m pip install --quiet "pyjwt[crypto]==2.10.1"
+          python3 scripts/play.py listing-images store/screenshots/android | tee -a $GITHUB_STEP_SUMMARY

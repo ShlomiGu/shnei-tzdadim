@@ -8,6 +8,9 @@
   asc.py submit BUILD_NUM   -> waits for the uploaded build to finish processing,
                                attaches it to the editable App Store version and
                                submits that version for App Review.
+  asc.py screenshots [DIR]  -> replaces the iPhone screenshots of the App Store version being prepared with the
+                               files in DIR (default ../store/screenshots/ios): 6.9/*.png and 6.5/*.png, in name order.
+                               Only the listing images change: no build, no submission, no other text.
 
 Needs env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUNDLE_ID, APP_VERSION
 """
@@ -451,6 +454,92 @@ WHATS_NEW = ("מעבר בין חתונות בלחיצה: אפשר להיות מ�
              "ספירת המשתתפים מדויקת יותר.")
 
 
+# folder -> App Store display type (APP_IPHONE_67 is the 6.7"/6.9" slot, 1320x2868 or 1290x2796)
+SHOT_TYPES = {"6.9": "APP_IPHONE_67", "6.5": "APP_IPHONE_65"}
+# states in which a version's screenshots can still be changed
+EDITABLE = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY")
+
+
+def _put_file(path, kind, rel, rel_type, rel_id):
+    """Reserve, upload and commit one asset (appScreenshots / inAppPurchaseAppStoreReviewScreenshots style)."""
+    import hashlib
+    data = open(path, "rb").read()
+    st, d = call("POST", f"/v1/{kind}", {"data": {"type": kind,
+                 "attributes": {"fileName": os.path.basename(path), "fileSize": len(data)},
+                 "relationships": {rel: {"data": {"type": rel_type, "id": rel_id}}}}})
+    if st >= 300:
+        report(st, d, f"reserve {os.path.basename(path)}"); return None
+    aid = d["data"]["id"]
+    for op in d["data"]["attributes"].get("uploadOperations") or []:
+        chunk = data[op["offset"]:op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], method=op["method"], data=chunk,
+                                     headers={h["name"]: h["value"] for h in op.get("requestHeaders") or []})
+        urllib.request.urlopen(req, timeout=120).read()
+    st, d = call("PATCH", f"/v1/{kind}/{aid}", {"data": {"type": kind, "id": aid,
+                 "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    if st >= 300:
+        report(st, d, f"commit {os.path.basename(path)}"); return None
+    return aid
+
+
+def screenshots(folder=None):
+    folder = folder or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "screenshots", "ios")
+    sets = {}
+    for sub, kind in SHOT_TYPES.items():
+        d = os.path.join(folder, sub)
+        files = sorted(f for f in os.listdir(d) if f.lower().endswith(".png")) if os.path.isdir(d) else []
+        if files:
+            sets[kind] = [os.path.join(d, f) for f in files][:10]
+    if not sets:
+        print(f"::error::No screenshots in {folder}/6.9 or {folder}/6.5"); sys.exit(1)
+    aid = app_id()
+    d = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&limit=10", what="versions")
+    editable = [v for v in d["data"] if v["attributes"]["appStoreState"] in EDITABLE]
+    v = next((x for x in editable if x["attributes"]["versionString"] == APP_VERSION), editable[0] if editable else None)
+    if not v:
+        states = ", ".join(f"{x['attributes']['versionString']} {x['attributes']['appStoreState']}" for x in d["data"][:4])
+        print(f"::error title=No version to change::Screenshots can only be replaced on a version that is being prepared "
+              f"(Prepare for Submission or Rejected). Now: {states}. Create the next version in App Store Connect "
+              f"(or with the next release), then run 'screenshots' again.")
+        sys.exit(1)
+    vid, vs = v["id"], v["attributes"]["versionString"]
+    print(f"version {vs} ({v['attributes']['appStoreState']})")
+    locs = must("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations", what="version languages")["data"]
+    for loc in locs:
+        lid, lang = loc["id"], loc["attributes"]["locale"]
+        have = must("GET", f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?limit=50", what="screenshot sets")["data"]
+        for kind, files in sets.items():
+            ss = next((x for x in have if x["attributes"]["screenshotDisplayType"] == kind), None)
+            if not ss:
+                ss = must("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+                          "attributes": {"screenshotDisplayType": kind},
+                          "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}},
+                          what=f"create {kind} set")["data"]
+            sid = ss["id"]
+            old = must("GET", f"/v1/appScreenshotSets/{sid}/appScreenshots?limit=50", what="old screenshots")["data"]
+            for o in old:
+                st, dd = call("DELETE", f"/v1/appScreenshots/{o['id']}")
+                if st >= 300:
+                    report(st, dd, "remove old screenshot")
+            new = [x for x in (_put_file(f, "appScreenshots", "appScreenshotSet", "appScreenshotSets", sid) for f in files) if x]
+            if new:
+                call("PATCH", f"/v1/appScreenshotSets/{sid}/relationships/appScreenshots",
+                     {"data": [{"type": "appScreenshots", "id": x} for x in new]})
+            print(f"::notice title={lang} {kind}::{len(old)} old removed, {len(new)} of {len(files)} new uploaded")
+            if len(new) < len(files):
+                print(f"::error::{len(files) - len(new)} screenshots for {lang} {kind} did not upload")
+    # Apple processes the images for a moment; report any it could not read
+    time.sleep(20)
+    for loc in locs:
+        for ss in must("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?limit=50", what="check")["data"]:
+            for x in must("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots?limit=50", what="check")["data"]:
+                st = (x["attributes"].get("assetDeliveryState") or {}).get("state")
+                if st not in ("COMPLETE", "UPLOAD_COMPLETE"):
+                    errs = (x["attributes"].get("assetDeliveryState") or {}).get("errors") or []
+                    print(f"::warning title={x['attributes'].get('fileName')}::{st} {errs}")
+    print(f"### Screenshots replaced on version {vs}")
+
+
 def ensure_version(aid):
     """The App Store version for APP_VERSION: created when the previous one is already live or in review."""
     d = must("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={APP_VERSION}&limit=5", what="find version")
@@ -481,6 +570,8 @@ if __name__ == "__main__":
         iaps()
     elif cmd == "submit":
         submit(sys.argv[2])
+    elif cmd == "screenshots":
+        screenshots(sys.argv[2] if len(sys.argv) > 2 else None)
     else:
         print(__doc__)
         sys.exit(2)

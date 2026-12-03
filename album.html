@@ -9,15 +9,16 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400&family=Rubik:wght@400;500&display=swap">
 <style>
-:root { --bg:#F6F2F4; --ink:#241821; --muted:#776A73; --line:#E6DDE2; --gold:#A87E3A; --groom:#22686C; --bride:#B2486A; }
-@media (prefers-color-scheme: dark) { :root { --bg:#140F16; --ink:#F3ECF1; --muted:#A99BA6; --line:#352A37; } }
+:root { --bg:#F6F2F4; --ink:#241821; --muted:#776A73; --line:#E6DDE2; --gold:#9A7426; --groom:#22686C; --bride:#B2486A; }
+@media (prefers-color-scheme: dark) { :root { --bg:#140F16; --ink:#F3ECF1; --muted:#A99BA6; --line:#352A37; --gold:#D9B568; --groom:#7CC6C1; --bride:#F09DB6; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Rubik, system-ui, sans-serif; }
 header { text-align: center; padding: 36px 16px 18px; }
-.cover { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .15); }
-h1 { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: clamp(30px, 8vw, 46px); margin: 0; line-height: 1.1; }
+.cover { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 12px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--gold), 0 6px 20px rgb(0 0 0 / .15); }
+.mark { width: 84px; height: 84px; display: block; margin: 0 auto 6px; }
+h1 { font-family: "Bona Nova", "Frank Ruhl Libre", serif; font-weight: 400; font-size: clamp(34px, 9vw, 52px); margin: 0; line-height: 1.1; }
 h1 .amp { color: var(--gold); margin: 0 .2em; }
 .meta { color: var(--muted); margin-top: 6px; font-size: 14px; }
 main { max-width: 1100px; margin: 0 auto; padding: 0 12px 48px; }
@@ -35,6 +36,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 12px 48px; }
 .lb .prev { right: 10px; top: 50%; } .lb .next { left: 10px; top: 50%; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 40px; }
 footer a { color: inherit; }
+footer .brand { display: inline-flex; align-items: center; gap: 6px; font: 400 18px/1 "Bona Nova", "Frank Ruhl Libre", serif; color: var(--ink); text-decoration: none; }
+footer .brand img { width: 26px; height: 26px; }
 </style>
 </head>
 <body>
@@ -64,14 +67,14 @@ const fail = t => { $("#hd").innerHTML = `<div class="msg">${esc(t)}</div>`; };
   if (d.error) return fail("הקישור כבר לא פעיל. בקשו מהזוג קישור חדש");
   const date = d.date ? new Date(d.date + "T12:00:00").toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
   document.title = `${d.groom} ו${d.bride} · אלבום החתונה`;
-  $("#hd").innerHTML = `${pub(d.cover) ? `<img class="cover" src="${pub(d.cover)}" alt="">` : ""}
+  $("#hd").innerHTML = `${pub(d.cover) ? `<img class="cover" src="${pub(d.cover)}" alt="">` : `<img class="mark" src="logo-mark.svg" alt="">`}
     <h1>${esc(d.groom)}<span class="amp">&amp;</span>${esc(d.bride)}</h1>
     <div class="meta">${esc([date, d.venue].filter(Boolean).join(" · "))} · ${d.photos.length} תמונות וסרטונים</div>`;
   const list = d.photos.filter(p => pub(p.thumb));
   if (!list.length) $("#grid").outerHTML = `<div class="msg">עוד אין תמונות באלבום</div>`;
   else $("#grid").innerHTML = list.map((p, i) => `<button class="tile" data-i="${i}" aria-label="${esc(p.caption || (p.kind === "video" ? "סרטון" : "תמונה"))}"><img src="${pub(p.thumb)}" alt="" loading="lazy" decoding="async">${p.kind === "video" ? `<span class="play">▶</span>` : ""}</button>`).join("");
   const until = d.until ? new Date(d.until).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
-  $("#ft").innerHTML = `האלבום משותף איתכם${until ? " עד " + esc(until) : ""} · נוצר באפליקציה <a href="./">שני צדדים</a>`;
+  $("#ft").innerHTML = `האלבום משותף איתכם${until ? " עד " + esc(until) : ""} · נוצר באפליקציה <a class="brand" href="./"><img src="logo-mark.svg" alt="">שני צדדים</a>`;
 
   let cur = -1, lb = null;
   const show = i => {
