@@ -3,7 +3,7 @@
 //   check     - runs the health checks and stores the result; deep=true also runs the end-to-end self tests and a real AI call
 //   status    - the latest stored check, for the GitHub alert workflow
 //   level     - public, no key: storage MB and ok/near/upgrade only (for the daily storage alert)
-//   weddings / wedding / coupons / coupon_save / coupon_set / grant / log - the admin page (admin.html)
+//   weddings / wedding / coupons / coupon_save / coupon_set / grant / plan_set / notify / trends / log - the admin page (admin.html)
 //   report    - the owner's decision on a reported photo/teaser: hide it for everyone, or keep it and close the report
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -175,6 +175,9 @@ Deno.serve(async (req) => {
     if (body.action === "grant") return uuid(body.id) ? adminRpc("admin_grant", { p_wedding: body.id, p_grant: body.grant || {}, p_note: String(body.note || ""), p_notify: body.notify !== false })
       : json({ error: "bad_input" }, 400);
     if (body.action === "log") return adminRpc("admin_log_recent", {});
+    if (body.action === "trends") return adminRpc("admin_trends", {});
+    if (body.action === "plan_set") return uuid(body.id) ? adminRpc("admin_plan_set", { p_wedding: body.id, p: body.set || {} }) : json({ error: "bad_input" }, 400);
+    if (body.action === "notify") return uuid(body.id) ? adminRpc("admin_notify", { p_wedding: body.id, p_title: String(body.title || ""), p_body: String(body.body || "") }) : json({ error: "bad_input" }, 400);
     if (body.action === "status") {
       const last = await fetch(`${SB}/rest/v1/health_runs?select=at,deep,ok,problems&order=at.desc&limit=1`, { headers: HS }).then((r) => r.json());
       const run = last?.[0] || null;

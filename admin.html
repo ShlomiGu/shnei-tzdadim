@@ -8,47 +8,63 @@
 <title>ניהול · שני צדדים</title>
 <style>
 :root { --bg:#f6f4f1; --card:#fff; --ink:#1d1b19; --mut:#77716a; --line:#e7e2db; --ok:#1f8a4c; --okb:#e5f4ea; --bad:#c23b31; --badb:#fbe9e7; --gold:#9A7426; --goldb:#F4EAD4; --acc:#22686C; --rose:#B2486A; }
-@media (prefers-color-scheme: dark) { :root { --bg:#141312; --card:#1e1c1b; --ink:#f1ede8; --mut:#a49d95; --line:#2f2c29; --okb:#16301f; --badb:#3a1c19; --goldb:#3a2f14; } }
+@media (prefers-color-scheme: dark) { :root { --bg:#141312; --card:#1e1c1b; --ink:#f1ede8; --mut:#a49d95; --line:#2f2c29; --ok:#58c487; --okb:#16301f; --bad:#ef7d72; --badb:#3a1c19; --gold:#d9b25c; --goldb:#3a2f14; --acc:#2f8a8f; } }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 18px 14px 70px; }
-h1 { font-size: 22px; margin: 0; } h2 { font-size: 15px; margin: 0 0 10px; color: var(--mut); font-weight: 600; } h3 { font-size: 18px; margin: 0 0 4px; }
-.top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+main { max-width: 1080px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 80px; }
+h1 { font-size: 21px; margin: 0; } h2 { font-size: 14px; margin: 0 0 10px; color: var(--mut); font-weight: 600; } h3 { font-size: 19px; margin: 0 0 4px; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
 .muted { color: var(--mut); } .small { font-size: 13px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
 .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom: 12px; }
-.kpi .n { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .kpi .l { color: var(--mut); font-size: 13px; }
-button, input, select { font: inherit; }
-button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
-button.pri { background: var(--acc); border-color: var(--acc); color: #fff; } button.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr 1fr; } }
+.kpi { margin: 0; } .kpi .n { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .kpi .l { color: var(--mut); font-size: 12.5px; margin-top: 3px; }
+button, input, select, textarea { font: inherit; }
+button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 9px 14px; cursor: pointer; min-height: 42px; }
+button.pri { background: var(--acc); border-color: var(--acc); color: #fff; } button.gold { background: #9A7426; border-color: #9A7426; color: #fff; }
 button.danger { color: var(--bad); } button:disabled { opacity: .55; cursor: default; }
-input, select { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 0; }
-input[type=checkbox] { width: 18px; height: 18px; padding: 0; }
-.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; } .tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: start; padding: 7px 5px; border-top: 1px solid var(--line); vertical-align: top; }
-th { color: var(--mut); font-weight: 600; border-top: 0; white-space: nowrap; } tr.click { cursor: pointer; } tr.click:hover td { background: color-mix(in srgb, var(--acc) 7%, transparent); }
-.scroll { overflow-x: auto; }
-.tag { display:inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--line); margin-inline-end: 4px; white-space: nowrap; }
+a { color: inherit; }
+input, select, textarea { padding: 10px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 0; font-size: 16px; }
+input[type=checkbox] { width: 20px; height: 20px; padding: 0; flex: none; }
+.tabs { display:flex; gap:6px; margin: 0 -12px 12px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; } .tabs button[aria-pressed=true], .chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips { display:flex; gap:6px; overflow-x: auto; margin: 10px -14px 0; padding: 0 14px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 99px; }
+.tag { display:inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; background: var(--line); margin: 0 0 4px 4px; white-space: nowrap; }
 .tag.ok { background: var(--okb); color: var(--ok); } .tag.gold { background: var(--goldb); color: var(--gold); } .tag.bad { background: var(--badb); color: var(--bad); }
-.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .grow { flex: 1; }
-.form { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; } .form label { display:block; font-size: 12px; color: var(--mut); margin-bottom: 3px; } .form input, .form select { width: 100%; }
-.chk { display:flex; gap:8px; align-items:center; font-size: 14px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .grow { flex: 1; min-width: 0; }
+.form { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; } .form label { display:block; font-size: 12px; color: var(--mut); margin-bottom: 3px; } .form input, .form select, .form textarea { width: 100%; }
+.chk { display:flex; gap:8px; align-items:center; font-size: 14px; min-height: 42px; }
+.form label.chk { display:flex; font-size: 14px; color: inherit; margin: 0; }
 code { font-size: 13px; direction: ltr; unicode-bidi: embed; background: var(--line); padding: 1px 6px; border-radius: 6px; }
 .note { padding: 10px 12px; border-radius: 10px; background: var(--goldb); color: var(--gold); font-size: 13px; margin-bottom: 10px; }
-.two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; display:none; z-index: 5; max-width: 90vw; }
+.two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .two { grid-template-columns: 1fr; gap: 0; } }
+/* lists as cards: readable on a phone, a grid on a wide screen */
+.list { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.item { display:block; width:100%; text-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; min-height: 0; }
+button.item:active { background: var(--line); }
+.item .t { font-weight: 700; font-size: 16px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; } .item .t span { font-weight: 400; font-size: 13px; color: var(--mut); white-space: nowrap; }
+.item .s { color: var(--mut); font-size: 13px; margin: 1px 0 6px; }
+.nums { display:flex; gap: 14px; font-size: 13px; margin: 6px 0; flex-wrap: wrap; } .nums b { font-variant-numeric: tabular-nums; }
+.kv { display:grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; } .kv > :nth-child(even) { font-weight: 600; text-align: end; font-variant-numeric: tabular-nums; }
+.line { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; } .line:first-of-type { border-top: 0; padding-top: 0; }
+.bars { display:flex; align-items:flex-end; gap: 2px; height: 56px; direction: ltr; } .bars i { flex:1; background: var(--acc); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .85; } .bars i.z { background: var(--line); }
+.trend { margin-bottom: 12px; } .trend .h { display:flex; justify-content:space-between; font-size: 13px; margin-bottom: 4px; }
+.bar { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 4px; } .bar > i { display:block; height:100%; background: var(--acc); } .bar.bad > i { background: var(--bad); }
+#toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; display:none; z-index: 5; max-width: 90vw; text-align: center; }
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div><h1>ניהול · שני צדדים</h1><div class="muted small" id="when"></div></div>
-    <div class="row" id="actions" hidden><a href="monitor.html"><button>ניטור ובריאות</button></a><button id="logout">יציאה</button></div>
+    <div class="row" id="actions" hidden style="flex-wrap:nowrap"><a href="monitor.html"><button>ניטור</button></a><button id="logout">יציאה</button></div>
   </div>
   <section class="card" id="login" hidden>
     <h2>כניסה</h2>
     <p class="small muted">העמוד נפתח רק עם מפתח הניהול (אותו מפתח של עמוד הניטור). הוא נשמר רק בדפדפן הזה. אחרי 8 ניסיונות שגויים הכניסה נחסמת ל-15 דקות.</p>
-    <form id="lf" class="row"><input id="key" type="password" autocomplete="off" placeholder="מפתח ניהול" class="grow" style="direction:ltr;min-width:220px"><button class="pri">כניסה</button></form>
+    <form id="lf" class="row"><input id="key" type="password" autocomplete="off" placeholder="מפתח ניהול" class="grow" style="direction:ltr"><button class="pri">כניסה</button></form>
     <p class="small" id="lerr" style="color:var(--bad)"></p>
   </section>
   <div id="app" hidden>
@@ -60,18 +76,19 @@ code { font-size: 13px; direction: ltr; unicode-bidi: embed; background: var(--l
 <script>
 const SB = "https://yexzrxygjzzgsweiaqcm.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlleHpyeHlnanp6Z3N3ZWlhcWNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODk0NzksImV4cCI6MjEwOTI2NTQ3OX0.oxbOFBA4XqjFJ4-WsBSNyh-60_4Rm8Me8CVxzpPKrJY";
-const SITE = "https://shlomigu.github.io/shnei-tzdadim/";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => Number(n || 0).toLocaleString("he-IL");
-const day = t => t ? new Date(String(t).length <= 10 ? t + "T12:00:00" : t).toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
-const time = t => t ? new Date(t).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const day = t => t ? new Date(String(t).length <= 10 ? t + "T12:00:00" : t).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "2-digit" }) : "—";
+const time = t => t ? new Date(t).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 const size = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + "GB" : Math.round(b / 1048576) + "MB";
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+const daysTo = d => Math.round((new Date(d + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5);
 const TEAM = { groom: "חתן", bride: "כלה", guest: "אורח" }, ROLE = { couple: "זוג", escort: "מלווה", guest: "אורח" };
 const PROD = { pass: "החבילה המלאה", keep: "שמירה לתמיד", storage5: "5GB נוספים" };
-const ERR = { empty_grant: "בחרו מה נותנים", code_exists: "הקוד הזה כבר קיים", bad_code: "הקוד צריך 4 עד 24 אותיות באנגלית או ספרות", not_found: "לא נמצא", locked: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" };
+const ERR = { empty_grant: "בחרו מה נותנים", code_exists: "הקוד הזה כבר קיים", bad_code: "הקוד צריך 4 עד 24 אותיות באנגלית או ספרות", not_found: "לא נמצא", empty: "חסרה כותרת", locked: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" };
 let KEY = ""; try { KEY = localStorage.getItem("mon_key") || ""; } catch {}
-let TAB = "home", Q = "", TESTS = false;
+let Q = "", TESTS = false, SORT = "new", FILTER = "all", WS = [];
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 3200); }
 async function call(action, extra) {
@@ -89,13 +106,12 @@ async function guard(fn) {
     else toast(e.message);
   }
 }
-// what a grant form holds -> the grant JSON
 const grantForm = id => `
   <div class="form">
-    <div><label>סוג</label><select id="${id}-kind"><option value="pass">החבילה המלאה (לתמיד + בלי הגבלה + 10GB)</option><option value="keep">שמירת האלבום לתמיד</option><option value="unlimited">צילומים בלי הגבלה</option><option value="custom">מותאם אישית</option></select></div>
-    <div data-custom hidden><label>עוד צילומים</label><input id="${id}-units" type="number" min="0" placeholder="למשל 40"></div>
-    <div data-custom hidden><label>עוד נפח (GB)</label><input id="${id}-gb" type="number" min="0" placeholder="למשל 5"></div>
-    <div data-custom hidden><label>עוד ימי שמירה</label><input id="${id}-days" type="number" min="0" placeholder="למשל 30"></div>
+    <div><label>סוג</label><select id="${id}-kind"><option value="pass">החבילה המלאה (לתמיד, בלי הגבלה, 10GB)</option><option value="keep">שמירת האלבום לתמיד</option><option value="unlimited">צילומים בלי הגבלה</option><option value="custom">מותאם אישית</option></select></div>
+    <div data-custom hidden><label>עוד צילומים</label><input id="${id}-units" type="number" inputmode="numeric" min="0" placeholder="למשל 40"></div>
+    <div data-custom hidden><label>עוד נפח (GB)</label><input id="${id}-gb" type="number" inputmode="numeric" min="0" placeholder="למשל 5"></div>
+    <div data-custom hidden><label>עוד ימי שמירה</label><input id="${id}-days" type="number" inputmode="numeric" min="0" placeholder="למשל 30"></div>
   </div>`;
 function wireGrant(id) { const k = $(`#${id}-kind`); const f = () => $$("[data-custom]", k.closest(".form")).forEach(x => x.hidden = k.value !== "custom"); k.onchange = f; f(); }
 function readGrant(id) {
@@ -104,61 +120,106 @@ function readGrant(id) {
   const g = {}; for (const f of ["units", "gb", "days"]) { const v = parseInt($(`#${id}-${f}`).value, 10); if (v > 0) g[f] = v; }
   return g;
 }
+const atLimit = w => w.units_quota != null && w.units >= w.units_quota && !w.protected;
 const planTags = w => [
   w.protected ? `<span class="tag gold">מוגנת</span>` : "",
-  w.keep_forever ? `<span class="tag ok">לתמיד</span>` : `<span class="tag">חינם · ${w.keep_days} ימים</span>`,
-  w.units_quota == null ? `<span class="tag ok">בלי הגבלה</span>` : `<span class="tag ${w.units >= w.units_quota ? "bad" : ""}">${num(w.units)}/${num(w.units_quota)} צילומים</span>`,
-  w.archived ? `<span class="tag bad">בארכיון</span>` : "", w.purchases > 0 ? `<span class="tag gold">שילמו</span>` : "", w.grants > 0 ? `<span class="tag gold">מתנה</span>` : ""].join("");
+  w.keep_forever || w.protected ? `<span class="tag ok">לתמיד</span>` : `<span class="tag">חינם · ${w.keep_days} ימים</span>`,
+  w.units_quota == null || w.protected ? `<span class="tag ok">בלי הגבלה</span>` : `<span class="tag ${atLimit(w) ? "bad" : ""}">${num(w.units)}/${num(w.units_quota)} צילומים</span>`,
+  w.archived ? `<span class="tag bad">בארכיון</span>` : "", w.purchases > 0 ? `<span class="tag gold">שילמו</span>` : "", w.grants > 0 ? `<span class="tag gold">מתנה</span>` : "",
+  w.revealed ? `<span class="tag">נחשף</span>` : ""].join("");
+const when = w => { const d = daysTo(w.wdate); return d === 0 ? "היום" : d === 1 ? "מחר" : d > 1 && d <= 60 ? `בעוד ${d} ימים` : day(w.wdate); };
+const weddingCards = ws => ws.length ? `<div class="list">${ws.map(w => `<button class="item" data-w="${esc(w.id)}">
+    <div class="t">${esc(w.groom)} ו${esc(w.bride)}<span>${esc(when(w))}</span></div>
+    <div class="s">${esc([w.venue, w.venue_city].filter(Boolean).join(", ") || "בלי אולם")}</div>
+    <div class="nums"><span><b>${num(w.members)}</b> אנשים${w.guests ? ` (${num(w.guests)} אורחים)` : ""}</span><span><b>${num(w.photos)}</b> תמונות</span><span><b>${size(w.bytes)}</b></span></div>
+    <div>${planTags(w)}</div>
+    ${w.last_photo ? `<div class="small muted">צילום אחרון: ${esc(time(w.last_photo))}</div>` : ""}
+  </button>`).join("")}</div>` : `<div class="card muted">לא נמצאו חתונות</div>`;
+function wireRows() { $$("[data-w]").forEach(r => r.onclick = () => openWedding(r.dataset.w)); }
+const FILTERS = { all: ["הכל", () => true], soon: ["קרובות", w => { const d = daysTo(w.wdate); return d >= 0 && d <= 30; }], limit: ["בגבול הצילומים", atLimit],
+  free: ["בחינם", w => !w.keep_forever && !w.protected], paid: ["שילמו", w => w.purchases > 0], gift: ["קיבלו מתנה", w => w.grants > 0], arch: ["בארכיון", w => w.archived] };
+const SORTS = { new: ["חדשות קודם", (a, b) => new Date(b.created_at) - new Date(a.created_at)], date: ["לפי תאריך החתונה", (a, b) => String(a.wdate).localeCompare(String(b.wdate))],
+  size: ["לפי נפח", (a, b) => b.bytes - a.bytes], photos: ["לפי תמונות", (a, b) => b.photos - a.photos], people: ["לפי אנשים", (a, b) => b.members - a.members],
+  active: ["פעילות אחרונה", (a, b) => new Date(b.last_photo || 0) - new Date(a.last_photo || 0)] };
+function csv(ws) {
+  const head = ["חתן", "כלה", "תאריך", "אולם", "עיר", "אנשים", "אורחים", "תמונות", "צילומים", "מכסת צילומים", "נפח MB", "לתמיד", "רכישות", "מתנות", "נפתחה"];
+  const rows = ws.map(w => [w.groom, w.bride, w.wdate, w.venue, w.venue_city, w.members, w.guests, w.photos, w.units, w.units_quota ?? "ללא", Math.round(w.bytes / 1048576), w.keep_forever || w.protected ? "כן" : "לא", w.purchases, w.grants, String(w.created_at).slice(0, 10)]);
+  const text = "﻿" + [head, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `weddings-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 
 const VIEWS = {
   async home() {
-    const d = await call("dashboard"), s = d.stats, ws = await call("weddings", {});
-    const paid = ws.filter(w => w.purchases > 0).length, gifted = ws.filter(w => w.grants > 0).length, full = ws.filter(w => w.units_quota != null && w.units >= w.units_quota).length;
+    const [d, ws, tr] = await Promise.all([call("dashboard"), call("weddings", {}), call("trends")]);
+    const s = d.stats; WS = ws;
+    const paid = ws.filter(w => w.purchases > 0).length, gifted = ws.filter(w => w.grants > 0).length, full = ws.filter(atLimit);
+    const soon = ws.filter(w => { const x = daysTo(w.wdate); return x >= 0 && x <= 30; }).sort(SORTS.date[1]);
+    const used = s.storage.bytes / s.storage.limit_bytes;
+    const trend = (label, key) => { const max = Math.max(1, ...tr.map(x => x[key])), sum = tr.reduce((a, x) => a + x[key], 0);
+      return `<div class="trend"><div class="h"><span>${label}</span><b>${num(sum)}</b></div><div class="bars">${tr.map(x => `<i class="${x[key] ? "" : "z"}" style="height:${Math.max(4, Math.round(x[key] / max * 100))}%" title="${esc(day(x.day))}: ${num(x[key])}"></i>`).join("")}</div></div>`; };
     $("#view").innerHTML = `
       <div class="grid">
         <div class="card kpi"><div class="n">${num(s.weddings.total)}</div><div class="l">חתונות · ${num(s.weddings.new_7d)} השבוע</div></div>
-        <div class="card kpi"><div class="n">${num(s.weddings.today)}</div><div class="l">היום · ${num(s.weddings.next_30d)} בחודש הקרוב</div></div>
-        <div class="card kpi"><div class="n">${num(s.members.total)}</div><div class="l">משתתפים · ${num(s.members.new_24h)} ב-24 שע׳</div></div>
+        <div class="card kpi"><div class="n">${num(s.members.total)}</div><div class="l">משתתפים · ${num(s.members.new_24h)} היום</div></div>
         <div class="card kpi"><div class="n">${num(s.photos.total)}</div><div class="l">תמונות וסרטונים</div></div>
         <div class="card kpi"><div class="n">${num(s.purchases.total)}</div><div class="l">רכישות · ${num(paid)} חתונות שילמו</div></div>
-        <div class="card kpi"><div class="n">${num(gifted)}</div><div class="l">חתונות שקיבלו מתנה או קופון</div></div>
-        <div class="card kpi"><div class="n">${num(full)}</div><div class="l">חתונות שהגיעו לגבול הצילומים</div></div>
-        <div class="card kpi"><div class="n">${size(s.storage.bytes)}</div><div class="l">אחסון מתוך ${size(s.storage.limit_bytes)}</div></div>
+        <div class="card kpi"><div class="n">${num(gifted)}</div><div class="l">קיבלו מתנה או קופון</div></div>
+        <div class="card kpi"><div class="n">${num(full.length)}</div><div class="l">בגבול הצילומים</div></div>
       </div>
+      ${soon.length ? `<section class="card"><h2>חתונות ב-30 הימים הקרובים</h2>${weddingCards(soon)}</section>` : ""}
+      ${full.length ? `<section class="card"><h2>הגיעו לגבול הצילומים ולא שילמו (מועמדות למתנה)</h2>${weddingCards(full)}</section>` : ""}
       <div class="two">
-        <section class="card"><h2>המשפך</h2><table>${[["נפתחו", s.funnel.created], ["שני הצדדים הצטרפו", s.funnel.both_sides], ["הועלו תמונות", s.funnel.with_photos], ["הגיעו לחשיפה", s.funnel.revealed], ["עם אורחים", s.funnel.guests]].map(([l, n]) => `<tr><td>${l}</td><td><b>${num(n)}</b></td></tr>`).join("")}</table></section>
-        <section class="card"><h2>רכישות אחרונות</h2>${(s.purchases.recent || []).length ? s.purchases.recent.map(x => `<div class="small"><code>${esc(time(x.at))}</code> ${esc(PROD[x.product] || x.product)} · ${esc(x.wedding)} · ${esc(x.provider)}${x.env === "Sandbox" ? " · בדיקה" : ""}</div>`).join("") : `<div class="small muted">עוד אין רכישות</div>`}
-          <div class="small muted" style="margin-top:8px">AI: ${num(s.ai.calls_7d)} בקשות ב-7 ימים · שגיאות ב-24 שע׳: ${num(s.events_24h)} · דיווחים פתוחים: ${num(s.reports_open)}</div></section>
+        <section class="card"><h2>30 הימים האחרונים</h2>${trend("חתונות חדשות", "weddings")}${trend("אנשים שהצטרפו", "members")}${trend("תמונות שהועלו", "photos")}${trend("רכישות", "purchases")}</section>
+        <div>
+          <section class="card"><h2>המשפך</h2><div class="kv">${[["נפתחו", s.funnel.created], ["שני הצדדים הצטרפו", s.funnel.both_sides], ["הועלו תמונות", s.funnel.with_photos], ["הגיעו לחשיפה", s.funnel.revealed], ["עם אורחים", s.funnel.guests]].map(([l, n]) => `<span>${l}</span><span>${num(n)}${s.funnel.created ? ` <span class="muted small">${Math.round(n / s.funnel.created * 100)}%</span>` : ""}</span>`).join("")}</div></section>
+          <section class="card"><h2>מצב המערכת</h2>
+            <div class="small">אחסון: ${size(s.storage.bytes)} מתוך ${size(s.storage.limit_bytes)}</div><div class="bar ${used > .78 ? "bad" : ""}"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
+            <div class="kv" style="margin-top:10px"><span>AI</span><span>${d.config.ai ? "מחובר" : "לא מחובר"}</span><span>בקשות AI (7 ימים)</span><span>${num(s.ai.calls_7d)}</span><span>שגיאות (24 שע׳)</span><span>${num(s.events_24h)}</span><span>דיווחים פתוחים</span><span>${num(s.reports_open)}</span><span>מכשירים עם התראות</span><span>${num(s.push.devices)}</span></div>
+            <a href="monitor.html"><button style="width:100%;margin-top:10px">לעמוד הניטור המלא</button></a></section>
+        </div>
       </div>
-      <section class="card"><h2>חתונות אחרונות</h2><div class="scroll">${weddingTable(ws.slice(0, 8))}</div></section>`;
-    wireRows(); $("#when").textContent = "עודכן " + new Date(s.at).toLocaleTimeString("he-IL");
+      <section class="card"><h2>רכישות אחרונות</h2>${(s.purchases.recent || []).length ? s.purchases.recent.map(x => `<div class="line"><b>${esc(PROD[x.product] || x.product)}</b> · ${esc(x.wedding)}<div class="muted small">${esc(time(x.at))} · ${esc(x.provider)}${x.env === "Sandbox" ? " · בדיקה" : ""}</div></div>`).join("") : `<div class="small muted">עוד אין רכישות</div>`}</section>`;
+    wireRows(); $("#when").textContent = "עודכן " + new Date(s.at).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
   },
   async weddings() {
-    const ws = await call("weddings", { q: Q, tests: TESTS });
+    WS = await call("weddings", { q: Q, tests: TESTS });
     $("#view").innerHTML = `
-      <section class="card"><form id="sf" class="row"><input id="q" class="grow" placeholder="חיפוש לפי שם, אולם או קוד הצטרפות" value="${esc(Q)}"><label class="chk"><input type="checkbox" id="tests" ${TESTS ? "checked" : ""}>כולל חתונות בדיקה</label><button class="pri">חיפוש</button></form></section>
-      <section class="card"><h2>${num(ws.length)} חתונות</h2><div class="scroll">${weddingTable(ws)}</div></section>`;
-    $("#sf").onsubmit = e => { e.preventDefault(); Q = $("#q").value.trim(); TESTS = $("#tests").checked; show("weddings"); };
-    wireRows();
+      <section class="card">
+        <form id="sf" class="row"><input id="q" class="grow" type="search" enterkeyhint="search" placeholder="שם, אולם או קוד הצטרפות" value="${esc(Q)}"><button class="pri">חיפוש</button></form>
+        <div class="chips" id="filters">${Object.entries(FILTERS).map(([k, [l]]) => `<button data-f="${k}" aria-pressed="${FILTER === k}">${l}</button>`).join("")}</div>
+        <div class="row" style="margin-top:10px"><select id="sort" class="grow">${Object.entries(SORTS).map(([k, [l]]) => `<option value="${k}" ${SORT === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <label class="chk"><input type="checkbox" id="tests" ${TESTS ? "checked" : ""}>בדיקות</label><button id="csv">CSV</button></div>
+      </section>
+      <div id="wl"></div>`;
+    const draw = () => { const list = WS.filter(FILTERS[FILTER][1]).sort(SORTS[SORT][1]); $("#wl").innerHTML = `<h2 style="margin:0 4px 8px">${num(list.length)} חתונות</h2>${weddingCards(list)}`; wireRows(); return list; };
+    draw();
+    $("#sf").onsubmit = e => { e.preventDefault(); Q = $("#q").value.trim(); show("weddings"); };
+    $("#tests").onchange = e => { TESTS = e.target.checked; show("weddings"); };
+    $("#sort").onchange = e => { SORT = e.target.value; draw(); };
+    $$("[data-f]").forEach(b => b.onclick = () => { FILTER = b.dataset.f; $$("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw(); });
+    $("#csv").onclick = () => csv(draw());
   },
   async coupons() {
     const cs = await call("coupons");
     $("#view").innerHTML = `
       <section class="card"><h2>קופון חדש</h2>
-        <div class="note">קופון נותן הטבה בחינם לחתונה שמפעילה אותו (פעם אחת לכל חתונה). מפעילים אותו באתר, במסך "שמירת התמונות". באפליקציות לאייפון ולאנדרואיד אין שדה קופון, כי Apple ו-Google אוסרות קודים שפותחים תוכן בתשלום.</div>
+        <div class="note">קופון נותן הטבה בחינם לחתונה שמפעילה אותו (פעם אחת לכל חתונה). מפעילים אותו באתר, במסך "שמירת התמונות". באפליקציות אין שדה קופון, כי Apple ו-Google אוסרות קודים שפותחים תוכן בתשלום.</div>
         ${grantForm("cg")}
         <div class="form" style="margin-top:10px">
-          <div><label>קוד (ריק = קוד אקראי)</label><input id="c-code" style="direction:ltr" placeholder="למשל MAZALTOV" maxlength="24"></div>
-          <div><label>מספר שימושים (ריק = בלי הגבלה)</label><input id="c-max" type="number" min="1" placeholder="למשל 1"></div>
+          <div><label>קוד (ריק = קוד אקראי)</label><input id="c-code" style="direction:ltr" autocapitalize="characters" placeholder="למשל MAZALTOV" maxlength="24"></div>
+          <div><label>מספר שימושים (ריק = בלי הגבלה)</label><input id="c-max" type="number" inputmode="numeric" min="1" placeholder="למשל 1"></div>
           <div><label>בתוקף עד (לא חובה)</label><input id="c-exp" type="date"></div>
           <div><label>הערה לעצמי</label><input id="c-note" maxlength="200" placeholder="למי, למה"></div>
           <div><button class="gold" id="c-save" style="width:100%">יצירת קופון</button></div>
         </div></section>
-      <section class="card"><h2>${num(cs.length)} קופונים</h2><div class="scroll"><table><tr><th>קוד</th><th>מה נותן</th><th>שימושים</th><th>תוקף</th><th>הערה</th><th></th></tr>
-        ${cs.map(c => `<tr><td><code>${esc(c.code)}</code>${c.active ? "" : ` <span class="tag bad">כבוי</span>`}</td><td>${esc(c.text)}</td><td>${num(c.uses)}${c.max_uses ? " / " + num(c.max_uses) : ""}${c.redeemed.length ? `<div class="small muted">${c.redeemed.map(r => esc(r.wedding) + " (" + esc(day(r.at)) + ")").join(" · ")}</div>` : ""}</td>
-          <td>${c.expires_at ? esc(day(c.expires_at)) : "—"}</td><td class="small">${esc(c.note)}</td>
-          <td style="white-space:nowrap"><button data-copy="${esc(c.code)}">העתקה</button> <button data-toggle="${esc(c.id)}" data-on="${c.active ? 0 : 1}" class="${c.active ? "danger" : ""}">${c.active ? "כיבוי" : "הפעלה"}</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">עוד אין קופונים</td></tr>`}
-      </table></div></section>`;
+      <h2 style="margin:0 4px 8px">${num(cs.length)} קופונים</h2>
+      <div class="list">${cs.map(c => `<div class="item">
+          <div class="t"><code style="font-size:15px">${esc(c.code)}</code><span>${c.active ? (c.expires_at ? "עד " + esc(day(c.expires_at)) : "בלי תפוגה") : `<span class="tag bad" style="margin:0">כבוי</span>`}</span></div>
+          <div style="margin:6px 0">${esc(c.text)}</div>
+          <div class="small muted">שימושים: ${num(c.uses)}${c.max_uses ? " מתוך " + num(c.max_uses) : ""}${c.note ? " · " + esc(c.note) : ""}</div>
+          ${c.redeemed.length ? `<div class="small" style="margin-top:4px">${c.redeemed.map(r => esc(r.wedding) + " (" + esc(day(r.at)) + ")").join(" · ")}</div>` : ""}
+          <div class="row" style="margin-top:10px"><button class="grow" data-copy="${esc(c.code)}">העתקת הקוד</button><button class="grow ${c.active ? "danger" : ""}" data-toggle="${esc(c.id)}" data-on="${c.active ? 0 : 1}">${c.active ? "כיבוי" : "הפעלה"}</button></div>
+        </div>`).join("") || `<div class="card muted">עוד אין קופונים</div>`}</div>`;
     wireGrant("cg");
     $("#c-save").onclick = () => guard(async () => {
       const exp = $("#c-exp").value;
@@ -170,64 +231,101 @@ const VIEWS = {
   },
   async log() {
     const L = await call("log");
-    const txt = x => x.action === "grant" ? `מתנה ל${esc(x.detail.names)}: ${esc(JSON.stringify(x.detail.grant))}${x.detail.note ? " · " + esc(x.detail.note) : ""}`
-      : x.action === "coupon_create" ? `נוצר קופון <code>${esc(x.detail.code)}</code>` : x.action === "coupon_set" ? `קופון <code>${esc(x.detail.code)}</code> ${x.detail.active ? "הופעל" : "כובה"}` : esc(x.action);
-    $("#view").innerHTML = `<section class="card"><h2>50 הפעולות האחרונות שלי</h2><table>${L.map(x => `<tr><td style="white-space:nowrap"><code>${esc(time(x.at))}</code></td><td>${txt(x)}</td></tr>`).join("") || `<tr><td class="muted">עוד אין פעולות</td></tr>`}</table></section>`;
+    const txt = x => { const d = x.detail || {};
+      return x.action === "grant" ? `מתנה ל${esc(d.names)}${d.note ? " · " + esc(d.note) : ""}<div class="muted small" dir="ltr" style="text-align:start">${esc(JSON.stringify(d.grant))}</div>`
+        : x.action === "plan_set" ? `שינוי חבילה ל${esc(d.names)}<div class="muted small" dir="ltr" style="text-align:start">${esc(JSON.stringify(d.set))}</div>`
+        : x.action === "notify" ? `הודעה ל${esc(d.names)} (${num(d.people)} אנשים): ${esc(d.title)}`
+        : x.action === "coupon_create" ? `נוצר קופון <code>${esc(d.code)}</code>` : x.action === "coupon_set" ? `קופון <code>${esc(d.code)}</code> ${d.active ? "הופעל" : "כובה"}` : esc(x.action); };
+    $("#view").innerHTML = `<section class="card"><h2>50 הפעולות האחרונות שלי</h2>${L.map(x => `<div class="line">${txt(x)}<div class="muted small">${esc(time(x.at))}</div></div>`).join("") || `<div class="muted">עוד אין פעולות</div>`}</section>`;
   },
 };
-function weddingTable(ws) {
-  return `<table><tr><th>זוג</th><th>תאריך</th><th>אנשים</th><th>תמונות</th><th>נפח</th><th>מצב</th><th>פעילות אחרונה</th></tr>
-    ${ws.map(w => `<tr class="click" data-w="${esc(w.id)}"><td><b>${esc(w.groom)} ו${esc(w.bride)}</b><div class="small muted">${esc([w.venue, w.venue_city].filter(Boolean).join(", "))}</div></td><td>${esc(day(w.wdate))}</td>
-      <td>${num(w.members)}${w.guests ? ` <span class="small muted">(${num(w.guests)} אורחים)</span>` : ""}</td><td>${num(w.photos)}</td><td>${size(w.bytes)}</td><td>${planTags(w)}${w.revealed ? `<span class="tag">נחשף</span>` : ""}</td><td class="small">${esc(time(w.last_photo))}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">לא נמצאו חתונות</td></tr>`}</table>`;
-}
-function wireRows() { $$("[data-w]").forEach(r => r.onclick = () => openWedding(r.dataset.w)); }
 async function openWedding(id) {
   await guard(async () => {
     const d = await call("wedding", { id }), w = d.wedding, p = d.plan, ph = d.photos || {}, c = d.counts;
+    const row = WS.find(x => x.id === id) || {};
     $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    const usedB = p.bytes / p.quota_bytes, usedU = p.units_quota ? p.units / p.units_quota : 0;
     $("#view").innerHTML = `
       <button id="back" style="margin-bottom:10px">→ חזרה לרשימה</button>
       <section class="card"><h3>${esc(w.groom)} ו${esc(w.bride)}</h3>
-        <div class="muted small">${esc(day(w.date))} · ${esc([w.venue, w.venue_city].filter(Boolean).join(", ") || "בלי אולם")} · נפתחה ${esc(day(w.created_at))} · חשיפה: ${w.revealed_at ? esc(time(w.revealed_at)) : "מתוכננת ל-" + esc(time(w.reveal_at))}</div>
-        <div style="margin-top:8px">${planTags({ ...w, keep_forever: p.keep_forever, units_quota: p.units_quota, units: p.units, keep_days: p.keep_days, archived: p.archived, purchases: d.purchases.length, grants: d.grants.length })}</div>
-        <div class="small" style="margin-top:8px">נפח: ${size(p.bytes)} מתוך ${size(p.quota_bytes)}${p.archive_on ? ` · עוברת לארכיון ב-${esc(day(p.archive_on))} (${p.days_left} ימים)` : ""}</div>
-        <div class="small" style="margin-top:6px">קודי הצטרפות: חתן <code>${esc(w.code_groom)}</code> · כלה <code>${esc(w.code_bride)}</code> · אורחים <code>${esc(w.code_guest || "—")}</code></div>
+        <div class="muted small">${esc(day(w.date))} · ${esc([w.venue, w.venue_city].filter(Boolean).join(", ") || "בלי אולם")}</div>
+        <div style="margin-top:8px">${planTags({ protected: w.protected, keep_forever: p.keep_forever, units_quota: p.units_quota, units: p.units, keep_days: p.keep_days, archived: p.archived, purchases: d.purchases.length, grants: d.grants.length, revealed: !!w.revealed_at || new Date(w.reveal_at) <= new Date() })}</div>
+        <div class="small" style="margin-top:8px">נפח: ${size(p.bytes)} מתוך ${size(p.quota_bytes)}</div><div class="bar ${usedB > .8 ? "bad" : ""}"><i style="width:${Math.min(100, usedB * 100).toFixed(1)}%"></i></div>
+        ${p.units_quota != null ? `<div class="small" style="margin-top:8px">צילומים: ${num(p.units)} מתוך ${num(p.units_quota)}</div><div class="bar ${usedU >= 1 ? "bad" : ""}"><i style="width:${Math.min(100, usedU * 100).toFixed(1)}%"></i></div>` : ""}
+        <div class="kv" style="margin-top:12px">
+          <span>נפתחה</span><span>${esc(day(w.created_at))}</span>
+          <span>חשיפה</span><span>${w.revealed_at ? esc(time(w.revealed_at)) : esc(time(w.reveal_at))}</span>
+          ${p.archive_on ? `<span>עוברת לארכיון</span><span>${esc(day(p.archive_on))} (${p.days_left} ימים)</span>` : ""}
+          <span>קוד חתן</span><span><code>${esc(w.code_groom)}</code></span><span>קוד כלה</span><span><code>${esc(w.code_bride)}</code></span><span>קוד אורחים</span><span><code>${esc(w.code_guest || "—")}</code></span>
+        </div>
       </section>
       <section class="card"><h2>מתנה ממני לחתונה הזאת</h2>
         ${grantForm("wg")}
         <div class="form" style="margin-top:10px"><div><label>הערה לעצמי</label><input id="g-note" maxlength="200" placeholder="למה"></div>
-          <div><label class="chk"><input type="checkbox" id="g-notify" checked>לשלוח התראה "מתנה מאיתנו"</label></div>
+          <label class="chk"><input type="checkbox" id="g-notify" checked>לשלוח התראה "מתנה מאיתנו"</label>
           <div><button class="gold" id="g-go" style="width:100%">לתת עכשיו</button></div></div>
       </section>
+      <details class="card"><summary><b>הגדרת החבילה ידנית</b> <span class="muted small">· לתיקון או לביטול של מתנה</span></summary>
+        <div class="form" style="margin-top:12px">
+          <label class="chk"><input type="checkbox" id="ps-keep" ${row.keep_forever || (p.keep_forever && !w.protected) ? "checked" : ""}>האלבום נשמר לתמיד</label>
+          <label class="chk"><input type="checkbox" id="ps-unl" ${p.units_quota == null ? "checked" : ""}>צילומים בלי הגבלה</label>
+          <div><label>מכסת צילומים (כשיש הגבלה)</label><input id="ps-units" type="number" inputmode="numeric" min="0" value="${p.units_quota ?? 60}"></div>
+          <div><label>נפח נוסף מעל 1GB (GB)</label><input id="ps-gb" type="number" inputmode="decimal" min="0" step="1" value="${Math.round((p.quota_bytes - 1073741824) / 1073741824)}"></div>
+          <div><label>ימי שמירה בחינם אחרי החתונה</label><input id="ps-days" type="number" inputmode="numeric" min="1" value="${p.keep_days}"></div>
+          <div><label>צילומים לכל אורח</label><input id="ps-guest" type="number" inputmode="numeric" min="0" value="${p.guest_units}"></div>
+          <div><button id="ps-go" style="width:100%">שמירת ההגדרות</button></div>
+        </div>
+        ${w.protected ? `<p class="small muted">החתונה הזאת מוגנת: היא תמיד נשמרת ובלי הגבלה, בלי קשר להגדרות כאן.</p>` : ""}
+      </details>
+      <details class="card"><summary><b>שליחת הודעה לכל החתונה</b> <span class="muted small">· התראה לטלפונים</span></summary>
+        <div class="form" style="margin-top:12px"><div><label>כותרת</label><input id="n-title" maxlength="80" placeholder="למשל: מזל טוב!"></div>
+          <div><label>תוכן</label><input id="n-body" maxlength="200" placeholder="שורה קצרה"></div>
+          <div><button id="n-go" style="width:100%">שליחה</button></div></div>
+      </details>
       <div class="two">
         <section class="card"><h2>רכישות ומתנות</h2>
-          ${d.purchases.map(x => `<div class="small"><code>${esc(time(x.at))}</code> ${esc(PROD[x.product] || x.product)} · ${esc(x.provider)}${x.by ? " · " + esc(x.by) : ""}${x.env === "Sandbox" ? " · בדיקה" : ""}</div>`).join("")}
-          ${d.grants.map(x => `<div class="small"><code>${esc(time(x.at))}</code> <span class="tag gold">${x.source === "admin" ? "מתנה ממני" : "קופון " + esc(x.note)}</span> ${esc(x.text)}${x.by ? " · " + esc(x.by) : ""}${x.source === "admin" && x.note ? " · " + esc(x.note) : ""}</div>`).join("")}
+          ${d.purchases.map(x => `<div class="line"><b>${esc(PROD[x.product] || x.product)}</b> · ${esc(x.provider)}${x.by ? " · " + esc(x.by) : ""}${x.env === "Sandbox" ? " · בדיקה" : ""}<div class="muted small">${esc(time(x.at))}</div></div>`).join("")}
+          ${d.grants.map(x => `<div class="line"><span class="tag gold">${x.source === "admin" ? "מתנה ממני" : "קופון " + esc(x.note)}</span>${esc(x.text)}${x.by ? " · " + esc(x.by) : ""}${x.source === "admin" && x.note ? " · " + esc(x.note) : ""}<div class="muted small">${esc(time(x.at))}</div></div>`).join("")}
           ${d.purchases.length + d.grants.length ? "" : `<div class="small muted">אין רכישות או מתנות</div>`}</section>
-        <section class="card"><h2>תוכן</h2><table>
-          <tr><td>תמונות / סרטונים</td><td>${num(ph.total)} / ${num(ph.videos)}</td></tr>
-          <tr><td>לפי צד</td><td>${Object.entries(ph.by_team || {}).map(([k, v]) => `${TEAM[k] || esc(k)}: ${num(v)}`).join(" · ") || "—"}</td></tr>
-          <tr><td>נמחקו / הוסתרו / בארכיון</td><td>${num(ph.deleted)} / ${num(ph.hidden)} / ${num(ph.archived)}</td></tr>
-          <tr><td>טיזרים · מכתבים · לבבות</td><td>${num(c.teasers)} · ${num(c.letters)} · ${num(c.hearts)}</td></tr>
-          <tr><td>לו״ז · משימות (בוצעו)</td><td>${num(c.sched)} · ${num(c.tasks)} (${num(c.tasks_done)})</td></tr>
-          <tr><td>בקשות AI · דיווחים</td><td>${num(c.ai_calls)} · ${num(c.reports)}</td></tr>
-          <tr><td>צילום ראשון / אחרון</td><td>${esc(time(ph.first))} / ${esc(time(ph.last))}</td></tr></table></section>
+        <section class="card"><h2>תוכן</h2><div class="kv">
+          <span>תמונות / סרטונים</span><span>${num(ph.total)} / ${num(ph.videos)}</span>
+          <span>לפי צד</span><span>${Object.entries(ph.by_team || {}).map(([k, v]) => `${TEAM[k] || esc(k)} ${num(v)}`).join(" · ") || "—"}</span>
+          <span>נמחקו / הוסתרו / בארכיון</span><span>${num(ph.deleted)} / ${num(ph.hidden)} / ${num(ph.archived)}</span>
+          <span>טיזרים · מכתבים · לבבות</span><span>${num(c.teasers)} · ${num(c.letters)} · ${num(c.hearts)}</span>
+          <span>לו״ז · משימות (בוצעו)</span><span>${num(c.sched)} · ${num(c.tasks)} (${num(c.tasks_done)})</span>
+          <span>בקשות AI · דיווחים</span><span>${num(c.ai_calls)} · ${num(c.reports)}</span>
+          <span>צילום ראשון</span><span>${esc(time(ph.first))}</span><span>צילום אחרון</span><span>${esc(time(ph.last))}</span></div></section>
       </div>
-      <section class="card"><h2>${num(d.members.length)} אנשים</h2><div class="scroll"><table><tr><th>שם</th><th>צד</th><th>תפקיד</th><th>הצטרף</th><th>תמונות</th><th>התראות</th></tr>
-        ${d.members.map(m => `<tr><td>${esc(m.name)}${m.left ? ` <span class="tag">עזב</span>` : ""}${m.deleted ? ` <span class="tag bad">נמחק</span>` : ""}</td><td>${TEAM[m.team] || esc(m.team)}</td><td>${ROLE[m.role] || esc(m.role)}</td><td>${esc(time(m.joined))}</td><td>${num(m.photos)}</td><td>${m.push ? "✓" : "—"}</td></tr>`).join("")}</table></div></section>`;
+      <section class="card"><h2>${num(d.members.length)} אנשים</h2>
+        ${d.members.map(m => `<div class="line"><b>${esc(m.name)}</b> · ${TEAM[m.team] || esc(m.team)}, ${ROLE[m.role] || esc(m.role)}${m.left ? ` <span class="tag">עזב</span>` : ""}${m.deleted ? ` <span class="tag bad">נמחק</span>` : ""}
+          <div class="muted small">הצטרף ${esc(time(m.joined))} · ${num(m.photos)} תמונות${m.push ? " · מקבל התראות" : ""}</div></div>`).join("")}</section>`;
     wireGrant("wg");
     $("#back").onclick = () => show("weddings");
     $("#g-go").onclick = () => guard(async () => {
       const g = readGrant("wg"); if (!Object.keys(g).length) return toast(ERR.empty_grant);
-      if (!confirm(`לתת את המתנה לחתונה של ${w.groom} ו${w.bride}? אי אפשר לבטל מכאן.`)) return;
+      if (!confirm(`לתת את המתנה לחתונה של ${w.groom} ו${w.bride}?`)) return;
       await call("grant", { id, grant: g, note: $("#g-note").value, notify: $("#g-notify").checked });
       toast("המתנה ניתנה"); openWedding(id);
+    });
+    $("#ps-go").onclick = () => guard(async () => {
+      const keep = $("#ps-keep").checked, unl = $("#ps-unl").checked;
+      const set = { keep, extra_gb: Math.max(0, Number($("#ps-gb").value) || 0), keep_days: Math.max(1, parseInt($("#ps-days").value, 10) || 7), guest_units: Math.max(0, parseInt($("#ps-guest").value, 10) || 0) };
+      if (unl) set.unlimited = true; else set.units_quota = Math.max(0, parseInt($("#ps-units").value, 10) || 0);
+      const warn = !keep && p.keep_forever && !w.protected ? `\n\nשימו לב: בלי "לתמיד", האלבום יעבור לארכיון ${set.keep_days} ימים אחרי החתונה (${day(w.date)}), והמקורות יימחקו. אם התאריך הזה כבר עבר, זה יקרה בלילה הקרוב.` : "";
+      if (!confirm(`לשמור את הגדרות החבילה של ${w.groom} ו${w.bride}?${warn}`)) return;
+      await call("plan_set", { id, set }); toast("ההגדרות נשמרו"); openWedding(id);
+    });
+    $("#n-go").onclick = () => guard(async () => {
+      const title = $("#n-title").value.trim(); if (!title) return toast(ERR.empty);
+      if (!confirm(`לשלוח את ההודעה לכל מי שבחתונה של ${w.groom} ו${w.bride}?`)) return;
+      const r = await call("notify", { id, title, body: $("#n-body").value });
+      toast(`נשלח ל-${num(r.devices)} מכשירים (${num(r.people)} אנשים)`); $("#n-title").value = ""; $("#n-body").value = "";
     });
     scrollTo(0, 0);
   });
 }
 async function show(tab) {
-  TAB = tab; $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
   $("#view").innerHTML = `<div class="card muted">טוען…</div>`;
   await guard(async () => { await VIEWS[tab](); $("#login").hidden = true; $("#app").hidden = false; $("#actions").hidden = false; });
 }
