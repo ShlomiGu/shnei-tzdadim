@@ -1513,6 +1513,14 @@ const photoBeats = beat => { const d = 4 * beat; return d > 3.4 ? 3 : d < 1.9 ? 
 const clipBeatsMax = beat => Math.max(photoBeats(beat), Math.floor(5.6 / beat / 2) * 2);
 const RECAP_LEN = { short: { items: 10, vids: 2, label: "קצר · לסטורי" }, full: { items: 24, vids: 5, label: "מלא" } };
 const RECAP_MAX = RECAP_LEN.full.items;
+// the rings logo in layers (teal, rose with the diamond, the part of teal that passes in front, the sparkle) for the recap animation
+let RECAP_LOGO = null;
+function loadRecapLogo() {
+  if (!RECAP_LOGO) RECAP_LOGO = Promise.all(["teal", "rose", "front", "spark"].map(k => new Promise(res => {
+    const im = new Image(); im.onload = () => res([k, im]); im.onerror = () => res([k, null]); im.src = `brand/recap/${k}.png`;
+  }))).then(list => list.every(([, im]) => im) ? Object.fromEntries(list) : null);
+  return RECAP_LOGO;
+}
 function recapPool() { return (isGuest() ? guestFeed() : sharedList()).filter(p => p.mode === "full" && p.path); }
 const recapRevealT = () => { const m = Date.parse(W().revealed_at || ""); return isNaN(m) ? revealMs() : m; };
 function recapChapter(p) {
@@ -2391,6 +2399,8 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
   const names = `${coupleName("groom")} & ${coupleName("bride")}`;
   const dateStr = fmtDate(W().date);
   let coverIm = null; try { if (W().cover_thumb) coverIm = await loadForCanvas(pub(W().cover_thumb)); } catch {}
+  const LOGO = await loadRecapLogo();
+  try { await document.fonts.load('400 64px "Bona Nova"', "שני צדדים"); } catch {}
   const ease = v => v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v);
   const easeOut = v => v < 0 ? 0 : v > 1 ? 1 : 1 - Math.pow(1 - v, 3);
   const srcOf = m => m.kind === "vid" ? (m.v.readyState >= 2 ? m.v : m.im) : m.im;
@@ -2419,8 +2429,64 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     x.fillStyle = gold; x.beginPath(); x.moveTo(cx - r * .42, cy - r - r * .32); x.lineTo(cx - r * .42 + r * .2, cy - r - r * .1); x.lineTo(cx - r * .42, cy - r + r * .14); x.lineTo(cx - r * .42 - r * .2, cy - r - r * .1); x.fill();
     x.globalAlpha = 1;
   };
+  // the rings logo, animated. tt = seconds since the logo started (negative: not yet); S = drawn size of the 512 artboard
+  const BLUR_OK = "filter" in x;
+  const logoOff = LOGO ? document.createElement("canvas") : null;
+  const sting = (cx, cy, S, tt, a) => {
+    if (!LOGO) return rings(cx, cy, S * .2, a);
+    if (tt < 0 || a <= 0) return;
+    const come = easeOut(tt / 1.15), lock = ease((tt - .85) / .3), settle = 1 + .05 * (1 - easeOut(tt / 1.6));
+    const sz = S * settle, ox = cx - sz * (262 / 512), oy = cy - sz * (268 / 512);
+    const slide = (1 - come) * sz * .46, blur = (1 - ease(tt / 1.05)) * sz * .035;
+    // the shadow lands with the rings
+    x.save(); x.globalAlpha = a * .5 * come;
+    const sh = x.createRadialGradient(cx, cy + sz * .34, 0, cx, cy + sz * .34, sz * .4);
+    sh.addColorStop(0, "rgba(0,0,0,.55)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = sh; x.fillRect(cx - sz * .45, cy + sz * .26, sz * .9, sz * .16); x.restore();
+    // a soft gold glow behind, breathing slowly once they meet
+    x.save(); x.globalAlpha = a * lock * (.22 + .06 * Math.sin(tt * 2.4));
+    const gl = x.createRadialGradient(cx, cy, 0, cx, cy, sz * .62);
+    gl.addColorStop(0, "rgba(232,200,130,.9)"); gl.addColorStop(1, "rgba(232,200,130,0)");
+    x.fillStyle = gl; x.fillRect(cx - sz * .7, cy - sz * .7, sz * 1.4, sz * 1.4); x.restore();
+    // the rings, drawn on their own layer so the light can pass over them only
+    const L = logoOff; L.width = L.height = Math.ceil(sz * 1.4);
+    const c = L.getContext("2d"), pad = (L.width - sz) / 2;
+    const put = (im, dx, al, bl) => {
+      c.save(); c.globalAlpha = al;
+      if (bl > .5 && BLUR_OK) c.filter = `blur(${bl.toFixed(1)}px)`;
+      c.drawImage(im, pad + dx, pad, sz, sz); c.restore();
+    };
+    put(LOGO.teal, slide, come, blur);
+    put(LOGO.rose, -slide, come, blur);
+    put(LOGO.front, slide, lock, 0);
+    // one thin light sweeping across, like light on jewellery
+    const sw = (tt - 1.25) / .9;
+    if (sw > 0 && sw < 1) {
+      c.save(); c.globalCompositeOperation = "source-atop";
+      const bx = pad - sz * .3 + sw * sz * 1.6, g = c.createLinearGradient(bx - sz * .16, 0, bx + sz * .16, sz * .3);
+      g.addColorStop(0, "rgba(255,240,205,0)"); g.addColorStop(.5, "rgba(255,244,215,.75)"); g.addColorStop(1, "rgba(255,240,205,0)");
+      c.fillStyle = g; c.fillRect(0, 0, L.width, L.height); c.restore();
+    }
+    x.save(); x.globalAlpha = a; x.drawImage(L, ox - pad, oy - pad); x.restore();
+    // the sparkle by the diamond: pops, turns, then twinkles
+    const sp = tt - 1.55;
+    if (sp > 0) {
+      const k = sp < .45 ? easeOut(sp / .45) * 1.25 : 1.25 - .25 * ease((sp - .45) / .3);
+      const tw = 1 + .12 * Math.sin(sp * 5);
+      // the star sits at (240, 84) of the 512 artboard, about 32 units wide; the PNG is 768 px (x1.5)
+      const scx = ox + sz * (240 / 512), scy = oy + sz * (84 / 512), s2 = sz * (32 / 512) * k * tw;
+      x.save(); x.globalAlpha = a * Math.min(1, sp / .2); x.translate(scx, scy); x.rotate((1 - Math.min(1, sp / .6)) * Math.PI / 4);
+      x.drawImage(LOGO.spark, (240 - 16) * 1.5, (84 - 16) * 1.5, 48, 48, -s2 / 2, -s2 / 2, s2, s2); x.restore();
+    }
+  };
+  // the brand line under the logo
+  const wordmark = (y, tt, a, size = 64) => {
+    const v = ease((tt - 1.45) / .7); if (v <= 0) return;
+    x.save(); x.globalAlpha = a * v; x.fillStyle = gold; x.textAlign = "center"; x.direction = "rtl";
+    x.font = `400 ${size}px "Bona Nova", "Frank Ruhl Libre", serif`; x.fillText("שני צדדים", Wd / 2, y + 14 * (1 - v)); x.restore();
+  };
   const portrait = (cx, cy, r, a) => {
-    if (!coverIm) return rings(cx, cy, r * .62, a);
+    if (!coverIm) return LOGO ? sting(cx, cy, r * 2.3, 9, a) : rings(cx, cy, r * .62, a);
     x.save(); x.globalAlpha = a; x.lineWidth = r * .07;
     x.strokeStyle = brideC; x.beginPath(); x.arc(cx - r * .09, cy, r * 1.1, 0, Math.PI * 2); x.stroke();
     x.strokeStyle = groomC; x.beginPath(); x.arc(cx + r * .09, cy, r * 1.1, 0, Math.PI * 2); x.stroke();
@@ -2456,8 +2522,8 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
       x.save(); x.beginPath(); x.rect(0, Ht / 2 + 4, Wd, Ht / 2); x.clip(); place(s.b, -(1 - b) * Wd, Ht / 2, Wd, Ht / 2, 1.04 + .03 * l / s.dur, 0, 0); x.restore();
       x.fillStyle = gold; x.globalAlpha = alpha * ease((l - .9) / .4); x.fillRect(0, Ht / 2 - 4, Wd, 8); x.globalAlpha = alpha;
       const ta = ease((l - 1.1) / .6) * alpha;
-      x.save(); x.globalAlpha = ta * .8; x.fillStyle = "#120D14"; x.beginPath(); x.arc(Wd / 2, Ht / 2, 150, 0, Math.PI * 2); x.fill(); x.restore();
-      rings(Wd / 2, Ht / 2 - 18, 56, ta);
+      x.save(); x.globalAlpha = ta * .8; x.fillStyle = "#120D14"; x.beginPath(); x.arc(Wd / 2, Ht / 2, 170, 0, Math.PI * 2); x.fill(); x.restore();
+      sting(Wd / 2, Ht / 2 - 22, 230, l - 1.0, alpha * ease((l - 1.0) / .3));
       title("ביחד", 64, Ht / 2 + 92, "#F6EEF2", ta);
     }
     x.globalAlpha = 1;
@@ -2492,7 +2558,8 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
       const a = 1 - ease((t - intro.dur + .2) / (FADE + .2));
       x.globalAlpha = a * (t < intro.dur - 1.2 ? 1 : 1 - .5 * ease((t - intro.dur + 1.2) / 1.2)); bg(); x.globalAlpha = 1;
       const ta = a * ease(t / .9);
-      portrait(Wd / 2, Ht * .36 - 20 * (1 - easeOut(t / 1.4)), 178, ta);
+      if (coverIm || !LOGO) portrait(Wd / 2, Ht * .36 - 20 * (1 - easeOut(t / 1.4)), 178, ta);
+      else sting(Wd / 2, Ht * .36, 430, t - .1, a);
       title(names, 128, Ht * .56, "#F6EEF2", ta);
       title(dateStr, 46, Ht * .62, gold, a * ease((t - .5) / .8), "Rubik", 400);
     }
@@ -2500,9 +2567,19 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     if (t > out.t - .5) {
       const a = ease((t - out.t + .5) / 1.1);
       x.globalAlpha = a * .92; x.fillStyle = "#120D14"; x.fillRect(0, 0, Wd, Ht); x.globalAlpha = 1;
-      portrait(Wd / 2, Ht * .4, 150, a);
-      title(names, 112, Ht * .58, "#F6EEF2", a);
-      title("שני צדדים · " + dateStr, 40, Ht * .64, gold, a * ease((t - out.t) / .8), "Rubik", 400);
+      const lt = t - out.t;
+      if (coverIm) {
+        portrait(Wd / 2, Ht * .27, 128, a);
+        title(names, 104, Ht * .43, "#F6EEF2", a);
+        title(dateStr, 40, Ht * .48, gold, a * ease(lt / .8), "Rubik", 400);
+        sting(Wd / 2, Ht * .66, 330, lt - .35, a);
+        wordmark(Ht * .79, lt - .35, a);
+      } else {
+        title(names, 104, Ht * .24, "#F6EEF2", a);
+        title(dateStr, 40, Ht * .29, gold, a * ease(lt / .8), "Rubik", 400);
+        sting(Wd / 2, Ht * .53, 470, lt - .2, a);
+        wordmark(Ht * .72, lt - .2, a, 72);
+      }
       if (music.song && music.song.credit) title("♪ " + music.song.credit, 26, Ht - 120, "#B9A9B5", a * ease((t - out.t - .3) / .8), "Rubik", 400);
     }
     const pc = pvOf(); if (pc) pc.getContext("2d").drawImage(cv, 0, 0, pc.width, pc.height);

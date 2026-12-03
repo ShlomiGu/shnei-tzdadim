@@ -7,6 +7,8 @@ if (existsSync(src)) {
     if (existsSync(`${src}/${f}`)) cpSync(`${src}/${f}`, `www/${f}`);
   // third-party libraries are served from the app itself, not from a CDN
   if (existsSync(`${src}/vendor`)) cpSync(`${src}/vendor`, "www/vendor", { recursive: true });
+  // the logo in layers, for the animated logo in the recap video (same origin, so the recording canvas stays clean)
+  if (existsSync(`${src}/brand/recap`)) cpSync(`${src}/brand/recap`, "www/brand/recap", { recursive: true });
 }
 // Capacitor injects window.Capacitor; nothing else to change: the page detects it at runtime.
 let html = readFileSync("www/index.html", "utf8");
