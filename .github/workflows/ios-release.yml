@@ -4,7 +4,7 @@ on:
   push:
     tags: ["ios-*"]          # ios-v… builds and submits; ios-submit-… only submits the newest uploaded build
     branches: [main]
-    paths: ["app/release.txt"]   # write "build" or "submit" in this file to start a release from a commit
+    paths: ["app/release.txt"]   # write "build", "submit", "status" or "screenshots" in this file to start from a commit
   workflow_dispatch:
     inputs:
       submit:
@@ -12,7 +12,7 @@ on:
         type: boolean
         default: true
       submit_only:
-        description: "Skip the build and only submit an already uploaded build number"
+        description: "Skip the build and only submit an already uploaded build number (or: status / screenshots)"
         type: string
         default: ""
 
@@ -42,7 +42,9 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && [ -z "$TAG" ] && grep -qi '^submit' release.txt 2>/dev/null; then ONLY=latest; fi
           NOSUBMIT=""; if [ "${{ github.event_name }}" = "push" ] && grep -qi '^build only' release.txt 2>/dev/null; then NOSUBMIT=1; fi
           if [ "${{ github.event_name }}" = "push" ] && grep -qi '^status' release.txt 2>/dev/null; then ONLY=status; NOSUBMIT=1; fi
-          if [ "$ONLY" = "status" ]; then NOSUBMIT=1; fi
+          # "screenshots": only replaces the App Store screenshots of the version being prepared. Never builds or submits.
+          if [ "${{ github.event_name }}" = "push" ] && grep -qi '^screenshots' release.txt 2>/dev/null; then ONLY=screenshots; NOSUBMIT=1; fi
+          if [ "$ONLY" = "status" ] || [ "$ONLY" = "screenshots" ]; then NOSUBMIT=1; fi
           echo "ONLY=$ONLY" >> $GITHUB_ENV; echo "NOSUBMIT=$NOSUBMIT" >> $GITHUB_ENV
           echo "mode: ${ONLY:-build and submit}"
 
@@ -139,6 +141,11 @@ jobs:
         env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
         run: python3 scripts/asc.py status
 
+      - name: Store screenshots
+        if: env.ONLY == 'screenshots'
+        env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: python3 scripts/asc.py screenshots store/screenshots/ios | tee -a $GITHUB_STEP_SUMMARY
+
       - name: In-app purchases
         if: env.ONLY == 'status' || env.ONLY == ''
         continue-on-error: true
@@ -146,7 +153,7 @@ jobs:
         run: python3 scripts/asc.py iaps | tee -a $GITHUB_STEP_SUMMARY
 
       - name: Submit for App Review
-        if: env.NOSUBMIT != '1' && (github.event_name != 'workflow_dispatch' || inputs.submit || env.ONLY != '')
+        if: env.NOSUBMIT != '1' && env.ONLY != 'screenshots' && (github.event_name != 'workflow_dispatch' || inputs.submit || env.ONLY != '')
         env: { ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
         run: |
           N="$ONLY"; [ -z "$N" ] && N="$BUILD_NUM"

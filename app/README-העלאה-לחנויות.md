@@ -30,7 +30,7 @@ npm run sync        # מעתיק את האתר העדכני לאפליקציה �
 5. ב-Xcode: בחרו **Any iOS Device** ← **Product ← Archive** ← **Distribute App ← App Store Connect ← Upload**.
 6. ב-App Store Connect מלאו את דף האפליקציה:
    - **טקסטים:** הכל מ-`store/listing-he.txt`.
-   - **צילומי מסך:** `store/screenshots/ios-6.9-1.png` עד `6`, בגודל 6.9 אינץ'.
+   - **צילומי מסך:** `store/screenshots/ios/6.9/` (‏1320×2868) ו-`store/screenshots/ios/6.5/` (‏1284×2778), שישה בכל גודל. אפשר להעלות אותם גם אוטומטית, ראו "החלפת התמונות בחנויות" למטה.
    - **פרטיות:** `store/privacy-answers.txt`.
    - **הערות לבודקים:** `store/review-notes.txt`. יש שם קודים של חתונת דמו שכבר הכנתי בשרת.
    - **כתובת מדיניות פרטיות:** https://shlomigu.github.io/shnei-tzdadim/privacy.html
@@ -43,9 +43,9 @@ npm run sync        # מעתיק את האתר העדכני לאפליקציה �
 3. ב-Play Console: **Create app** ← שם "שני צדדים", חינם.
 4. מלאו את דף האפליקציה:
    - **טקסטים:** מ-`store/listing-he.txt`.
-   - **אייקון:** `store/screenshots/play-icon-512.png`.
-   - **תמונה ראשית (Feature graphic):** `store/screenshots/play-feature-graphic.png`.
-   - **צילומי מסך:** `store/screenshots/android-phone-1.png` עד `6`.
+   - **אייקון:** `store/screenshots/android/icon-512.png`.
+   - **תמונה ראשית (Feature graphic):** `store/screenshots/android/feature-graphic.png`.
+   - **צילומי מסך:** `store/screenshots/android/phone/` (‏1080×1920), שישה.
 5. **Data safety** ו-**Content rating**: התשובות ב-`store/privacy-answers.txt`.
 6. העלו את קובץ ה-`.aab` למסלול **Internal testing** כדי לנסות, ואחר כך ל-**Production**.
 
@@ -90,3 +90,14 @@ npm run sync        # מעתיק את האתר העדכני לאפליקציה �
    - ב-Supabase ← Edge Functions ← Secrets: `GOOGLE_PLAY_SA_JSON` (אותו JSON). איתו `pay-google` מאמתת רכישות.
 5. שחרור: דחיפת תג `android-v1.1` (או Actions ← Android · Google Play ← Run). הוא בונה, חותם, מעלה למסלול internal ויוצר את המוצרים.
    ההעלאה הראשונה של אפליקציה חדשה לפעמים חייבת להיעשות ידנית: הורידו את ה-`.aab` מהריצה והעלו אותו ב-Play Console.
+
+## החלפת התמונות בחנויות (בלי גרסה חדשה)
+
+התמונות בעיצוב החדש נמצאות ב-`store/screenshots/` (איך הן נוצרות: `store/tools/README.md`).
+
+**הפעלה:** כותבים בשורה הראשונה של `release.txt` את המילה `screenshots` ודוחפים ל-main (או מריצים ידנית: Actions ← iOS · App Store ← Run עם `screenshots` בשדה, ו-Actions ← Google Play · store images ← Run).
+המצב הזה **רק** מחליף תמונות: לא בונה, לא מעלה גרסה ולא שולח לבדיקה.
+
+- **App Store:** `asc.py screenshots` מוחק את צילומי המסך של האייפון בגרסה שנמצאת בהכנה (Prepare for Submission או Rejected) ומעלה במקומם את 6.9 ו-6.5 לפי הסדר. בגרסה שכבר באוויר אפל לא מאפשרת להחליף צילומי מסך: צריך קודם ליצור את הגרסה הבאה ב-App Store Connect, והתמונות ייצאו לאוויר יחד איתה.
+- **Google Play:** `play.py listing-images` מחליף את צילומי הטלפון, ה-Feature graphic והאייקון בדף העברי. צריך את הסוד `PLAY_SERVICE_ACCOUNT_JSON` עם ההרשאה Manage store presence. גוגל בודקת שינויים בדף לפני שהם מופיעים. בלי הסוד: Play Console ← Grow users ← Store presence ← Main store listing, ומעלים את הקבצים מ-`store/screenshots/android/` ביד.
+
