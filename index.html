@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="apple-itunes-app" content="app-id=6830552852">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>שני צדדים</title>
 <meta name="description" content="אפליקציית יום החתונה לחבורת החתן וחבורת הכלה: אלבומים נפרדים, טיזרים, חשיפה בחופה, לו״ז ומשימות.">
 <meta property="og:title" content="שני צדדים · יום החתונה">
@@ -45,11 +45,14 @@
   color-scheme:dark } }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
 html,body{background:var(--bg);color:var(--ink);margin:0}
 body{font-family:var(--f-body);font-size:16px;line-height:1.5;
   padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
-  -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow-x:clip}
+input,textarea,[contenteditable],.note .txt{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -93,10 +96,26 @@ p{margin:0}
 .tab[aria-current="page"]{color:var(--ink);font-weight:600}
 .tab[aria-current="page"] .ic{color:var(--me)}
 .tab .badge{position:absolute;top:5px;left:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--them);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
-.fab-slot{display:flex;flex-direction:column;align-items:center;padding-bottom:7px}
+.fab-slot{display:flex;flex-direction:column;align-items:center;padding-bottom:5px}
 .fab{width:58px;height:58px;border-radius:50%;margin-top:-24px;display:grid;place-items:center;color:#fff;background:var(--me);
   box-shadow:0 10px 22px color-mix(in srgb,var(--me) 40%,transparent),0 0 0 5px var(--bg);transition:transform .15s}
 .fab:active{transform:scale(.93)}
+.tab .ic{transition:transform .14s}
+.tab:active .ic{transform:scale(.86)}
+.chip:active,.opt:active,.env:active,.react:active{opacity:.6}
+.fab-slot{position:relative}
+.fab-gal{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--me);padding:5px 10px 2px;margin-bottom:-2px;transition:opacity .12s}
+.fab-gal:active{opacity:.5}
+#app[data-view="teasers"] .fab{width:46px;height:46px;margin-top:6px;box-shadow:none}
+#app[data-view="teasers"] .fab-label,#app[data-view="teasers"] .fab-gal{display:none}
+#app[data-view="teasers"] .fab-slot{padding-bottom:6px;align-self:center}
+#app[data-view="teasers"]:not(.bare){padding-bottom:calc(var(--tabs-h,62px) + env(safe-area-inset-bottom,0px))}
+.tz .env{width:148px;aspect-ratio:1.62;padding:9px 11px}
+.tz .env b{font-size:15px}
+.tz .env small{font-size:11.5px}
+.tz .env .seal{width:30px;height:30px;top:14%}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}}
+#view.enter{animation:viewin .2s ease-out}
 .fab-label{font-size:11.5px;font-weight:600;color:var(--me);margin-top:4px}
 
 /* generic */
@@ -252,25 +271,50 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .edit-btn{color:var(--muted);padding:4px}
 
 /* teasers */
-.feed{display:flex;flex-direction:column;gap:12px}
-.note{max-width:88%;border-radius:20px;padding:12px 14px;background:var(--surface);box-shadow:var(--shadow)}
-.note.mine{align-self:flex-start;background:var(--me-soft);box-shadow:none;border-bottom-right-radius:6px}
-.note.theirs{align-self:flex-end;border-bottom-left-radius:6px}
-.note .from{font-size:12.5px;font-weight:600;margin-bottom:3px}
-.note .txt{font-family:var(--f-display);font-weight:500;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
-.note .when{font-size:12px;color:var(--muted);margin-top:6px}
-.note .ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-top:8px;border-radius:12px;overflow:hidden}
+.tz{display:flex;flex-direction:column;min-height:calc(100dvh - var(--tz-off,190px))}
+.tz-head{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.tz-head .page-t{font-size:28px}
+.tz-head span{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed{display:flex;flex-direction:column;gap:3px;flex:1;padding-bottom:10px}
+.feed .empty{margin:auto 0}
+.day-chip{align-self:center;font-size:12px;font-weight:500;color:var(--muted);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:3px 11px;margin:10px 0 6px}
+.note{max-width:80%;display:flex;flex-direction:column;position:relative;margin-top:5px}
+.note.same{margin-top:0}
+.note.mine{align-self:flex-end;align-items:flex-end}
+.note.theirs{align-self:flex-start;align-items:flex-start}
+.bub{border-radius:18px;padding:7px 11px 6px;background:var(--surface);box-shadow:0 1px 1.5px rgb(0 0 0 / .12);min-width:74px;max-width:100%}
+.note.mine .bub{background:var(--me-soft);border-end-end-radius:5px}
+.note.theirs .bub{border-end-start-radius:5px}
+.note.same.mine .bub{border-start-end-radius:5px}
+.note.same.theirs .bub{border-start-start-radius:5px}
+.note .from{font-size:12.5px;font-weight:600;margin-bottom:1px}
+.note .txt{font-size:16px;line-height:1.38;overflow-wrap:anywhere;white-space:pre-wrap}
+.note .when{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:5px;justify-content:flex-end;line-height:1.2}
+.note .ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:-3px -7px 5px;border-radius:13px;overflow:hidden;width:min(64vw,300px)}
 .note .ph.one{grid-template-columns:1fr}
 .note .ph .tile{aspect-ratio:4/3}
-.reacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.react{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--surface-2);font-weight:600}
+.note .ph.one .tile{aspect-ratio:1}
+.reacts{display:flex;gap:4px;margin-top:-5px;margin-bottom:3px;padding-inline:8px;flex-wrap:wrap;position:relative;z-index:1}
+.react{font-size:13px;line-height:1;padding:4px 8px;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgb(0 0 0 / .16),0 0 0 2px var(--bg);font-weight:600}
 .react[aria-pressed="true"]{background:var(--gold-soft);color:var(--gold-ink)}
-.composer{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:14px;background:var(--surface);border-radius:var(--r);padding:12px;box-shadow:0 -2px 30px rgb(0 0 0 / .08),var(--shadow);display:flex;flex-direction:column;gap:10px}
-.composer .chips{margin-inline:-12px;padding-inline:12px}
-.send{width:48px;height:48px;border-radius:50%;background:var(--me);color:#fff;display:grid;place-items:center;flex:none}
-.attach{width:48px;height:48px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;flex:none;position:relative}
-.attach b{position:absolute;top:-3px;left:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--me);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
-.letters{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 8px}
+.react.add{color:var(--muted);display:grid;place-items:center;padding:3px 7px}
+.react-bar{display:none;gap:2px;position:absolute;bottom:calc(100% - 2px);inset-inline-start:0;z-index:6;background:var(--surface);border-radius:999px;padding:5px 7px;box-shadow:0 6px 22px rgb(0 0 0 / .22);animation:pop .16s ease-out}
+.note.picking .react-bar{display:flex}
+.react-bar button{font-size:25px;line-height:1;padding:5px 6px;border-radius:50%;transition:transform .12s}
+.react-bar button:active{transform:scale(1.25)}
+.react-bar button[aria-pressed="true"]{background:var(--gold-soft)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.composer{position:sticky;bottom:calc(var(--tabs-h,62px) + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -16px;padding:7px 10px 8px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.composer .chips{margin-inline:-10px;padding:0 10px;gap:6px}
+.composer .chip{font-size:13px;padding:6px 12px}
+.composer .row{gap:7px;align-items:center}
+.composer .input{min-height:42px;border-radius:21px;padding-block:8px;background:var(--surface)}
+.send{width:42px;height:42px;border-radius:50%;background:var(--me);color:#fff;display:grid;place-items:center;flex:none;transition:transform .12s}
+.send:active,.attach:active{transform:scale(.9)}
+.attach{width:42px;height:42px;border-radius:50%;color:var(--muted);display:grid;place-items:center;flex:none;position:relative;transition:transform .12s}
+.attach b{position:absolute;top:0;left:0;min-width:18px;height:18px;border-radius:9px;background:var(--me);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.letters{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 8px}
 .letters::-webkit-scrollbar{display:none}
 .env{flex:none;width:190px;aspect-ratio:1.45;border-radius:16px;position:relative;overflow:hidden;text-align:start;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;
   background:var(--surface);box-shadow:var(--shadow)}
@@ -298,7 +342,8 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{width:100%;max-width:560px;max-height:92%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;
   padding:10px max(18px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.3,.7,.2,1)}
-.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px;position:relative}
+.grab::after{content:"";position:absolute;inset:-12px -60px}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .sheet-h h2{font-family:var(--f-display);font-weight:500;font-size:26px;line-height:1.15}
 @keyframes fade{from{opacity:0}}
@@ -386,6 +431,10 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .cd-row b{font-family:var(--f-display);font-weight:500;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
 .cd-row .rings{width:58px;margin:0}
 .cd-row .rings circle{stroke-width:7}
+.cd-row.done{flex-direction:column;gap:0;margin-top:8px}
+.cd-row.done .rings{width:104px}
+.cd-row.done b{font-size:30px;line-height:1.15;margin-top:2px}
+.cd-row.done span{font-size:14.5px;margin-top:3px}
 .moments{padding:14px}
 .moments .card-h{padding:2px 4px 0}
 .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:16px;overflow:hidden}
@@ -557,6 +606,7 @@ button.link{background:none;border:0;padding:0;font-family:inherit;line-height:i
   </div></div>
 </div>
 <input type="file" id="filepick" accept="image/*,video/*" multiple hidden>
+<input type="file" id="camshot" accept="image/*,video/*" capture="environment" hidden>
 <div id="toast" aria-live="polite"></div>
 <div class="offline" id="offline" hidden>אין חיבור · מנסים שוב</div>
 
@@ -961,12 +1011,20 @@ function tick() {
   if (!S.st.revealed && nowMs() >= revealMs() && !S._revealFetch) { S._revealFetch = true; refresh().finally(() => setTimeout(() => S._revealFetch = false, 4000)); }
   const rv = isRevealed();
   const left = revealMs() - nowMs();
-  $$("[data-countdown]").forEach(el => el.textContent = rv ? "מזל טוב!" : fmtLeft(left));
+  $$("[data-countdown]").forEach(el => { if (rv) el.removeAttribute("dir"); el.textContent = rv ? "מזל טוב!" : fmtLeft(left); });
   const p = rv ? 1 : dayProgress(), d = 46 - 32 * p;
   $$("#view [data-ring='g']").forEach(c => c.setAttribute("cx", 110 + d));
   $$("#view [data-ring='b']").forEach(c => c.setAttribute("cx", 110 - d));
   $$("#view [data-gem]").forEach(g => g.style.transform = `translateX(${-d}px)`);
   if (Date.now() % 60000 < 1000) render();
+}
+
+// the line under "מזל טוב!": on the day the two sides have met, afterwards how long they are married
+function marriedLine() {
+  const d = W() && W().date, n = d ? Math.floor((Date.now() - new Date(d + "T00:00:00").getTime()) / 864e5) : 0;
+  if (!(n >= 1)) return "שני הצדדים נפגשו";
+  const m = Math.floor(n / 30.44), y = Math.floor(n / 365.25);
+  return "נשואים באושר כבר " + (y >= 1 ? (y === 1 ? "שנה" : y === 2 ? "שנתיים" : y + " שנים") : m >= 2 ? (m === 2 ? "חודשיים" : m + " חודשים") : n === 1 ? "יום אחד" : n === 2 ? "יומיים" : n + " ימים");
 }
 
 /* ============ render shell ============ */
@@ -975,6 +1033,8 @@ function render(scrollTop) {
   const app = $("#app");
   app.classList.remove("bare");
   app.dataset.side = mySide();
+  const viewChanged = app.dataset.view !== S.view;
+  app.dataset.view = S.view;
   if (!$("#view")) {
     app.innerHTML = `
       <header class="top">
@@ -995,12 +1055,20 @@ function render(scrollTop) {
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el) el.value = v; }
   if (focusId && document.getElementById(focusId)) document.getElementById(focusId).focus({ preventScroll: true });
   if (scrollTop) window.scrollTo({ top: 0 });
+  const tabsEl = $(".tabs"), topEl = $(".top");
+  if (tabsEl && topEl) {
+    const safeB = parseFloat(getComputedStyle(tabsEl).paddingBottom) || 0;
+    app.style.setProperty("--tabs-h", (tabsEl.offsetHeight - safeB) + "px");
+    app.style.setProperty("--tz-off", (topEl.getBoundingClientRect().height + tabsEl.offsetHeight + (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + "px");
+  }
+  if (viewChanged) { const v = $("#view"); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
+  if (S.view === "teasers" && (viewChanged || S._tzBottom)) { S._tzBottom = false; window.scrollTo(0, document.documentElement.scrollHeight); }
 }
 function renderTabs() {
   const seen = store.get("seen.teasers", 0);
   const newT = S.view === "teasers" ? 0 : S.st.teasers.filter(t => t.team !== mySide() && ms(t.created_at) > seen).length;
   const tab = (v, icon, label, badge) => `<a class="tab" href="#${v}" ${S.view === v ? 'aria-current="page"' : ""}>${ic(icon, 23)}<span>${label}</span>${badge ? `<span class="badge">${badge > 9 ? "9+" : badge}</span>` : ""}</a>`;
-  const fab = `<div class="fab-slot"><button class="fab" data-act="pick" aria-label="צילום והעלאה">${ic("camera", 27, 1.8)}</button><span class="fab-label">צילום</span></div>`;
+  const fab = `<div class="fab-slot"><button class="fab" data-act="pick" aria-label="צילום">${ic("camera", 27, 1.8)}</button><button class="fab-gal" data-act="gallery" aria-label="בחירה מהגלריה">${ic("album", 13, 2)}גלריה</button></div>`;
   $("#tabs").classList.toggle("four", isGuest());
   $("#tabs").innerHTML = isGuest()
     ? tab("home", "home", "היום") + tab("album", "album", "אלבום") + fab + tab("schedule", "clock", "לו״ז")
@@ -1189,7 +1257,8 @@ function vHome() {
       ${heroCover()}
       <div class="hero-date">${esc(fmtDate(w.date))}${w.venue ? " · " + esc(w.venue) + (w.venue_city ? ", " + esc(w.venue_city) : "") : ""}</div>
       <h1 class="names"><span>${esc(coupleName("groom"))}</span><span class="amp">&amp;</span><span>${esc(coupleName("bride"))}</span></h1>
-      <div class="cd-row">${ringsSvg(rv ? 1 : dayProgress())}<span>${rv ? "שני הצדדים נפגשו" : "עד החשיפה"}</span><b data-countdown dir="ltr">${rv ? "מזל טוב!" : fmtLeft(revealMs() - now)}</b></div>
+      ${rv ? `<div class="cd-row done">${ringsSvg(1)}<b>מזל טוב!</b><span>${marriedLine()}</span></div>`
+        : `<div class="cd-row">${ringsSvg(dayProgress())}<span>עד החשיפה</span><b data-countdown dir="ltr">${fmtLeft(revealMs() - now)}</b></div>`}
     </section>
     ${coverCards()}
     ${!rv ? statusRow(false) : ""}
@@ -1254,7 +1323,8 @@ function vHomeGuest() {
       ${heroCover()}
       <div class="hero-date">${esc(fmtDate(w.date))}${w.venue ? " · " + esc(w.venue) + (w.venue_city ? ", " + esc(w.venue_city) : "") : ""}</div>
       <h1 class="names"><span>${esc(coupleName("groom"))}</span><span class="amp">&amp;</span><span>${esc(coupleName("bride"))}</span></h1>
-      <div class="cd-row">${ringsSvg(rv ? 1 : dayProgress())}<span>${rv ? "מזל טוב!" : "עד החופה"}</span>${rv ? "" : `<b data-countdown dir="ltr">${fmtLeft(revealMs() - now)}</b>`}</div>
+      ${rv ? `<div class="cd-row done">${ringsSvg(1)}<b>מזל טוב!</b><span>${marriedLine()}</span></div>`
+        : `<div class="cd-row">${ringsSvg(dayProgress())}<span>עד החופה</span><b data-countdown dir="ltr">${fmtLeft(revealMs() - now)}</b></div>`}
     </section>
     <section class="card moments">
       <div class="card-h"><h2 class="card-t">${rv ? "האלבום של החתונה" : "התמונות של האורחים"}</h2>${n ? `<a class="link" href="#album">${n} באלבום</a>` : ""}</div>
@@ -3081,18 +3151,31 @@ function vTasks() {
 }
 
 /* ============ views: teasers ============ */
-function noteHtml(t) {
-  const mine = t.team === mySide();
+function dayLabel(t) {
+  const d = new Date(t), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(n) - day(d)) / 864e5);
+  return diff === 0 ? "היום" : diff === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { day: "numeric", month: "long" });
+}
+function noteHtml(t, prev) {
+  const mine = t.team === mySide(), own = t.member_id === ME().id;
   const photos = (t.photo_ids || []).map(photoById).filter(Boolean).slice(0, 4);
   const emojis = ["😍", "😂", "🔥", "🥹"];
   const reacts = t.reacts || {};
-  return `<div class="note ${mine ? "mine" : "theirs"}">
-    <div class="from" style="color:${sideVar(t.team)}">${mine ? esc(nameOf(t.member_id)) : teamLabel(t.team)}</div>
-    ${t.body ? `<div class="txt">${esc(t.body)}</div>` : ""}
-    ${photos.length ? `<div class="ph ${photos.length === 1 ? "one" : ""}">${photos.map(p => tileHtml(p)).join("")}</div>` : ""}
-    <div class="when">${ago(ms(t.created_at))}${!mine && photos.some(p => p.mode === "blur") ? ` · נחשף ב-${hhmm(revealMs())}` : ""}${t.member_id !== ME().id ? `<button class="note-flag" data-act="report-teaser" data-id="${esc(t.id)}" aria-label="דיווח על הטיזר">${ic("flag", 13, 2)}</button>` : ""}</div>
-    ${!mine ? `<div class="reacts">${emojis.map(e => `<button class="react" data-act="react" data-id="${esc(t.id)}" data-e="${e}" aria-pressed="${t.my_react === e}">${e}${reacts[e] ? " " + reacts[e] : ""}</button>`).join("")}</div>`
-      : (Object.keys(reacts).length ? `<div class="reacts">${Object.entries(reacts).map(([e, n]) => `<span class="react">${esc(e)} ${n}</span>`).join("")}</div>` : "")}
+  const at = ms(t.created_at);
+  const newDay = !prev || dayLabel(ms(prev.created_at)) !== dayLabel(at);
+  const same = !newDay && prev.member_id === t.member_id && prev.team === t.team && at - ms(prev.created_at) < 5 * 60e3;
+  const who = own ? "" : mine ? esc(nameOf(t.member_id)) : teamLabel(t.team);
+  const pills = Object.entries(reacts).filter(([, n]) => n > 0);
+  return `${newDay ? `<div class="day-chip">${dayLabel(at)}</div>` : ""}<div class="note ${mine ? "mine" : "theirs"}${same ? " same" : ""}" data-note="${esc(t.id)}">
+    ${!mine ? `<div class="react-bar">${emojis.map(e => `<button data-act="react" data-id="${esc(t.id)}" data-e="${e}" aria-pressed="${t.my_react === e}">${e}</button>`).join("")}</div>` : ""}
+    <div class="bub" ${!mine ? `data-act="tz-pick"` : ""}>
+      ${who && !same ? `<div class="from" style="color:${sideVar(t.team)}">${who}</div>` : ""}
+      ${photos.length ? `<div class="ph ${photos.length === 1 ? "one" : ""}">${photos.map(p => tileHtml(p)).join("")}</div>` : ""}
+      ${t.body ? `<div class="txt">${esc(t.body)}</div>` : ""}
+      <div class="when">${!mine && photos.some(p => p.mode === "blur") ? `<span>נחשף ב-${hhmm(revealMs())}</span>` : ""}${!own ? `<button class="note-flag" data-act="report-teaser" data-id="${esc(t.id)}" aria-label="דיווח על הטיזר">${ic("flag", 12, 2)}</button>` : ""}<span dir="ltr">${hhmm(at)}</span></div>
+    </div>
+    ${!mine ? `<div class="reacts">${pills.map(([e, n]) => `<button class="react" data-act="react" data-id="${esc(t.id)}" data-e="${esc(e)}" aria-pressed="${t.my_react === e}">${esc(e)}${n > 1 ? " " + n : ""}</button>`).join("")}<button class="react add" data-act="tz-pick" aria-label="תגובה">${ic("heart", 14, 2)}</button></div>`
+      : (pills.length ? `<div class="reacts">${pills.map(([e, n]) => `<span class="react">${esc(e)}${n > 1 ? " " + n : ""}</span>`).join("")}</div>` : "")}
   </div>`;
 }
 function letterCard(l) {
@@ -3108,19 +3191,21 @@ function vTeasers() {
   const chips = ["אתם לא מוכנים למה שראינו עכשיו", "מישהו פה כבר מתרגש…", "ניחוש: מה הוא לובש?", "רמז: יש פה רגע שתזכרו לנצח", "מוכנים לחופה?"];
   const sel = S.draft.teaserPhotos.filter(id => photoById(id));
   const letters = S.st.letters;
-  return `<div class="page-h"><h1 class="page-t">טיזרים</h1></div>
-    <p class="small muted" style="margin:-6px 0 14px">רמזים, הקנטות ותמונות מטושטשות בין שתי החבורות. התמונות נחשפות במלואן בחופה.</p>
-    ${(letters.length || canWriteLetter) ? `<section style="margin-bottom:16px"><div class="eyebrow" style="margin-bottom:8px">מכתבים חתומים</div>
+  const list = S.st.teasers.slice().sort((a, b) => ms(a.created_at) - ms(b.created_at));
+  return `<div class="tz">
+    <div class="tz-head"><h1 class="page-t">טיזרים</h1><span>רמזים בין החבורות · נחשף בחופה</span></div>
+    ${(letters.length || canWriteLetter) ? `<section style="margin-bottom:6px"><div class="eyebrow" style="margin-bottom:8px">מכתבים חתומים</div>
       <div class="letters">${canWriteLetter ? `<button class="env new-env" data-act="write-letter">${ic("plus", 22)}<span>מכתב ל${esc(coupleName(otherSide()))}</span></button>` : ""}${letters.map(letterCard).join("")}</div></section>` : ""}
-    <div class="feed">${S.st.teasers.length ? S.st.teasers.map(noteHtml).join("") : `<div class="empty"><h3>עוד אין טיזרים</h3><p>שלחו לצד השני את הרמז הראשון.</p></div>`}</div>
+    <div class="feed">${list.length ? list.map((t, i) => noteHtml(t, list[i - 1])).join("") : `<div class="empty"><h3>עוד אין טיזרים</h3><p>שלחו לצד השני את הרמז הראשון.</p></div>`}</div>
     <div class="composer">
-      <div class="chips">${chips.map(c => `<button class="chip" data-act="tz-chip">${esc(c)}</button>`).join("")}</div>
+      ${list.length < 3 || !list.some(t => t.member_id === ME().id) ? `<div class="chips">${chips.map(c => `<button class="chip" data-act="tz-chip">${esc(c)}</button>`).join("")}</div>` : ""}
       <div class="row">
-        <button class="attach" data-act="tz-attach" aria-label="צירוף תמונה מטושטשת">${ic("album", 22)}${sel.length ? `<b>${sel.length}</b>` : ""}</button>
+        <button class="attach" data-act="tz-attach" aria-label="צירוף תמונה מטושטשת">${ic("album", 23)}${sel.length ? `<b>${sel.length}</b>` : ""}</button>
         <input class="input grow" id="tz-text" data-keep maxlength="200" placeholder="טיזר ל${teamLabel(otherSide())}…" autocomplete="off" enterkeyhint="send">
-        <button class="send" data-act="tz-send" aria-label="שליחה">${ic("send", 21, 1.9)}</button>
+        <button class="send" data-act="tz-send" aria-label="שליחה">${ic("send", 20, 1.9)}</button>
       </div>
-    </div>`;
+    </div>
+  </div>`;
 }
 
 /* ============ landing / join / create ============ */
@@ -3284,6 +3369,23 @@ function openSheet(title, body, onMount) {
   return s;
 }
 function closeSheet() { const s = $("#sheet"); if (s) s.remove(); if (!S.lb) document.body.style.overflow = ""; }
+// like a native sheet: pull it down by the handle or the title to close
+(() => {
+  let y0 = null, sh = null;
+  document.addEventListener("touchstart", e => {
+    const g = e.target.closest && e.target.closest("#sheet .grab, #sheet .sheet-h");
+    sh = g && !e.target.closest("button") ? g.closest(".sheet") : null; y0 = sh ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    sh.style.transition = "none"; sh.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - y0)}px)`;
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (y0 == null) return;
+    const d = e.changedTouches[0].clientY - y0; y0 = null;
+    if (d > 110) closeSheet(); else { sh.style.transition = "transform .2s"; sh.style.transform = ""; }
+  });
+})();
 
 /* invite */
 function codeCard(team, code, sub) {
@@ -3500,6 +3602,18 @@ async function doCompress(it) {
   return new File([out], (f.name || "video").replace(/\.[^.]+$/, "") + "." + ext, { type });
 }
 function pick(taskId) { pendingTask = taskId || null; const fp = $("#filepick"); fp.value = ""; fp.click(); }
+// the camera button: straight to the camera, and the shot goes up at once to the team (who sees it can be changed on the photo)
+function shoot() { const c = $("#camshot"); c.value = ""; c.click(); }
+$("#camshot").addEventListener("change", e => {
+  const files = Array.from(e.target.files || []).filter(f => /^(image|video)\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|mp4|mov|m4v|webm)$/i.test(f.name)).slice(0, 30);
+  if (!files.length || !S.st) return;
+  // a computer has no camera to open, so the file dialog came up: there the usual sheet is the right next step
+  const big = files.some(f => isVideo(f) && f.size > DIRECT_MAX);
+  if (!matchMedia("(pointer:coarse)").matches || files.length > 1 || big) return uploadSheet(files, null);
+  prepCompression(files);
+  enqueue(files, "", "team", null);
+  toast("מעלים ברקע. אפשר לצלם עוד", "camera");
+});
 $("#filepick").addEventListener("change", e => {
   const files = Array.from(e.target.files || []).filter(f => /^(image|video)\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|mp4|mov|m4v|webm)$/i.test(f.name)).slice(0, 30);
   if (files.length && S.st) uploadSheet(files, pendingTask);
@@ -3953,7 +4067,7 @@ async function sendTeaser() {
   if (!body && !photos.length) { input?.focus(); return; }
   if (input) input.value = "";
   const ok = await mutate(() => rpc("send_teaser", { p_token: S.token, p_body: body, p_photos: photos }));
-  if (ok) { S.draft.teaserPhotos = []; toast(`נשלח ל${teamLabel(otherSide())}`, "send"); render(); }
+  if (ok) { S.draft.teaserPhotos = []; S._tzBottom = true; render(); }
   else if (input) input.value = body;
 }
 
@@ -4202,7 +4316,7 @@ function settingsSheet(focus) {
       <section class="card stack">
         <h3 class="card-t">גיבוי</h3>
         <button class="btn ghost block" id="st-zip">${ic("album", 20)}הורדת כל התמונות שאני רואה</button>
-        <button class="btn ghost block" data-act="plan">${ic("sparkle", 20)}שמירת התמונות ונפח</button>
+        <button class="btn ghost block" data-act="plan">${ic("sparkle", 20)}החבילה של החתונה</button>
       </section>
       <button class="btn line block" data-act="weddings">${ic("heart", 20)}החתונות שלי${myWeddings().length > 1 ? ` (${myWeddings().length})` : ""}</button>
         <button class="btn danger block" id="st-out">יציאה מהחתונה הזו</button>
@@ -4258,9 +4372,9 @@ function settingsSheet(focus) {
       <section class="card stack">
         <h3 class="card-t">גיבוי</h3>
         <p class="small muted">תמונה שמוחקים נשמרת בשרת ואפשר להחזיר אותה. רק מי שמוחק את החשבון שלו יכול לבקש שגם הקבצים שלו יימחקו. בנוסף, אפשר להוריד עותק של כל מה שאתם רואים לקובץ ZIP. כדאי לעשות את זה מהמחשב בסוף הערב.</p>
-        <div id="st-usage" class="small muted">בודקים כמה מקום תפוס…</div>
+        <div id="st-usage" class="small"></div>
         <button class="btn ghost block" id="st-zip">${ic("album", 20)}הורדת כל התמונות והסרטונים</button>
-        <button class="btn ghost block" data-act="plan">${ic("sparkle", 20)}שמירת התמונות ונפח</button>
+        <button class="btn ghost block" data-act="plan">${ic("sparkle", 20)}החבילה של החתונה</button>
         ${canCover() ? `<button class="btn ghost block" data-act="album-link">${ic("send", 20)}אלבום לשיתוף עם המשפחה</button>` : ""}
       </section>
       <section class="card stack">
@@ -4281,13 +4395,14 @@ function settingsSheet(focus) {
       try { const v = await rpc("set_notify", { p_token: S.token, p_prefs: { [cb.dataset.ncat]: cb.checked } }); S.st.me.notify = v; }
       catch { cb.checked = !cb.checked; toast("לא נשמר. נסו שוב", "x"); }
     });
-    rpc("storage_usage", { p_token: S.token }).then(u => {
-      const el = $("#st-usage", sh); if (!el || !u) return;
-      const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
-      const pct = Math.min(100, Math.round(u.project_bytes / u.limit_bytes * 100));
-      el.innerHTML = `התמונות של החתונה תופסות ${mb(u.wedding_bytes)}MB. בשרת נוצלו ${mb(u.project_bytes)}MB מתוך ${Math.round(u.limit_bytes / 1073741824)}GB.
-        <div class="progress" style="margin-top:8px"><i style="width:${pct}%;${pct > 80 ? "background:var(--bride)" : ""}"></i></div>${pct > 80 ? `<b style="color:var(--bride);display:block;margin-top:6px">המקום עומד להיגמר. כדאי להגדיל את האחסון בשרת.</b>` : ""}`;
-    }).catch(() => { const el = $("#st-usage", sh); if (el) el.textContent = ""; });
+    loadPlan().then(p => {
+      const el = $("#st-usage", sh); if (!el || !p) return;
+      const f = planFill(p), warn = f >= .8;
+      const head = p.archived ? "האלבום בארכיון. נשארו התמונות המוקטנות"
+        : p.units_quota != null ? (f >= 1 ? "הצילומים החינמיים של החתונה נגמרו" : warn ? "הצילומים החינמיים כמעט נגמרו" : "הצילומים החינמיים של החתונה")
+        : warn ? "המקום לתמונות כמעט נגמר" : p.keep_forever ? "החבילה המלאה פעילה. האלבום נשמר לתמיד" : "המקום לתמונות של החתונה";
+      el.innerHTML = `<b style="display:block;margin-bottom:7px">${head}</b>${p.archived ? "" : barHtml(f, warn)}`;
+    }).catch(() => {});
     $("#st-zip", sh).onclick = () => backupZip($("#st-zip", sh));
     if (focus === "contacts") setTimeout(() => { $("#st-c", sh).scrollIntoView({ block: "center" }); $("#st-c", sh).focus(); }, 300);
     if ($("#st-rsave", sh)) $("#st-rsave", sh).onclick = () => { const d = $("#st-rd", sh).value, t = $("#st-rt", sh).value; if (d && t) mutate(() => rpc("update_wedding", { p_token: S.token, p: { reveal_at: new Date(`${d}T${t}:00`).toISOString() } }), "שעת החשיפה עודכנה"); };
@@ -4406,7 +4521,8 @@ document.addEventListener("click", async e => {
     case "weddings": closeSheet(); return weddingsSheet();
     case "join-more": closeSheet(); return renderJoin();
     case "create-more": closeSheet(); return renderCreate();
-    case "pick": closeSheet(); return pick();
+    case "pick": closeSheet(); return shoot();
+    case "gallery": closeSheet(); return pick();
     case "invite": return inviteSheet(false);
     case "settings": return settingsSheet(a.dataset.focus);
     case "album-tab": S.albumTab = a.dataset.tab; return render();
@@ -4429,6 +4545,7 @@ document.addEventListener("click", async e => {
     case "mission": return pick(id);
     case "tz-chip": { const i = $("#tz-text"); if (i) { i.value = a.textContent; i.focus(); } return; }
     case "tz-attach": return attachSheet();
+    case "tz-pick": { const n = a.closest(".note"), on = n && !n.classList.contains("picking"); $$(".note.picking").forEach(x => x.classList.remove("picking")); if (on) n.classList.add("picking"); return; }
     case "tz-send": return sendTeaser();
     case "react": return mutate(() => rpc("react", { p_token: S.token, p_teaser: id, p_emoji: a.dataset.e }));
     case "write-letter": return writeLetterSheet();

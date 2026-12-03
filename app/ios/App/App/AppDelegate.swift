@@ -63,6 +63,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(StorePlugin())
+        // The area behind the page follows light and dark like the app itself, and the page does not
+        // rubber-band past its edges, so no blank rectangle shows above the header or under the tab bar.
+        let bg = UIColor { t in
+            t.userInterfaceStyle == .dark
+                ? UIColor(red: 0x14 / 255.0, green: 0x0F / 255.0, blue: 0x16 / 255.0, alpha: 1)
+                : UIColor(red: 0xF6 / 255.0, green: 0xF2 / 255.0, blue: 0xF4 / 255.0, alpha: 1)
+        }
+        view.backgroundColor = bg
+        webView?.backgroundColor = bg
+        webView?.scrollView.backgroundColor = bg
+        webView?.scrollView.bounces = false
     }
 }
 
