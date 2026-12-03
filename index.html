@@ -390,6 +390,8 @@ input[type="date"].input,input[type="time"].input{text-align:right}
 .moments .card-h{padding:2px 4px 0}
 .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:16px;overflow:hidden}
 .mosaic .tile:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+/* the big tile takes the height of the two rows beside it; a tall photo must not stretch them */
+.mosaic .tile:first-child img{position:absolute;inset:0}
 .mosaic.n1 .tile:first-child{grid-column:span 3;grid-row:auto;aspect-ratio:4/3}
 .mosaic.n2{grid-template-columns:1fr 1fr}
 .mosaic.n2 .tile:first-child{grid-column:auto;grid-row:auto;aspect-ratio:1}
