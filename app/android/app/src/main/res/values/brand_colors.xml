@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the app background (the app background, bg in index.html): behind the Android 12+ launch icon -->
+    <!-- the app background (bg in index.html), behind the Android 12+ launch icon -->
     <color name="brand_splash">#F6F2F4</color>
     <!-- notification accent: groom teal -->
     <color name="brand_accent">#22686C</color>
