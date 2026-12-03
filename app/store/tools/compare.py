@@ -1,7 +1,7 @@
 # Before | after pairs, light and dark, for the PR: one image per screen under app/store/review/
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
-SP = os.path.dirname(os.path.abspath(__file__))
+SP = os.path.dirname(os.path.abspath(__file__))   # run shoot.js (before, after) and cards.js (cards-before, cards-after) here first
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
