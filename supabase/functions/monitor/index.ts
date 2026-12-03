@@ -3,6 +3,7 @@
 //   check     - runs the health checks and stores the result; deep=true also runs the end-to-end self tests and a real AI call
 //   status    - the latest stored check, for the GitHub alert workflow
 //   level     - public, no key: storage MB and ok/near/upgrade only (for the daily storage alert)
+//   weddings / wedding / coupons / coupon_save / coupon_set / grant / log - the admin page (admin.html)
 //   report    - the owner's decision on a reported photo/teaser: hide it for everyone, or keep it and close the report
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -137,11 +138,24 @@ Deno.serve(async (req) => {
       return json({ mb, limit_mb: limit, upgrade_at_mb: 800, level: mb >= 800 ? "upgrade" : mb >= 700 ? "near" : "ok" });
     } catch { return json({ error: "failed" }, 500); }
   }
+  // wrong keys are counted per address: after 8 in 15 minutes the door stays shut for that address, even with the right key
+  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim().slice(0, 60);
+  const since = new Date(Date.now() - 15 * 60e3).toISOString();
+  const tries = await fetch(`${SB}/rest/v1/rate_hits?select=at&kind=eq.admin&ip=eq.${encodeURIComponent(ip)}&at=gt.${since}&limit=9`, { headers: HS }).then((r) => r.json()).catch(() => []);
+  if (Array.isArray(tries) && tries.length >= 8) return json({ error: "locked" }, 429);
   const s = await secrets(["monitor_key"]);
   if (!same(String(body.key || ""), s.monitor_key || "")) {
+    await fetch(`${SB}/rest/v1/rate_hits`, { method: "POST", headers: { ...HS, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ kind: "admin", ip }) }).catch(() => {});
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing
     return json({ error: "forbidden" }, 403);
   }
+  const uuid = (v: unknown) => /^[0-9a-f-]{36}$/.test(String(v || ""));
+  const adminRpc = async (fn: string, args: unknown) => {
+    const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: { ...HS, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    const t = await r.text(); let d: any = null; try { d = t ? JSON.parse(t) : null; } catch { d = t; }
+    if (!r.ok) return json({ error: (d && d.message) || "failed" }, r.status === 400 ? 400 : 500);
+    return json(d);
+  };
   try {
     if (body.action === "check") return json(await check(!!body.deep));
     if (body.action === "report") {
@@ -151,6 +165,16 @@ Deno.serve(async (req) => {
       if (!r.ok) return json({ error: "failed", detail: (await r.text()).slice(0, 200) }, 500);
       return json(await r.json());
     }
+    // ----- admin: weddings, coupons, gifts -----
+    if (body.action === "weddings") return adminRpc("admin_weddings", { p_q: String(body.q || "").slice(0, 60), p_tests: !!body.tests });
+    if (body.action === "wedding") return uuid(body.id) ? adminRpc("admin_wedding", { p_id: body.id }) : json({ error: "bad_input" }, 400);
+    if (body.action === "coupons") return adminRpc("admin_coupons", {});
+    if (body.action === "coupon_save") return adminRpc("admin_coupon_save", { p_code: String(body.code || ""), p_grant: body.grant || {},
+      p_max: Number(body.max) || 0, p_expires: body.expires || null, p_note: String(body.note || "") });
+    if (body.action === "coupon_set") return uuid(body.id) ? adminRpc("admin_coupon_set", { p_id: body.id, p_active: !!body.active }) : json({ error: "bad_input" }, 400);
+    if (body.action === "grant") return uuid(body.id) ? adminRpc("admin_grant", { p_wedding: body.id, p_grant: body.grant || {}, p_note: String(body.note || ""), p_notify: body.notify !== false })
+      : json({ error: "bad_input" }, 400);
+    if (body.action === "log") return adminRpc("admin_log_recent", {});
     if (body.action === "status") {
       const last = await fetch(`${SB}/rest/v1/health_runs?select=at,deep,ok,problems&order=at.desc&limit=1`, { headers: HS }).then((r) => r.json());
       const run = last?.[0] || null;

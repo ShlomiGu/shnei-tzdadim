@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>ניהול · שני צדדים</title>
+<style>
+:root { --bg:#f6f4f1; --card:#fff; --ink:#1d1b19; --mut:#77716a; --line:#e7e2db; --ok:#1f8a4c; --okb:#e5f4ea; --bad:#c23b31; --badb:#fbe9e7; --gold:#9A7426; --goldb:#F4EAD4; --acc:#22686C; --rose:#B2486A; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141312; --card:#1e1c1b; --ink:#f1ede8; --mut:#a49d95; --line:#2f2c29; --okb:#16301f; --badb:#3a1c19; --goldb:#3a2f14; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 18px 14px 70px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 15px; margin: 0 0 10px; color: var(--mut); font-weight: 600; } h3 { font-size: 18px; margin: 0 0 4px; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.muted { color: var(--mut); } .small { font-size: 13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom: 12px; }
+.kpi .n { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .kpi .l { color: var(--mut); font-size: 13px; }
+button, input, select { font: inherit; }
+button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+button.pri { background: var(--acc); border-color: var(--acc); color: #fff; } button.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+button.danger { color: var(--bad); } button:disabled { opacity: .55; cursor: default; }
+input, select { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 0; }
+input[type=checkbox] { width: 18px; height: 18px; padding: 0; }
+.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; } .tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: start; padding: 7px 5px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mut); font-weight: 600; border-top: 0; white-space: nowrap; } tr.click { cursor: pointer; } tr.click:hover td { background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.scroll { overflow-x: auto; }
+.tag { display:inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--line); margin-inline-end: 4px; white-space: nowrap; }
+.tag.ok { background: var(--okb); color: var(--ok); } .tag.gold { background: var(--goldb); color: var(--gold); } .tag.bad { background: var(--badb); color: var(--bad); }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .grow { flex: 1; }
+.form { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; } .form label { display:block; font-size: 12px; color: var(--mut); margin-bottom: 3px; } .form input, .form select { width: 100%; }
+.chk { display:flex; gap:8px; align-items:center; font-size: 14px; }
+code { font-size: 13px; direction: ltr; unicode-bidi: embed; background: var(--line); padding: 1px 6px; border-radius: 6px; }
+.note { padding: 10px 12px; border-radius: 10px; background: var(--goldb); color: var(--gold); font-size: 13px; margin-bottom: 10px; }
+.two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; display:none; z-index: 5; max-width: 90vw; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>ניהול · שני צדדים</h1><div class="muted small" id="when"></div></div>
+    <div class="row" id="actions" hidden><a href="monitor.html"><button>ניטור ובריאות</button></a><button id="logout">יציאה</button></div>
+  </div>
+  <section class="card" id="login" hidden>
+    <h2>כניסה</h2>
+    <p class="small muted">העמוד נפתח רק עם מפתח הניהול (אותו מפתח של עמוד הניטור). הוא נשמר רק בדפדפן הזה. אחרי 8 ניסיונות שגויים הכניסה נחסמת ל-15 דקות.</p>
+    <form id="lf" class="row"><input id="key" type="password" autocomplete="off" placeholder="מפתח ניהול" class="grow" style="direction:ltr;min-width:220px"><button class="pri">כניסה</button></form>
+    <p class="small" id="lerr" style="color:var(--bad)"></p>
+  </section>
+  <div id="app" hidden>
+    <div class="tabs"><button data-tab="home" aria-pressed="true">סקירה</button><button data-tab="weddings">חתונות</button><button data-tab="coupons">קופונים</button><button data-tab="log">יומן פעולות</button></div>
+    <div id="view"></div>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+const SB = "https://yexzrxygjzzgsweiaqcm.supabase.co";
+const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlleHpyeHlnanp6Z3N3ZWlhcWNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODk0NzksImV4cCI6MjEwOTI2NTQ3OX0.oxbOFBA4XqjFJ4-WsBSNyh-60_4Rm8Me8CVxzpPKrJY";
+const SITE = "https://shlomigu.github.io/shnei-tzdadim/";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = n => Number(n || 0).toLocaleString("he-IL");
+const day = t => t ? new Date(String(t).length <= 10 ? t + "T12:00:00" : t).toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
+const time = t => t ? new Date(t).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const size = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + "GB" : Math.round(b / 1048576) + "MB";
+const TEAM = { groom: "חתן", bride: "כלה", guest: "אורח" }, ROLE = { couple: "זוג", escort: "מלווה", guest: "אורח" };
+const PROD = { pass: "החבילה המלאה", keep: "שמירה לתמיד", storage5: "5GB נוספים" };
+const ERR = { empty_grant: "בחרו מה נותנים", code_exists: "הקוד הזה כבר קיים", bad_code: "הקוד צריך 4 עד 24 אותיות באנגלית או ספרות", not_found: "לא נמצא", locked: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" };
+let KEY = ""; try { KEY = localStorage.getItem("mon_key") || ""; } catch {}
+let TAB = "home", Q = "", TESTS = false;
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 3200); }
+async function call(action, extra) {
+  const r = await fetch(`${SB}/functions/v1/monitor`, { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json" }, body: JSON.stringify({ key: KEY, action, ...(extra || {}) }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403 || r.status === 429) throw Object.assign(new Error(d.error), { auth: true, code: d.error });
+  if (!r.ok) throw Object.assign(new Error(ERR[d.error] || d.error || ("שגיאה " + r.status)), { code: d.error });
+  return d;
+}
+function showLogin(msg) { $("#login").hidden = false; $("#app").hidden = true; $("#actions").hidden = true; $("#lerr").textContent = msg || ""; }
+async function guard(fn) {
+  try { await fn(); }
+  catch (e) {
+    if (e.auth) { if (e.code !== "locked") { try { localStorage.removeItem("mon_key"); } catch {} KEY = ""; } showLogin(e.code === "locked" ? ERR.locked : "המפתח לא נכון"); }
+    else toast(e.message);
+  }
+}
+// what a grant form holds -> the grant JSON
+const grantForm = id => `
+  <div class="form">
+    <div><label>סוג</label><select id="${id}-kind"><option value="pass">החבילה המלאה (לתמיד + בלי הגבלה + 10GB)</option><option value="keep">שמירת האלבום לתמיד</option><option value="unlimited">צילומים בלי הגבלה</option><option value="custom">מותאם אישית</option></select></div>
+    <div data-custom hidden><label>עוד צילומים</label><input id="${id}-units" type="number" min="0" placeholder="למשל 40"></div>
+    <div data-custom hidden><label>עוד נפח (GB)</label><input id="${id}-gb" type="number" min="0" placeholder="למשל 5"></div>
+    <div data-custom hidden><label>עוד ימי שמירה</label><input id="${id}-days" type="number" min="0" placeholder="למשל 30"></div>
+  </div>`;
+function wireGrant(id) { const k = $(`#${id}-kind`); const f = () => $$("[data-custom]", k.closest(".form")).forEach(x => x.hidden = k.value !== "custom"); k.onchange = f; f(); }
+function readGrant(id) {
+  const k = $(`#${id}-kind`).value;
+  if (k !== "custom") return { [k]: true };
+  const g = {}; for (const f of ["units", "gb", "days"]) { const v = parseInt($(`#${id}-${f}`).value, 10); if (v > 0) g[f] = v; }
+  return g;
+}
+const planTags = w => [
+  w.protected ? `<span class="tag gold">מוגנת</span>` : "",
+  w.keep_forever ? `<span class="tag ok">לתמיד</span>` : `<span class="tag">חינם · ${w.keep_days} ימים</span>`,
+  w.units_quota == null ? `<span class="tag ok">בלי הגבלה</span>` : `<span class="tag ${w.units >= w.units_quota ? "bad" : ""}">${num(w.units)}/${num(w.units_quota)} צילומים</span>`,
+  w.archived ? `<span class="tag bad">בארכיון</span>` : "", w.purchases > 0 ? `<span class="tag gold">שילמו</span>` : "", w.grants > 0 ? `<span class="tag gold">מתנה</span>` : ""].join("");
+
+const VIEWS = {
+  async home() {
+    const d = await call("dashboard"), s = d.stats, ws = await call("weddings", {});
+    const paid = ws.filter(w => w.purchases > 0).length, gifted = ws.filter(w => w.grants > 0).length, full = ws.filter(w => w.units_quota != null && w.units >= w.units_quota).length;
+    $("#view").innerHTML = `
+      <div class="grid">
+        <div class="card kpi"><div class="n">${num(s.weddings.total)}</div><div class="l">חתונות · ${num(s.weddings.new_7d)} השבוע</div></div>
+        <div class="card kpi"><div class="n">${num(s.weddings.today)}</div><div class="l">היום · ${num(s.weddings.next_30d)} בחודש הקרוב</div></div>
+        <div class="card kpi"><div class="n">${num(s.members.total)}</div><div class="l">משתתפים · ${num(s.members.new_24h)} ב-24 שע׳</div></div>
+        <div class="card kpi"><div class="n">${num(s.photos.total)}</div><div class="l">תמונות וסרטונים</div></div>
+        <div class="card kpi"><div class="n">${num(s.purchases.total)}</div><div class="l">רכישות · ${num(paid)} חתונות שילמו</div></div>
+        <div class="card kpi"><div class="n">${num(gifted)}</div><div class="l">חתונות שקיבלו מתנה או קופון</div></div>
+        <div class="card kpi"><div class="n">${num(full)}</div><div class="l">חתונות שהגיעו לגבול הצילומים</div></div>
+        <div class="card kpi"><div class="n">${size(s.storage.bytes)}</div><div class="l">אחסון מתוך ${size(s.storage.limit_bytes)}</div></div>
+      </div>
+      <div class="two">
+        <section class="card"><h2>המשפך</h2><table>${[["נפתחו", s.funnel.created], ["שני הצדדים הצטרפו", s.funnel.both_sides], ["הועלו תמונות", s.funnel.with_photos], ["הגיעו לחשיפה", s.funnel.revealed], ["עם אורחים", s.funnel.guests]].map(([l, n]) => `<tr><td>${l}</td><td><b>${num(n)}</b></td></tr>`).join("")}</table></section>
+        <section class="card"><h2>רכישות אחרונות</h2>${(s.purchases.recent || []).length ? s.purchases.recent.map(x => `<div class="small"><code>${esc(time(x.at))}</code> ${esc(PROD[x.product] || x.product)} · ${esc(x.wedding)} · ${esc(x.provider)}${x.env === "Sandbox" ? " · בדיקה" : ""}</div>`).join("") : `<div class="small muted">עוד אין רכישות</div>`}
+          <div class="small muted" style="margin-top:8px">AI: ${num(s.ai.calls_7d)} בקשות ב-7 ימים · שגיאות ב-24 שע׳: ${num(s.events_24h)} · דיווחים פתוחים: ${num(s.reports_open)}</div></section>
+      </div>
+      <section class="card"><h2>חתונות אחרונות</h2><div class="scroll">${weddingTable(ws.slice(0, 8))}</div></section>`;
+    wireRows(); $("#when").textContent = "עודכן " + new Date(s.at).toLocaleTimeString("he-IL");
+  },
+  async weddings() {
+    const ws = await call("weddings", { q: Q, tests: TESTS });
+    $("#view").innerHTML = `
+      <section class="card"><form id="sf" class="row"><input id="q" class="grow" placeholder="חיפוש לפי שם, אולם או קוד הצטרפות" value="${esc(Q)}"><label class="chk"><input type="checkbox" id="tests" ${TESTS ? "checked" : ""}>כולל חתונות בדיקה</label><button class="pri">חיפוש</button></form></section>
+      <section class="card"><h2>${num(ws.length)} חתונות</h2><div class="scroll">${weddingTable(ws)}</div></section>`;
+    $("#sf").onsubmit = e => { e.preventDefault(); Q = $("#q").value.trim(); TESTS = $("#tests").checked; show("weddings"); };
+    wireRows();
+  },
+  async coupons() {
+    const cs = await call("coupons");
+    $("#view").innerHTML = `
+      <section class="card"><h2>קופון חדש</h2>
+        <div class="note">קופון נותן הטבה בחינם לחתונה שמפעילה אותו (פעם אחת לכל חתונה). מפעילים אותו באתר, במסך "שמירת התמונות". באפליקציות לאייפון ולאנדרואיד אין שדה קופון, כי Apple ו-Google אוסרות קודים שפותחים תוכן בתשלום.</div>
+        ${grantForm("cg")}
+        <div class="form" style="margin-top:10px">
+          <div><label>קוד (ריק = קוד אקראי)</label><input id="c-code" style="direction:ltr" placeholder="למשל MAZALTOV" maxlength="24"></div>
+          <div><label>מספר שימושים (ריק = בלי הגבלה)</label><input id="c-max" type="number" min="1" placeholder="למשל 1"></div>
+          <div><label>בתוקף עד (לא חובה)</label><input id="c-exp" type="date"></div>
+          <div><label>הערה לעצמי</label><input id="c-note" maxlength="200" placeholder="למי, למה"></div>
+          <div><button class="gold" id="c-save" style="width:100%">יצירת קופון</button></div>
+        </div></section>
+      <section class="card"><h2>${num(cs.length)} קופונים</h2><div class="scroll"><table><tr><th>קוד</th><th>מה נותן</th><th>שימושים</th><th>תוקף</th><th>הערה</th><th></th></tr>
+        ${cs.map(c => `<tr><td><code>${esc(c.code)}</code>${c.active ? "" : ` <span class="tag bad">כבוי</span>`}</td><td>${esc(c.text)}</td><td>${num(c.uses)}${c.max_uses ? " / " + num(c.max_uses) : ""}${c.redeemed.length ? `<div class="small muted">${c.redeemed.map(r => esc(r.wedding) + " (" + esc(day(r.at)) + ")").join(" · ")}</div>` : ""}</td>
+          <td>${c.expires_at ? esc(day(c.expires_at)) : "—"}</td><td class="small">${esc(c.note)}</td>
+          <td style="white-space:nowrap"><button data-copy="${esc(c.code)}">העתקה</button> <button data-toggle="${esc(c.id)}" data-on="${c.active ? 0 : 1}" class="${c.active ? "danger" : ""}">${c.active ? "כיבוי" : "הפעלה"}</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">עוד אין קופונים</td></tr>`}
+      </table></div></section>`;
+    wireGrant("cg");
+    $("#c-save").onclick = () => guard(async () => {
+      const exp = $("#c-exp").value;
+      const c = await call("coupon_save", { code: $("#c-code").value, grant: readGrant("cg"), max: parseInt($("#c-max").value, 10) || 0, expires: exp ? new Date(exp + "T23:59:59").toISOString() : null, note: $("#c-note").value });
+      toast("נוצר הקופון " + c.code); show("coupons");
+    });
+    $$("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("הקוד הועתק"); } catch { toast(b.dataset.copy); } });
+    $$("[data-toggle]").forEach(b => b.onclick = () => guard(async () => { await call("coupon_set", { id: b.dataset.toggle, active: b.dataset.on === "1" }); show("coupons"); }));
+  },
+  async log() {
+    const L = await call("log");
+    const txt = x => x.action === "grant" ? `מתנה ל${esc(x.detail.names)}: ${esc(JSON.stringify(x.detail.grant))}${x.detail.note ? " · " + esc(x.detail.note) : ""}`
+      : x.action === "coupon_create" ? `נוצר קופון <code>${esc(x.detail.code)}</code>` : x.action === "coupon_set" ? `קופון <code>${esc(x.detail.code)}</code> ${x.detail.active ? "הופעל" : "כובה"}` : esc(x.action);
+    $("#view").innerHTML = `<section class="card"><h2>50 הפעולות האחרונות שלי</h2><table>${L.map(x => `<tr><td style="white-space:nowrap"><code>${esc(time(x.at))}</code></td><td>${txt(x)}</td></tr>`).join("") || `<tr><td class="muted">עוד אין פעולות</td></tr>`}</table></section>`;
+  },
+};
+function weddingTable(ws) {
+  return `<table><tr><th>זוג</th><th>תאריך</th><th>אנשים</th><th>תמונות</th><th>נפח</th><th>מצב</th><th>פעילות אחרונה</th></tr>
+    ${ws.map(w => `<tr class="click" data-w="${esc(w.id)}"><td><b>${esc(w.groom)} ו${esc(w.bride)}</b><div class="small muted">${esc([w.venue, w.venue_city].filter(Boolean).join(", "))}</div></td><td>${esc(day(w.wdate))}</td>
+      <td>${num(w.members)}${w.guests ? ` <span class="small muted">(${num(w.guests)} אורחים)</span>` : ""}</td><td>${num(w.photos)}</td><td>${size(w.bytes)}</td><td>${planTags(w)}${w.revealed ? `<span class="tag">נחשף</span>` : ""}</td><td class="small">${esc(time(w.last_photo))}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">לא נמצאו חתונות</td></tr>`}</table>`;
+}
+function wireRows() { $$("[data-w]").forEach(r => r.onclick = () => openWedding(r.dataset.w)); }
+async function openWedding(id) {
+  await guard(async () => {
+    const d = await call("wedding", { id }), w = d.wedding, p = d.plan, ph = d.photos || {}, c = d.counts;
+    $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    $("#view").innerHTML = `
+      <button id="back" style="margin-bottom:10px">→ חזרה לרשימה</button>
+      <section class="card"><h3>${esc(w.groom)} ו${esc(w.bride)}</h3>
+        <div class="muted small">${esc(day(w.date))} · ${esc([w.venue, w.venue_city].filter(Boolean).join(", ") || "בלי אולם")} · נפתחה ${esc(day(w.created_at))} · חשיפה: ${w.revealed_at ? esc(time(w.revealed_at)) : "מתוכננת ל-" + esc(time(w.reveal_at))}</div>
+        <div style="margin-top:8px">${planTags({ ...w, keep_forever: p.keep_forever, units_quota: p.units_quota, units: p.units, keep_days: p.keep_days, archived: p.archived, purchases: d.purchases.length, grants: d.grants.length })}</div>
+        <div class="small" style="margin-top:8px">נפח: ${size(p.bytes)} מתוך ${size(p.quota_bytes)}${p.archive_on ? ` · עוברת לארכיון ב-${esc(day(p.archive_on))} (${p.days_left} ימים)` : ""}</div>
+        <div class="small" style="margin-top:6px">קודי הצטרפות: חתן <code>${esc(w.code_groom)}</code> · כלה <code>${esc(w.code_bride)}</code> · אורחים <code>${esc(w.code_guest || "—")}</code></div>
+      </section>
+      <section class="card"><h2>מתנה ממני לחתונה הזאת</h2>
+        ${grantForm("wg")}
+        <div class="form" style="margin-top:10px"><div><label>הערה לעצמי</label><input id="g-note" maxlength="200" placeholder="למה"></div>
+          <div><label class="chk"><input type="checkbox" id="g-notify" checked>לשלוח התראה "מתנה מאיתנו"</label></div>
+          <div><button class="gold" id="g-go" style="width:100%">לתת עכשיו</button></div></div>
+      </section>
+      <div class="two">
+        <section class="card"><h2>רכישות ומתנות</h2>
+          ${d.purchases.map(x => `<div class="small"><code>${esc(time(x.at))}</code> ${esc(PROD[x.product] || x.product)} · ${esc(x.provider)}${x.by ? " · " + esc(x.by) : ""}${x.env === "Sandbox" ? " · בדיקה" : ""}</div>`).join("")}
+          ${d.grants.map(x => `<div class="small"><code>${esc(time(x.at))}</code> <span class="tag gold">${x.source === "admin" ? "מתנה ממני" : "קופון " + esc(x.note)}</span> ${esc(x.text)}${x.by ? " · " + esc(x.by) : ""}${x.source === "admin" && x.note ? " · " + esc(x.note) : ""}</div>`).join("")}
+          ${d.purchases.length + d.grants.length ? "" : `<div class="small muted">אין רכישות או מתנות</div>`}</section>
+        <section class="card"><h2>תוכן</h2><table>
+          <tr><td>תמונות / סרטונים</td><td>${num(ph.total)} / ${num(ph.videos)}</td></tr>
+          <tr><td>לפי צד</td><td>${Object.entries(ph.by_team || {}).map(([k, v]) => `${TEAM[k] || esc(k)}: ${num(v)}`).join(" · ") || "—"}</td></tr>
+          <tr><td>נמחקו / הוסתרו / בארכיון</td><td>${num(ph.deleted)} / ${num(ph.hidden)} / ${num(ph.archived)}</td></tr>
+          <tr><td>טיזרים · מכתבים · לבבות</td><td>${num(c.teasers)} · ${num(c.letters)} · ${num(c.hearts)}</td></tr>
+          <tr><td>לו״ז · משימות (בוצעו)</td><td>${num(c.sched)} · ${num(c.tasks)} (${num(c.tasks_done)})</td></tr>
+          <tr><td>בקשות AI · דיווחים</td><td>${num(c.ai_calls)} · ${num(c.reports)}</td></tr>
+          <tr><td>צילום ראשון / אחרון</td><td>${esc(time(ph.first))} / ${esc(time(ph.last))}</td></tr></table></section>
+      </div>
+      <section class="card"><h2>${num(d.members.length)} אנשים</h2><div class="scroll"><table><tr><th>שם</th><th>צד</th><th>תפקיד</th><th>הצטרף</th><th>תמונות</th><th>התראות</th></tr>
+        ${d.members.map(m => `<tr><td>${esc(m.name)}${m.left ? ` <span class="tag">עזב</span>` : ""}${m.deleted ? ` <span class="tag bad">נמחק</span>` : ""}</td><td>${TEAM[m.team] || esc(m.team)}</td><td>${ROLE[m.role] || esc(m.role)}</td><td>${esc(time(m.joined))}</td><td>${num(m.photos)}</td><td>${m.push ? "✓" : "—"}</td></tr>`).join("")}</table></div></section>`;
+    wireGrant("wg");
+    $("#back").onclick = () => show("weddings");
+    $("#g-go").onclick = () => guard(async () => {
+      const g = readGrant("wg"); if (!Object.keys(g).length) return toast(ERR.empty_grant);
+      if (!confirm(`לתת את המתנה לחתונה של ${w.groom} ו${w.bride}? אי אפשר לבטל מכאן.`)) return;
+      await call("grant", { id, grant: g, note: $("#g-note").value, notify: $("#g-notify").checked });
+      toast("המתנה ניתנה"); openWedding(id);
+    });
+    scrollTo(0, 0);
+  });
+}
+async function show(tab) {
+  TAB = tab; $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("#view").innerHTML = `<div class="card muted">טוען…</div>`;
+  await guard(async () => { await VIEWS[tab](); $("#login").hidden = true; $("#app").hidden = false; $("#actions").hidden = false; });
+}
+$$(".tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+$("#lf").onsubmit = e => { e.preventDefault(); KEY = $("#key").value.trim(); try { localStorage.setItem("mon_key", KEY); } catch {} $("#app").hidden = false; show("home"); };
+$("#logout").onclick = () => { try { localStorage.removeItem("mon_key"); } catch {} KEY = ""; showLogin(); };
+if (KEY) { $("#app").hidden = false; show("home"); } else showLogin();
+</script>
+</body>
+</html>

@@ -4088,6 +4088,7 @@ function planBanner() {
 }
 // One clear offer for each moment: before and on the day the full package; after the wedding, keeping the album;
 // once the package is bought and fills up, more space.
+const COUPON_ERR = { bad_coupon: "הקוד לא נמצא. בדקו שהקלדתם נכון", coupon_over: "הקופון הזה כבר לא בתוקף", coupon_used: "הקופון הזה כבר הופעל בחתונה הזאת", too_many: "יותר מדי ניסיונות. חכו כמה דקות ונסו שוב" };
 async function planSheet(reason) {
   await loadStorePrices();
   const p = await loadPlan(true);
@@ -4119,8 +4120,23 @@ async function planSheet(reason) {
       <p><b>${kind === "pass" ? "החבילה המלאה לחתונה" : kind === "keep" ? "שמירת האלבום לתמיד" : "עוד מקום"}</b> (${esc(priceOf(kind))}) נרכשת באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
       <div class="row" style="gap:8px"><a class="btn line" style="flex:1" href="${APP_LINKS.ios}" target="_blank" rel="noopener">לאייפון</a><a class="btn line" style="flex:1" href="${APP_LINKS.android}" target="_blank" rel="noopener">לאנדרואיד</a></div>
     </section>`}
+    ${IS_NATIVE || p.archived ? "" : `<details class="small"><summary class="muted" style="cursor:pointer">יש לי קוד קופון</summary>
+      <form id="pl-coupon" class="row" style="gap:8px;margin-top:8px"><input class="input grow" id="pl-code" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="הקוד"><button class="btn line">הפעלה</button></form></details>`}
     <button class="btn ghost block" id="pl-zip">${ic("album", 20)}הורדת כל התמונות והסרטונים</button>
   </div>`, sh => {
+    // coupons are redeemed on the website only: the app stores do not allow codes that unlock paid content inside an app
+    const cf = $("#pl-coupon", sh);
+    if (cf) cf.onsubmit = async e => {
+      e.preventDefault();
+      const code = $("#pl-code", sh).value.trim(); if (!code) return;
+      const b = cf.querySelector("button"); b.disabled = true;
+      const r = await act(() => rpc("redeem_coupon", { p_token: S.token, p_code: code }));
+      b.disabled = false;
+      if (!r) return;
+      if (r.error) return toast(COUPON_ERR[r.error] || "הקוד לא הופעל. נסו שוב", "x");
+      S.plan = { ...S.plan, ...r.plan }; S.planAt = Date.now(); closeSheet(); await refresh();
+      toast("הקופון הופעל 💛 " + r.text, "check");
+    };
     $("#pl-zip", sh).onclick = () => backupZip($("#pl-zip", sh));
     sh.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyPlan(b.dataset.buy, b));
   });

@@ -41,3 +41,10 @@ supabase functions deploy ai-plan --project-ref yexzrxygjzzgsweiaqcm
    - `B2_APP_KEY`: ה-applicationKey
    - `B2_BUCKET`: שם הדלי
    - `B2_ENDPOINT`: הכתובת שמופיעה בדף הדלי תחת Endpoint, עם `https://` בהתחלה
+
+## ניהול (רק לבעלים)
+- עמוד: https://shlomigu.github.io/shnei-tzdadim/admin.html, עם אותו מפתח של הניטור (`monitor_key`). אין אליו קישור מהאפליקציה, והוא לא נארז לאפליקציות.
+- כל הפעולות עוברות דרך הפונקציה `monitor` (`weddings`, `wedding`, `coupons`, `coupon_save`, `coupon_set`, `grant`, `log`) ונרשמות ב-`admin_log`.
+- אחרי 8 מפתחות שגויים מאותה כתובת ב-15 דקות, הכניסה נחסמת לכתובת הזאת.
+- קופון (`coupons`) ומתנה ישירה לחתונה נרשמים ב-`grants`, לא ב-`purchases`, כדי שנתוני ההכנסות יישארו נקיים.
+- קופונים מממשים רק באתר (`redeem_coupon`), לא באפליקציות: החנויות אוסרות קודים שפותחים תוכן בתשלום.
