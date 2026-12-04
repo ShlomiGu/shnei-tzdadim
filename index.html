@@ -644,6 +644,7 @@ const I = {
   album:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17.2 5-4.4 4 3.4 3-2.4 4 3.4"/>',
   camera:'<path d="M3.8 8.6A1.6 1.6 0 0 1 5.4 7h2.3l1.6-2.2h5.4L16.3 7h2.3a1.6 1.6 0 0 1 1.6 1.6v9a1.6 1.6 0 0 1-1.6 1.6H5.4a1.6 1.6 0 0 1-1.6-1.6z"/><circle cx="12" cy="12.9" r="3.6"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  calendar:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   check:'<path d="m5 12.5 4.2 4.2L19 7"/>',
   tasks:'<path d="M10 7h10M10 12h10M10 17h10"/><path d="m3.5 7 1.2 1.2L7 6M3.5 12l1.2 1.2L7 11M3.5 17l1.2 1.2L7 16"/>',
   note:'<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V16A1.5 1.5 0 0 1 4 14.5z"/>',
@@ -3475,8 +3476,13 @@ function inviteSheet(first) {
     ${w.other_code ? `<div class="lbl" style="margin-top:6px">ולצד השני</div>
       ${codeCard(other, w.other_code, `שלחו ל${coupleName(other)} או למלווה מהצד ${other === "bride" ? "שלה" : "שלו"}. אחרי שמישהו מהם מצטרף, הקוד הזה יוצג רק להם.`)}` : `<p class="small muted">${S.st.members.some(x => x.team === other) ? `${teamLabel(other)} כבר בפנים. את הקוד שלהם מקבלים רק מהם.` : `את הקוד של ${teamLabel(other)} שולחים הזוג או מי שפתח את החתונה.`}</p>`}
     ${w.guest_code ? `<div class="lbl" style="margin-top:6px">ולאורחים</div>${guestCodeCard(w.guest_code)}` : ""}
-    ${first ? `<button class="btn line block" data-close>למסך הבית</button>` : ""}
+    ${first ? `<div class="lbl" style="margin-top:6px">שלא תשכחו ביום עצמו</div>
+      <p class="small muted">${["unsupported", "blocked"].includes(pushState()) ? "הוסיפו את החתונה ליומן ותקבלו תזכורת שבוע לפני, ערב לפני ובבוקר החתונה." : pushState() === "ok" ? "נזכיר לכם שבוע לפני, ערב לפני ובבוקר החתונה. אפשר גם להוסיף ליומן." : "נזכיר לכם שבוע לפני, ערב לפני ובבוקר החתונה."}</p>
+      <div class="row" style="gap:8px">${["unsupported", "blocked", "ok"].includes(pushState()) ? "" : `<button class="btn sm" id="iv-push" style="flex:1">${ic("bell", 16)}הפעלת תזכורות</button>`}<button class="btn line sm" id="iv-cal" style="flex:1">${ic("calendar", 16)}הוספה ליומן</button></div>
+      <button class="btn line block" data-close>למסך הבית</button>` : ""}
   </div>`, sh => {
+    if ($("#iv-cal", sh)) $("#iv-cal", sh).onclick = addToCalendar;
+    if ($("#iv-push", sh)) $("#iv-push", sh).onclick = async () => { if (pushState() === "needs-home") { closeSheet(); return enablePush(); } await enablePush(); if (pushState() === "ok") $("#iv-push", sh).remove(); };
     if (w.guest_code) qrSvg(inviteUrl(w.guest_code), 220).then(svg => { const b = $("#qr-box", sh); if (b) b.innerHTML = svg; }, () => { const b = $("#qr-box", sh); if (b) b.remove(); });
     const qc = $("#qr-card", sh);
     if (qc) qc.onclick = async () => {
@@ -3870,6 +3876,25 @@ async function nativeShare(file) {
   const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(file); });
   const w = await Filesystem.writeFile({ path: file.name, data, directory: "CACHE" });
   try { await Share.share({ files: [w.uri] }); return "shared"; } catch (e) { return /cancel/i.test(String(e && e.message)) ? "cancelled" : "shared"; }
+}
+// a calendar entry for the wedding day with its own alerts, for people who do not turn notifications on
+async function addToCalendar() {
+  const w = W(); if (!w || !w.date) return;
+  const d = w.date.replace(/-/g, ""), rv = revealMs(), end = isFinite(rv) ? hhmm(rv).replace(":", "") + "00" : "200000";
+  const x = t => String(t).replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
+  const al = (trig, txt) => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + x(txt), "TRIGGER:" + trig, "END:VALARM"];
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shnei Tzdadim//HE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "UID:" + w.id + "@shnei-tzdadim", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+    "DTSTART:" + d + "T080000", "DTEND:" + d + "T" + (end > "080000" ? end : "200000"),
+    "SUMMARY:" + x(`החתונה של ${w.groom} ו${w.bride} · מצלמים בשני צדדים`),
+    "DESCRIPTION:" + x(`פותחים את האפליקציה ומצלמים את ההכנות. הכל נשאר נעול עד החשיפה${isFinite(rv) ? " ב-" + hhmm(rv) : ""}.\n${SITE_URL}`),
+    ...(w.venue ? ["LOCATION:" + x(w.venue + (w.venue_city ? ", " + w.venue_city : ""))] : []), "URL:" + SITE_URL,
+    ...al("-P7D", "עוד שבוע החתונה. צרפו את המלווים לשני צדדים וסגרו את הלו״ז"),
+    ...al("-PT14H", "מחר החתונה. בדקו שכולם בפנים בשני צדדים"),
+    ...al("PT0S", "היום החתונה. מתחילים לצלם בשני צדדים"),
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const r = await shareOrDownload(new File([ics], "shnei-tzdadim.ics", { type: "text/calendar" }));
+  if (r === "downloaded") toast("הקובץ ירד. פתחו אותו כדי להוסיף ליומן", "check");
 }
 async function shareOrDownload(file) {
   if (IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Share && window.Capacitor.Plugins.Filesystem) {
@@ -4374,6 +4399,7 @@ function settingsSheet(focus) {
           : `<p class="small muted">טיזרים מהצד השני, תמונות חדשות באלבום, תזכורת לפני כל שלב בלו״ז, משימות שקיבלתם ורגע החשיפה. אתם בוחרים מה מגיע.</p>
           ${pushState() === "blocked" ? `<p class="small">${IS_NATIVE ? "ההתראות כבויות בהגדרות האייפון: הגדרות ← שני צדדים ← עדכונים." : "ההתראות חסומות בהגדרות הדפדפן. אפשרו אותן לאתר."}</p>`
           : `<button class="btn block" data-act="push-on">${ic("bell", 18)}${pushState() === "needs-home" ? "איך מפעילים באייפון" : "הפעלת התראות"}</button>`}`}
+        ${!isGuest() && W().date && new Date(W().date + "T23:59:59").getTime() > Date.now() ? `<button class="btn line block" data-act="cal-add">${ic("calendar", 18)}הוספת החתונה ליומן</button>` : ""}
       </section>` : ""}
       <section class="card stack">
         <h3 class="card-t">גיבוי</h3>
@@ -4567,6 +4593,7 @@ document.addEventListener("click", async e => {
     case "cover-sug": return useAsCover(photoById(id));
     case "cover-sug-hide": store.set("cover.sug." + W().id, true); return render();
     case "push-on": closeSheet(); return enablePush();
+    case "cal-add": return addToCalendar();
     case "push-off": closeSheet(); return disablePush();
     case "push-hide": if (store.get("push.hide", false) || (W() && W().date && new Date(W().date + "T00:00:00").getTime() - Date.now() <= 7 * 864e5)) store.set("push.hide7", true); store.set("push.hide", true); return render();
   }
