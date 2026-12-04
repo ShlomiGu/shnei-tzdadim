@@ -1195,10 +1195,15 @@ function homeScreenSheet() {
   </div>`);
 }
 function pushCard() {
-  if (store.get("push.hide", false)) return "";
   const st = pushState();
   if (st === "ok" || st === "unsupported" || st === "blocked") return "";
+  // days until the wedding: far ahead the card offers reminders, and it comes back once in the last week even if it was dismissed
+  const d = W() && W().date ? Math.ceil((new Date(W().date + "T00:00:00").getTime() - Date.now()) / 864e5) : 0;
+  const ahead = !isGuest() && d >= 1, week = ahead && d <= 7;
+  if (store.get("push.hide", false) && !(week && !store.get("push.hide7", false))) return "";
   const what = isGuest() ? "רגע לפני שהאלבום נפתח, וכשהוא נפתח" : "כשמגיע טיזר, כשעולות תמונות, לפני כל שלב בלו״ז וברגע החשיפה";
+  if (ahead) return `<div class="push-card"><span class="push-ic">${ic("bell", 20)}</span><span class="grow"><b>${week ? (d === 1 ? "מחר החתונה. שנזכיר לכם לצלם?" : `עוד ${d} ימים. שנזכיר לכם?`) : "שנזכיר לכם לקראת החתונה?"}</b><span>תזכורת שבוע לפני, ערב לפני ובבוקר החתונה, כדי שלא תשכחו לצלם</span></span>
+    <button class="btn sm" data-act="push-on">${st === "needs-home" ? "איך?" : "הפעלה"}</button><button class="icon-btn" data-act="push-hide" aria-label="לא עכשיו">${ic("x", 16)}</button></div>`;
   return `<div class="push-card"><span class="push-ic">${ic("bell", 20)}</span><span class="grow"><b>רוצים לדעת ${isGuest() ? "מתי זה קורה" : "ראשונים"}?</b><span>התראה ${what}</span></span>
     <button class="btn sm" data-act="push-on">${st === "needs-home" ? "איך?" : "הפעלה"}</button><button class="icon-btn" data-act="push-hide" aria-label="לא עכשיו">${ic("x", 16)}</button></div>`;
 }
@@ -4563,7 +4568,7 @@ document.addEventListener("click", async e => {
     case "cover-sug-hide": store.set("cover.sug." + W().id, true); return render();
     case "push-on": closeSheet(); return enablePush();
     case "push-off": closeSheet(); return disablePush();
-    case "push-hide": store.set("push.hide", true); return render();
+    case "push-hide": if (store.get("push.hide", false) || (W() && W().date && new Date(W().date + "T00:00:00").getTime() - Date.now() <= 7 * 864e5)) store.set("push.hide7", true); store.set("push.hide", true); return render();
   }
 });
 window.addEventListener("hashchange", () => {
