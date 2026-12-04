@@ -901,7 +901,7 @@ const ERR = {
   too_many: "יותר מדי ניסיונות. חכו כמה דקות ונסו שוב",
   reveal_owner: "את שעת החשיפה קובעים הזוג או מי שפתח את החתונה",
   bad_path: "ההעלאה לא הצליחה. נסו שוב",
-  quota_full: "הצילומים של החתונה נגמרו. אפשר לפתוח את החבילה המלאה בהגדרות ← שמירת התמונות",
+  quota_full: "הצילומים של החתונה נגמרו. אפשר לפתוח את חבילת צלמו חופשי בהגדרות ← שמירת התמונות",
   guest_full: "הסרט שלך נגמר. תודה על הצילומים! 🎞️",
   archived: "האלבום עבר לארכיון ואי אפשר להוסיף אליו תמונות"
 };
@@ -4146,8 +4146,8 @@ async function albumLinkSheet() {
 // The full package comes at two prices for a price test: half of the weddings (by wedding id) see ₪129.90.
 const PASS_IDS = { a: "com.shneitzdadim.app.pass", b: "com.shneitzdadim.app.pass129" };
 const passVariant = () => { const id = (W() && W().id) || ""; return parseInt(id.replace(/-/g, "").slice(-1) || "0", 16) % 2 ? "b" : "a"; };
-const PLAN_IDS = { get pass() { return PASS_IDS[passVariant()]; }, keep: "com.shneitzdadim.app.keep", storage5: "com.shneitzdadim.app.storage5" };
-const PRICES = { [PASS_IDS.a]: "₪99.90", [PASS_IDS.b]: "₪129.90", "com.shneitzdadim.app.keep": "₪59.90", "com.shneitzdadim.app.storage5": "₪29.90" };
+const PLAN_IDS = { get pass() { return PASS_IDS[passVariant()]; }, keep: "com.shneitzdadim.app.keep", extra2: "com.shneitzdadim.app.extra2" };
+const PRICES = { [PASS_IDS.a]: "₪99.90", [PASS_IDS.b]: "₪129.90", "com.shneitzdadim.app.keep": "₪59.90", "com.shneitzdadim.app.extra2": "₪29.90" };
 const priceOf = k => PRICES[PLAN_IDS[k]];
 const STORE = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Store;
 const STORE_OS = IS_NATIVE && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
@@ -4195,9 +4195,9 @@ function planBanner() {
   if (p.units_quota != null) {
     const head = f >= 1 ? "הצילומים החינמיים של החתונה נגמרו" : f >= .8 ? "הצילומים החינמיים כמעט נגמרו" : "הצילומים החינמיים של החתונה";
     const offer = ME().role === "couple" && !weddingOver() && f < .8 && !lsGet("pass-offer-" + w.id);
-    return `<button class="plan-banner ${f >= .8 ? "warn" : ""} plan-meter" data-act="plan">${ic("camera", 18)}<span style="flex:1"><b>${head}</b>${barHtml(f, f >= .8)}${f >= .8 || offer ? `<span class="small">החבילה המלאה: צילומים בלי הגבלה, והאלבום נשמר לתמיד</span>` : ""}</span></button>` + filmBar();
+    return `<button class="plan-banner ${f >= .8 ? "warn" : ""} plan-meter" data-act="plan">${ic("camera", 18)}<span style="flex:1"><b>${head}</b>${barHtml(f, f >= .8)}${f >= .8 || offer ? `<span class="small">חבילת צלמו חופשי: מצלמים בלי לספור, והאלבום נשמר לתמיד</span>` : ""}</span></button>` + filmBar();
   }
-  if (f >= .8) return `<button class="plan-banner warn plan-meter" data-act="plan">${ic("album", 18)}<span style="flex:1"><b>המקום לתמונות כמעט נגמר</b>${barHtml(f, true)}</span></button>` + filmBar();
+  if (f >= .8) return `<button class="plan-banner warn plan-meter" data-act="plan">${ic("album", 18)}<span style="flex:1"><b>${f >= 1 ? "האלבום מלא. אפשר להרחיב אותו" : "האלבום כמעט מלא"}</b>${barHtml(f, true)}</span></button>` + filmBar();
   return filmBar();
 }
 // One clear offer for each moment: before and on the day the full package; after the wedding, keeping the album;
@@ -4215,12 +4215,16 @@ async function planSheet(reason) {
     : weddingOver() ? (p.days_left > 0 ? `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left === 1 ? "מחר" : "בעוד " + p.days_left + " ימים"}). אחרי זה יישארו רק תמונות מוקטנות.</p>`
       : `<p><b>האלבום עובר לארכיון הלילה.</b> אחרי זה יישארו רק תמונות מוקטנות.</p>`)
     : `<p>בחינם החתונה מקבלת כמות מוגבלת של צילומים, והאלבום המלא נשמר שבוע אחרי החתונה.</p>`;
-  const head = reason === "full" ? `<section class="card stack plan-alert"><p><b>הצילומים של החתונה נגמרו.</b> מה שלא עלה נשאר בטלפון. אחרי שפותחים את החבילה אפשר להעלות שוב.</p></section>` : "";
+  // a wedding with the package that filled its album: say what happened in plain words (no gigabytes), then offer to extend
+  const albumFull = p.keep_forever && p.units_quota == null && f >= 1;
+  const nItems = (S.st.photos || []).length;
+  const head = albumFull ? `<section class="card stack plan-alert"><p><b>וואו, צילמתם המון! האלבום מלא.</b> ${nItems > 20 ? `יש בו כבר ${nItems.toLocaleString("he-IL")} תמונות וסרטונים. ` : ""}לכל אלבום יש גבול מקום, והגעתם אליו. כדי להמשיך להעלות אפשר להרחיב את האלבום. כל מה שכבר באלבום נשאר שמור.</p></section>`
+    : reason === "full" ? `<section class="card stack plan-alert"><p><b>הצילומים החינמיים של החתונה נגמרו.</b> מה שלא עלה נשאר בטלפון. אחרי שפותחים את החבילה אפשר להעלות שוב.</p></section>` : "";
   const buy = (k, label, sub) => `<button class="btn block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(priceOf(k))}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
-  const kind = p.archived ? "" : p.keep_forever ? (p.units_quota == null && f >= .7 ? "storage5" : "") : weddingOver() && p.units_quota == null ? "keep" : weddingOver() && f < 1 ? "keep" : "pass";
-  const offer = kind === "pass" ? buy("pass", "החבילה המלאה לחתונה", "צילומים בלי הגבלה, והאלבום עם כל המקורות נשמר לתמיד. לכל מי שבחתונה")
-    : kind === "keep" ? buy("keep", "לשמור את האלבום לתמיד", "כל התמונות והסרטונים המקוריים נשארים, לכל מי שבחתונה")
-    : kind === "storage5" ? buy("storage5", "עוד מקום לחתונה", "עוד 5GB לתמונות ולסרטונים")
+  const kind = p.archived ? "" : p.keep_forever ? (p.units_quota == null && f >= .7 ? "extra2" : "") : weddingOver() && p.units_quota == null ? "keep" : weddingOver() && f < 1 ? "keep" : "pass";
+  const offer = kind === "pass" ? buy("pass", "חבילת צלמו חופשי", "מצלמים בלי לספור: מקום לאלפי תמונות ולשעות של סרטונים, והאלבום נשמר לתמיד. לכל מי שבחתונה")
+    : kind === "keep" ? buy("keep", "לשמור את האלבום לתמיד", "כל התמונות והסרטונים נשארים באיכות מלאה, לכל מי שבחתונה")
+    : kind === "extra2" ? buy("extra2", "הרחבת האלבום", "מקום לעוד כ-3,000 תמונות או כחצי שעה של סרטונים. אפשר להרחיב שוב בכל פעם שצריך")
     : "";
   openSheet("שמירת התמונות", `<div class="stack">
     ${head}
@@ -4232,7 +4236,7 @@ async function planSheet(reason) {
       ${offer}
       <p class="small muted">תשלום אחד דרך ${STORE_NAME}, בלי מנוי. כל אחד בחתונה יכול לשלם, וזה חל על כל החתונה. "לתמיד": כל עוד השירות פעיל, ואם ייסגר נודיע 90 יום מראש כדי שתורידו הכל.</p>
     </section>` : `<section class="card stack">
-      <p><b>${kind === "pass" ? "החבילה המלאה לחתונה" : kind === "keep" ? "שמירת האלבום לתמיד" : "עוד מקום"}</b> (${esc(priceOf(kind))}) נרכשת באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
+      <p><b>${kind === "pass" ? "חבילת צלמו חופשי" : kind === "keep" ? "שמירת האלבום לתמיד" : "הרחבת האלבום"}</b> (${esc(priceOf(kind))}) נרכשת באפליקציה של שני צדדים. כל אחד בחתונה יכול, וזה חל על כל החתונה.</p>
       <div class="row" style="gap:8px"><a class="btn line" style="flex:1" href="${APP_LINKS.ios}" target="_blank" rel="noopener">לאייפון</a><a class="btn line" style="flex:1" href="${APP_LINKS.android}" target="_blank" rel="noopener">לאנדרואיד</a></div>
     </section>`}
     ${IS_NATIVE || p.archived ? "" : `<details class="small"><summary class="muted" style="cursor:pointer">יש לי קוד קופון</summary>
@@ -4269,7 +4273,7 @@ async function deliverPurchase(it) {
   if (!res.ok) throw new ApiError(d.error || "pay_failed");
   return d;
 }
-const BOUGHT = { pass: "החבילה המלאה נפתחה 💛 צילומים בלי הגבלה, והאלבום נשמר לתמיד", keep: "האלבום נשמר לתמיד 💛", storage5: "נוסף מקום לחתונה" };
+const BOUGHT = { pass: "חבילת צלמו חופשי נפתחה 💛 מצלמים חופשי, והאלבום נשמר לתמיד", keep: "האלבום נשמר לתמיד 💛", extra2: "האלבום הורחב. אפשר להמשיך לצלם" };
 async function buyPlan(kind, btn) {
   if (!STORE) return toast("הרכישה זמינה באפליקציה של שני צדדים", "sparkle");
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>פותחים את ${STORE_NAME}…`;
@@ -4401,7 +4405,7 @@ function settingsSheet(focus) {
       const f = planFill(p), warn = f >= .8;
       const head = p.archived ? "האלבום בארכיון. נשארו התמונות המוקטנות"
         : p.units_quota != null ? (f >= 1 ? "הצילומים החינמיים של החתונה נגמרו" : warn ? "הצילומים החינמיים כמעט נגמרו" : "הצילומים החינמיים של החתונה")
-        : warn ? "המקום לתמונות כמעט נגמר" : p.keep_forever ? "החבילה המלאה פעילה. האלבום נשמר לתמיד" : "המקום לתמונות של החתונה";
+        : warn ? "האלבום כמעט מלא" : p.keep_forever ? "חבילת צלמו חופשי פעילה. האלבום נשמר לתמיד" : "המקום לתמונות של החתונה";
       el.innerHTML = `<b style="display:block;margin-bottom:7px">${head}</b>${p.archived ? "" : barHtml(f, warn)}`;
     }).catch(() => {});
     $("#st-zip", sh).onclick = () => backupZip($("#st-zip", sh));

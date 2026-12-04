@@ -315,6 +315,7 @@ IAPS = {
     "com.shneitzdadim.app.pass129": ("Full wedding package B", "החבילה המלאה לחתונה", "צילומים בלי הגבלה והאלבום נשמר לתמיד", "129.90"),
     "com.shneitzdadim.app.keep": ("Keep the album forever", "שמירת האלבום לתמיד", "התמונות המקוריות לא עוברות לארכיון", "59.90"),
     "com.shneitzdadim.app.storage5": ("5 GB more", "עוד מקום לחתונה", "עוד 5GB לתמונות ולסרטונים של החתונה", "29.90"),
+    "com.shneitzdadim.app.extra2": ("Album extension (2 GB)", "הרחבת האלבום", "מקום לעוד אלפי תמונות וסרטונים באלבום", "29.90"),
 }
 IAP_NOTE = ("Consumable, bought for one wedding (the whole wedding gets it, whoever pays). "
             "To test: join the demo wedding from the review notes, open Settings > Keeping the photos and space. "
@@ -447,9 +448,8 @@ def iaps(send=False):
                 print(f"::notice title=In-app purchase::{pid} goes to App Review with the next version")
 
 
-WHATS_NEW = ("מראה חדש ונוח יותר: הטיזרים הפכו לצ׳אט בין שתי החבורות, כפתור הצילום פותח את המצלמה מיד "
-             "והתמונה עולה ברקע, ואפשר גם לבחור מהגלריה. בנוסף: קישור לאלבום לשיתוף עם המשפחה, "
-             "קיר תמונות חי עם קוד QR, סרטון סיכום מחודש ושיפורי מהירות ויציבות.")
+WHATS_NEW = ("חבילת צלמו חופשי: מצלמים בלי לספור, והאלבום נשמר לתמיד. "
+             "כשאלבום מתמלא אפשר להרחיב אותו בלחיצה.")
 
 
 def ensure_version(aid):

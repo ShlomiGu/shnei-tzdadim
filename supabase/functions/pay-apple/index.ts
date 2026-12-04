@@ -18,7 +18,9 @@ const PRODUCTS: Record<string, string> = {
   // the same package at ₪129.90, for the price test (half of the new weddings see it)
   "com.shneitzdadim.app.pass129": "pass",
   "com.shneitzdadim.app.keep": "keep",
-  "com.shneitzdadim.app.storage5": "storage5",
+  "com.shneitzdadim.app.storage5": "storage5",   // no longer offered; still honoured
+  // album extension: 2 GB more
+  "com.shneitzdadim.app.extra2": "extra2",
 };
 
 const json = (b: unknown, s = 200) =>

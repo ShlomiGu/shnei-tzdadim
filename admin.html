@@ -85,7 +85,7 @@ const size = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + "GB" : Math.ro
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
 const daysTo = d => Math.round((new Date(d + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5);
 const TEAM = { groom: "חתן", bride: "כלה", guest: "אורח" }, ROLE = { couple: "זוג", escort: "מלווה", guest: "אורח" };
-const PROD = { pass: "החבילה המלאה", keep: "שמירה לתמיד", storage5: "5GB נוספים" };
+const PROD = { pass: "צלמו חופשי", keep: "שמירה לתמיד", storage5: "5GB נוספים", extra2: "הרחבת אלבום" };
 const ERR = { empty_grant: "בחרו מה נותנים", code_exists: "הקוד הזה כבר קיים", bad_code: "הקוד צריך 4 עד 24 אותיות באנגלית או ספרות", not_found: "לא נמצא", empty: "חסרה כותרת", locked: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות" };
 let KEY = ""; try { KEY = localStorage.getItem("mon_key") || ""; } catch {}
 let Q = "", TESTS = false, SORT = "new", FILTER = "all", WS = [];
