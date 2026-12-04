@@ -4189,7 +4189,7 @@ function planBanner() {
   if (!p) return filmBar();
   if (p.archived) return `<button class="plan-banner" data-act="plan">${ic("album", 18)}<span><b>האלבום בארכיון.</b> נשארו התמונות המוקטנות</span></button>`;
   if (!p.keep_forever && p.days_left != null && p.days_left <= 30 && weddingOver())
-    return `<button class="plan-banner warn" data-act="plan">${ic("bell", 18)}<span><b>${p.days_left <= 1 ? "מחר" : "בעוד " + p.days_left + " ימים"} האלבום עובר לארכיון.</b> שמרו אותו לתמיד או הורידו את התמונות</span></button>` + filmBar();
+    return `<button class="plan-banner warn" data-act="plan">${ic("bell", 18)}<span><b>${p.days_left <= 0 ? "הלילה" : p.days_left === 1 ? "מחר" : "בעוד " + p.days_left + " ימים"} האלבום עובר לארכיון.</b> שמרו אותו לתמיד או הורידו את התמונות</span></button>` + filmBar();
   const f = planFill(p), w = W();
   // free weddings always see how much is left, as a bar
   if (p.units_quota != null) {
@@ -4212,7 +4212,8 @@ async function planSheet(reason) {
   const f = planFill(p);
   const status = p.archived ? `<p><b>האלבום עבר לארכיון.</b> התמונות המוקטנות נשארות כאן. אי אפשר להעלות תמונות חדשות.</p>`
     : p.keep_forever ? `<p><b>האלבום נשמר לתמיד 💛</b>${buyers.length ? ` <span class="muted">· תודה ל${esc(buyers.join(" ול"))}</span>` : ""}</p>`
-    : weddingOver() ? `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left > 0 ? "בעוד " + p.days_left + " ימים" : "היום"}). אחרי זה יישארו רק תמונות מוקטנות.</p>`
+    : weddingOver() ? (p.days_left > 0 ? `<p>האלבום יעבור לארכיון ב-<b>${fmt(p.archive_on)}</b> (${p.days_left === 1 ? "מחר" : "בעוד " + p.days_left + " ימים"}). אחרי זה יישארו רק תמונות מוקטנות.</p>`
+      : `<p><b>האלבום עובר לארכיון הלילה.</b> אחרי זה יישארו רק תמונות מוקטנות.</p>`)
     : `<p>בחינם החתונה מקבלת כמות מוגבלת של צילומים, והאלבום המלא נשמר שבוע אחרי החתונה.</p>`;
   const head = reason === "full" ? `<section class="card stack plan-alert"><p><b>הצילומים של החתונה נגמרו.</b> מה שלא עלה נשאר בטלפון. אחרי שפותחים את החבילה אפשר להעלות שוב.</p></section>` : "";
   const buy = (k, label, sub) => `<button class="btn block plan-buy" data-buy="${k}"><span>${label}</span><span class="plan-price">${esc(priceOf(k))}</span></button><p class="small muted" style="margin-top:-4px">${sub}</p>`;
