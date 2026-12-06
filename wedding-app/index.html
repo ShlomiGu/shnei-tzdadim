@@ -624,6 +624,43 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   .scrolly .live.word{font-size:clamp(38px,11vw,52px)}
   .scrolly .panel p{font-size:15px}
 }
+
+/* two weddings, as two live columns with a locked wall between them. One tap and they fall into a single timeline. */
+.sides{position:relative;margin-top:clamp(26px,4vw,44px);max-width:760px}
+.side-h{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;font-weight:600;font-size:15px;padding-bottom:10px}
+.side-h .g{color:var(--groom)}.side-h .b{color:var(--bride)}.side-h .o{display:none;color:var(--gold-ink)}
+.moments{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;column-gap:34px;row-gap:10px;align-items:start}
+.moments li{display:flex;flex-direction:column;gap:2px;padding:11px 14px 12px;border-radius:16px;font-family:var(--f-display);font-size:clamp(17px,1.9vw,22px);line-height:1.25}
+.moments .num{font-size:.78em;opacity:.7}
+.moments .g{grid-column:1;background:var(--wash-g);box-shadow:inset 3px 0 0 var(--groom);border-start-start-radius:4px;border-end-start-radius:4px}
+.moments .b{grid-column:2;background:var(--wash-b);box-shadow:inset -3px 0 0 var(--bride);border-start-end-radius:4px;border-end-end-radius:4px}
+.wall{position:absolute;top:34px;bottom:74px;left:50%;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px);transition:transform .5s cubic-bezier(.6,0,.3,1), opacity .3s ease;transform-origin:center}
+.wall i{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:38px;height:38px;margin:-19px;border-radius:50%;background:var(--bg);color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.meet{display:inline-flex;align-items:center;gap:9px;margin-top:22px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:600;font-size:16px;background:var(--ink);color:var(--bg);transition:transform .15s ease, background-color .2s ease}
+.meet:active{transform:scale(.97)}
+.meet .shackle{transition:transform .4s cubic-bezier(.2,1.4,.4,1);transform-origin:16px 10px}
+.sides.met .meet{background:var(--gold);color:#1B141A}
+.sides.met .meet .shackle{transform:rotate(38deg) translateY(-1px)}
+.sides.met .wall{transform:scaleY(0);opacity:0}
+.sides.met .side-h{grid-template-columns:1fr}
+.sides.met .side-h .g,.sides.met .side-h .b{display:none}
+.sides.met .side-h .o{display:block}
+.sides.met .moments{grid-template-columns:1fr;row-gap:8px}
+.sides.met .moments li{grid-column:1;width:78%}
+.sides.met .moments .b{justify-self:end}
+@media (max-width:620px){
+  .side-h,.moments{column-gap:26px}
+  .moments li{padding:9px 11px 10px;border-radius:14px}
+  .wall i{width:32px;height:32px;margin:-16px}
+  .wall i svg{width:15px;height:15px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .moments li{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s ease, transform .6s cubic-bezier(.2,1.2,.4,1)}
+  .mo .sides.in .moments li{opacity:1;transform:none}
+  .moments li:nth-child(2){transition-delay:.12s}.moments li:nth-child(3){transition-delay:.24s}.moments li:nth-child(4){transition-delay:.36s}.moments li:nth-child(5){transition-delay:.48s}.moments li:nth-child(6){transition-delay:.6s}
+  .mo .sides.in:not(.met) .meet{animation:nudge 2.6s ease-in-out 1.6s infinite}
+}
+@keyframes nudge{0%,60%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent)}80%{box-shadow:0 0 0 10px transparent}}
 </style>
 </head>
 <body>
@@ -672,9 +709,18 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 <section class="two" aria-labelledby="two-h">
   <div class="wrap">
     <h2 class="rv" id="two-h">ביום החתונה שלכם קורות שתי חתונות.</h2>
-    <div class="two-cols" data-in>
-      <p class="g"><b>אצל החתן</b>החברים שמגיעים עם בורקס, העניבה שאף אחד לא יודע לקשור, אבא שמתרגש בשקט.</p>
-      <p class="b"><b>אצל הכלה</b>האיפור, הרגע שהשמלה נסגרת, אמא שבוכה כבר בעשר בבוקר.</p>
+    <div class="sides" id="sides" data-in>
+      <p class="side-h" aria-hidden="true"><span class="g">אצל החתן</span><span class="b">אצל הכלה</span><span class="o">ובחופה, הכל ביחד</span></p>
+      <ol class="moments">
+        <li class="g"><span class="num">09:10</span>החברים מגיעים עם בורקס</li>
+        <li class="b"><span class="num">09:30</span>האיפור מתחיל</li>
+        <li class="b"><span class="num">10:00</span>אמא כבר בוכה</li>
+        <li class="g"><span class="num">10:40</span>אף אחד לא יודע לקשור עניבה</li>
+        <li class="b"><span class="num">11:20</span>הרגע שהשמלה נסגרת</li>
+        <li class="g"><span class="num">12:15</span>אבא מתרגש בשקט</li>
+      </ol>
+      <span class="wall" aria-hidden="true"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></i></span>
+      <button class="meet" id="meet" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>ומה קורה בחופה?</span></button>
     </div>
     <p class="two-after rv">אתם לא רואים את החצי השני של היום שלכם. שני צדדים שומרת אותו בצד, ופותחת אותו כשאתם נפגשים מתחת לחופה.</p>
   </div>
@@ -1095,6 +1141,17 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     });
     board.insertBefore(tries, board.querySelector(".ask"));
     new IntersectionObserver(function(es){ seen = es[0].isIntersecting; if (seen) play(); else runId++; }, { threshold: .3 }).observe(board);
+
+    // two weddings: each side's morning runs in its own column, and one tap brings them together in order, the way the reveal does
+    var sides = d.getElementById("sides"), meet = d.getElementById("meet"), cards = [].slice.call(sides.querySelectorAll(".moments li"));
+    meet.addEventListener("click", function(){
+      var before = cards.map(function(c){ return c.getBoundingClientRect(); }), on = !sides.classList.contains("met");
+      sides.classList.toggle("met", on); meet.setAttribute("aria-pressed", on); meet.lastChild.textContent = on ? "ובבוקר, כל צד לחוד" : "ומה קורה בחופה?";
+      cards.forEach(function(c, k){
+        var a = c.getBoundingClientRect(), z = before[k];
+        if (c.animate) c.animate([{ transform: "translate(" + (z.left - a.left) + "px," + (z.top - a.top) + "px)", width: z.width + "px" }, { transform: "none", width: a.width + "px" }], { duration: 720, delay: k * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      });
+    });
 
     // buttons lean towards the pointer on desktop
     if (matchMedia("(hover:hover) and (pointer:fine)").matches) d.querySelectorAll(".hero .btn, .close .btn").forEach(function(bt){
