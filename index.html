@@ -1584,9 +1584,12 @@ function coverSheet() {
 }
 
 /* ============ recap video ============ */
-// Beat-synced: every cut lands on the music. A photo lasts about 2–3 s, a clip up to ~5.5 s, always whole beats.
-const photoBeats = beat => { const d = 4 * beat; return d > 3.4 ? 3 : d < 1.9 ? 6 : 4; };
-const clipBeatsMax = beat => Math.max(photoBeats(beat), Math.floor(5.6 / beat / 2) * 2);
+// Beat-synced: every cut lands on the music, always whole beats. Two paces:
+// fast (the default) cuts like a reel: a photo about 1–1.6 s, a clip up to ~3 s; calm: a photo 2–3 s, a clip up to ~5.5 s.
+let RECAP_FAST = true;
+const photoBeats = beat => { if (RECAP_FAST) return 2 * beat >= .9 ? 2 : 4; const d = 4 * beat; return d > 3.4 ? 3 : d < 1.9 ? 6 : 4; };
+const clipBeatsMax = beat => Math.max(photoBeats(beat), Math.floor((RECAP_FAST ? 3 : 5.6) / beat / 2) * 2);
+const headBeats = beat => RECAP_FAST && 4 * beat >= 2.4 ? 4 : 8;   // the opening title and the "together" split
 const RECAP_LEN = { short: { items: 10, vids: 2, label: "קצר · לסטורי" }, full: { items: 24, vids: 5, label: "מלא" } };
 const RECAP_MAX = RECAP_LEN.full.items;
 // the rings logo in layers (teal, rose with the diamond, the part of teal that passes in front, the sparkle) for the recap animation
@@ -1632,8 +1635,8 @@ function recapPick(len = "full") {
   return chosen.sort((a, b) => order[recapChapter(a)] - order[recapChapter(b)] || ms(a.created_at) - ms(b.created_at));
 }
 const recapEstimate = (pick, bpm = 84) => {
-  const beat = 60 / bpm, beats = 16 + pick.reduce((s, p) => s + (p.kind === "video" ? clipBeatsMax(beat) : photoBeats(beat)), 0)
-    + (pick.some(p => recapChapter(p) === "groom") && pick.some(p => recapChapter(p) === "bride") ? 10 : 2);
+  const beat = 60 / bpm, hb = headBeats(beat), beats = 8 + hb + pick.reduce((s, p) => s + (p.kind === "video" ? clipBeatsMax(beat) : photoBeats(beat)), 0)
+    + (pick.some(p => recapChapter(p) === "groom") && pick.some(p => recapChapter(p) === "bride") ? hb + 2 : 2);
   return Math.round(beats * beat);
 };
 async function loadForCanvas(url) {
@@ -2125,6 +2128,7 @@ function recapSheet() {
   const pool = recapPool();
   if (pool.length < 3) return toast("צריך לפחות 3 תמונות לסרטון", "album");
   let len = pool.length > 14 ? "full" : "short";
+  RECAP_FAST = store.get("recap.pace", "fast") !== "calm";
   let seed = newSeed(), pv = null, mood = null, moodSeq = 0, part = 0, partTouched = false;
   // what plays: a song from the library (default), your own file, or original music
   let sel = { kind: "lib", song: null, auto: true }, genStyle = "auto";
@@ -2159,6 +2163,7 @@ function recapSheet() {
   openSheet("סרטון הסיכום", `<div class="stack">
     <div class="recap-prev"><canvas id="rc-cv" width="270" height="480"></canvas><video id="rc-vid" playsinline controls hidden></video></div>
     ${pool.length > 10 ? `<div class="seg" role="group" id="rc-len">${Object.entries(RECAP_LEN).map(([k, o]) => `<button data-len="${k}" aria-pressed="${k === len}">${o.label}</button>`).join("")}</div>` : ""}
+    <div class="seg" role="group" id="rc-pace" aria-label="קצב העריכה"><button data-pace="fast" aria-pressed="${RECAP_FAST}">קצבי · חיתוכים מהירים</button><button data-pace="calm" aria-pressed="${!RECAP_FAST}">רגוע</button></div>
     <div class="rc-music">
       <span class="eyebrow">מוזיקה</span>
       <button class="song-card" id="rc-song" type="button"><span class="song-art">${ic("music", 22)}</span><span class="grow"><b id="rc-st">שיר</b><span id="rc-sa"></span></span><span class="chip">החלפה</span></button>
@@ -2259,6 +2264,13 @@ function recapSheet() {
       $("#rc-ca-row", sh).hidden = !recapPick(len).some(p => p.kind === "video");
       if (sel.kind === "lib" && sel.song && !partTouched) { part = bestPart(sel.song, filmLen()); snap(); }
       sense(); refresh();
+    };
+    $("#rc-pace", sh).onclick = e => {
+      const b = e.target.closest("[data-pace]"); if (!b) return;
+      RECAP_FAST = b.dataset.pace !== "calm"; store.set("recap.pace", b.dataset.pace);
+      e.currentTarget.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (sel.kind === "lib" && sel.song && !partTouched) { part = bestPart(sel.song, filmLen()); snap(); }
+      refresh();
     };
     go.onclick = async () => {
       stopPv();
@@ -2411,8 +2423,8 @@ function recapJobSheet() {
 async function makeRecap(pick, preview, onProg, music = { score: makeScore("build", newSeed()) }, ctl = {}) {
   let instP = null;
   if (!canCompress()) throw new ApiError("too_big");
-  const Wd = 1080, Ht = 1920, FADE = .45;
-  const BEAT = 60 / (music.song ? music.song.bpm : music.score.bpm), PB = photoBeats(BEAT);
+  const Wd = 1080, Ht = 1920, FAST = RECAP_FAST, FADE = FAST ? .14 : .45;
+  const BEAT = 60 / (music.song ? music.song.bpm : music.score.bpm), PB = photoBeats(BEAT), HB = headBeats(BEAT);
   let ac = ctl.ac || null;
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } }
   if (ac) { try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1500))]); } catch {} }
@@ -2441,7 +2453,7 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
   const segs = []; let tb = 0;
   const add = s => { s.tb = tb; segs.push(s); tb += s.beats; };
   const toBar = () => { const r = tb % 4; if (r && segs.length) { segs[segs.length - 1].beats += 4 - r; tb += 4 - r; } };
-  add({ kind: "intro", beats: 8 });
+  add({ kind: "intro", beats: HB });
   let dropB = null;
   const chapLabel = { groom: `הצד של ${coupleName("groom")}`, bride: `הצד של ${coupleName("bride")}`, together: "ביחד" };
   const byCh = k => media.filter(m => recapChapter(m.p) === k);
@@ -2452,10 +2464,15 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     const list = byCh(k);
     if (k === "together") {
       const g = best(byCh("groom")), b = best(byCh("bride"));
-      if (g && b) { toBar(); dropB = tb; add({ kind: "split", beats: 8, g, b }); }
+      if (g && b) { toBar(); dropB = tb; add({ kind: "split", beats: HB, g, b }); }
       else if (multi && list.length) { toBar(); dropB = tb; }
     }
-    list.forEach((m, i) => add({ kind: m.kind, beats: m.beats, m, chapter: multi && i === 0 && !(k === "together" && segs[segs.length - 1]?.kind === "split") ? chapLabel[k] : null, n: chapIdx++ }));
+    list.forEach((m, i) => {
+      const chapter = multi && i === 0 && !(k === "together" && segs[segs.length - 1]?.kind === "split") ? chapLabel[k] : null;
+      // in the fast cut the photo that opens a chapter stays long enough to read its label
+      const beats = FAST && chapter && m.kind === "img" ? Math.max(m.beats, Math.ceil(2.3 / BEAT / 2) * 2) : m.beats;
+      add({ kind: m.kind, beats, m, chapter, n: chapIdx++ });
+    });
   }
   toBar();
   const outB = tb;
@@ -2463,7 +2480,7 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
   add({ kind: "outro", beats: 8 });
   segs.forEach(s => { s.t = s.tb * BEAT; s.dur = s.beats * BEAT; });
   const total = tb * BEAT + .6;
-  const sec = { intro: 8 * BEAT, drop: dropB * BEAT, outro: outB * BEAT, total };
+  const sec = { intro: HB * BEAT, drop: dropB * BEAT, outro: outB * BEAT, total };
 
   // 3) drawing
   const cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
@@ -2588,7 +2605,8 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     x.globalAlpha = alpha;
     if (s.kind === "img" || s.kind === "vid") {
       const pr = Math.min(1.25, (l + FADE) / (s.dur + FADE));
-      const zin = s.n % 2 === 0, z = s.kind === "vid" ? 1.0 + .03 * pr : zin ? 1.03 + .09 * pr : 1.12 - .09 * pr;
+      const zin = s.n % 2 === 0, punch = FAST ? 1 + .05 * (1 - easeOut(l / .3)) : 1;   // fast cut: every shot lands with a small push
+      const z = (s.kind === "vid" ? 1.0 + .03 * pr : zin ? 1.03 + .09 * pr : 1.12 - .09 * pr) * punch;
       const dir = s.n % 4 < 2 ? 1 : -1;
       place(s.m, 0, 0, Wd, Ht, z, s.kind === "vid" ? 0 : dir * 14 * l, s.kind === "vid" ? 0 : -9 * l);
     } else if (s.kind === "split") {
@@ -2621,7 +2639,7 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     // soft vignette so captions always read
     const g = x.createLinearGradient(0, Ht * .62, 0, Ht); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)"); x.fillStyle = g; x.fillRect(0, Ht * .62, Wd, Ht * .38);
     if (cur.m) {
-      const a = ease((l - .3) / .5) * (1 - ease((l - cur.dur + .4) / .4));
+      const a = FAST ? ease((l - .05) / .2) * (1 - ease((l - cur.dur + .25) / .25)) : ease((l - .3) / .5) * (1 - ease((l - cur.dur + .4) / .4));
       const cap = [cur.m.p.caption, nameOf(cur.m.p.member_id)].filter(Boolean).join(" · ");
       if (cap) title(cap, 46, Ht - 170 - 14 * ease((l - .3) / .5), "#fff", a, "Rubik", 400);
       if (cur.chapter) chapterTag(cur.chapter, ease((l - .15) / .45) * (1 - ease((l - 1.9) / .4)), 12 * ease((l - .15) / .45));
