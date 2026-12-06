@@ -508,7 +508,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 .ai-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:clamp(36px,7vw,96px);align-items:center}
 .ai h2{font-size:clamp(36px,5vw,64px)}
 .ai-text p{margin-top:20px;font-size:clamp(17px,1.5vw,20px);max-width:27em}
-.board{position:relative;display:flex;flex-direction:column;min-height:500px;background:var(--surface);border-radius:30px;padding:20px 22px 20px;box-shadow:var(--shadow)}
+.board{position:relative;display:flex;flex-direction:column;background:var(--surface);border-radius:30px;padding:20px 22px 20px;box-shadow:var(--shadow)}
 .board .cap{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:0 4px 6px}
 .board .state{color:var(--groom);font-weight:600;opacity:0;transition:opacity .4s}
 .board.done .state{opacity:1}
@@ -559,6 +559,71 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 .phone.live video{display:block}
 .phone.live > img,.phone.live .toast{display:none}
 @media (max-width:1020px){ .hero .phone video{border-radius:clamp(21px,5.6vw,32px)} }
+
+/* schedule demo, round two: more rows, a row that grows in, and chips to pick the request */
+.mo .board{min-height:624px}
+.rows li{max-height:70px;overflow:hidden;transition:background-color .6s ease, max-height .5s cubic-bezier(.2,.7,.2,1), padding .5s cubic-bezier(.2,.7,.2,1), opacity .4s ease}
+.rows li.new{max-height:0;padding-block:0;opacity:0;border-bottom-width:0}
+.tries{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-block:10px}
+.tries button{flex:none;font-size:13.5px;font-weight:500;padding:7px 13px;border-radius:999px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .25s, color .25s, box-shadow .25s}
+.tries button:hover{color:var(--ink)}
+.tries button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.tries + .ask{margin-top:0}
+
+/* the day as a running feed, right under the hero */
+.feed{background:#1B141A;color:#F3ECF1;overflow:hidden;padding-block:13px;font-size:15px;white-space:nowrap}
+.feed-run{display:flex;width:max-content}
+.feed span{display:inline-flex;align-items:baseline;gap:9px;padding-inline:22px}
+.feed span::before{content:"";align-self:center;width:7px;height:7px;border-radius:50%;background:#D9B568}
+.feed .g::before{background:#7CC6C1}.feed .b::before{background:#F09DB6}
+.feed i{font-style:normal;font-size:16px;color:#B9ABB5}
+@media (prefers-reduced-motion:no-preference){
+  .feed-run{animation:feed 46s linear infinite}
+  .feed:hover .feed-run{animation-play-state:paused}
+}
+@keyframes feed{to{transform:translateX(50%)}}
+
+/* headings come into focus, like a teaser at the reveal */
+@media (prefers-reduced-motion:no-preference){
+  .js h2.rv{filter:blur(12px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), filter .9s ease}
+  .js h2.rv.in{filter:none}
+  .hero h1 .g{animation-name:focus;animation-duration:1.2s}
+  .mo .close h2{transition:filter 1s ease .1s, opacity .7s ease .1s}
+  .mo .close:not(.in) h2{filter:blur(14px);opacity:0}
+  .scrolly .medias .phone{animation:bob 5.5s ease-in-out infinite}
+  .btn{transition:transform .25s cubic-bezier(.2,.8,.2,1), background-color .15s ease, box-shadow .15s ease}
+  .hero .btn-ink{position:relative;overflow:hidden}
+  .hero .btn-ink::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255 / .22) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 6s ease-in-out 2.5s infinite}
+}
+@keyframes focus{from{opacity:0;filter:blur(16px);transform:translateY(.3em)}to{opacity:1;filter:none;transform:none}}
+@keyframes bob{50%{translate:0 -7px}}
+@keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* where the browser can tie an animation to the view, the big zeros drift a little as they pass. Answers open smoothly where sizes can be interpolated. */
+@supports (animation-timeline:view()){ @media (prefers-reduced-motion:no-preference){
+  .zeros .z{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+} }
+@keyframes drift{from{translate:0 14%}to{translate:0 -10%}}
+@supports (interpolate-size:allow-keywords){
+  .faq details{interpolate-size:allow-keywords}
+  .faq details::details-content{block-size:0;overflow:clip;transition:block-size .35s cubic-bezier(.2,.7,.2,1), content-visibility .35s allow-discrete}
+  .faq details[open]::details-content{block-size:auto}
+}
+.dock.off{transform:translateY(110%)}
+@media (max-width:860px){
+  .mo .board{min-height:0;padding:16px 16px 14px;border-radius:26px}
+  .board .rows li{padding:9px 6px}
+  .board .rows .t{font-size:23px}
+  .board .rows .n{font-size:16px}
+  .mo .board .offer{min-height:92px}
+  .tries{margin-top:0}
+  .ai-in{gap:36px}
+}
+@media (max-width:960px) and (max-height:620px){
+  .scrolly .live{font-size:clamp(48px,15vw,64px)}
+  .scrolly .live.word{font-size:clamp(38px,11vw,52px)}
+  .scrolly .panel p{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -601,6 +666,8 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     </figure>
   </div>
 </div>
+
+<div class="feed" aria-hidden="true"><div class="feed-run"><span class="g"><i class="num">10:42</i>חבורת החתן העלתה 3 תמונות</span><span class="b"><i class="num">11:05</i>טיזר חדש מחבורת הכלה</span><span class="o"><i class="num">12:30</i>עדי השאירה לרועי מכתב חתום</span><span class="g"><i class="num">14:10</i>משימה הושלמה, 10 נקודות לחבורת החתן</span><span class="b"><i class="num">16:00</i>הלו״ז עודכן: החופה ב-20:00</span><span class="o"><i class="num">19:20</i>עוד 10 דקות לחשיפה</span><span class="o"><i class="num">19:30</i>הכל נחשף</span><span class="g"><i class="num">20:41</i>אורחת העלתה תמונה מה-QR</span><span class="g"><i class="num">10:42</i>חבורת החתן העלתה 3 תמונות</span><span class="b"><i class="num">11:05</i>טיזר חדש מחבורת הכלה</span><span class="o"><i class="num">12:30</i>עדי השאירה לרועי מכתב חתום</span><span class="g"><i class="num">14:10</i>משימה הושלמה, 10 נקודות לחבורת החתן</span><span class="b"><i class="num">16:00</i>הלו״ז עודכן: החופה ב-20:00</span><span class="o"><i class="num">19:20</i>עוד 10 דקות לחשיפה</span><span class="o"><i class="num">19:30</i>הכל נחשף</span><span class="g"><i class="num">20:41</i>אורחת העלתה תמונה מה-QR</span></div></div>
 
 <section class="two" aria-labelledby="two-h">
   <div class="wrap">
@@ -703,8 +770,8 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
       <h2 class="rv" id="ai-h">כותבים משפט.<br>הלו״ז מסתדר לבד.</h2>
       <p class="rv">חתונות מאחרות. כותבים מה השתנה, מאשרים את ההצעה, וכולם רואים את הלו״ז החדש. עשר דקות לפני כל שלב מגיעה תזכורת.</p>
     </div>
-    <div class="board done push-on rv" id="board" role="img" aria-label="הדגמה: כותבים ״החופה זזה ל-20:00״, מאשרים את ההצעה, וכל השעות מהחופה והלאה זזות בחצי שעה">
-      <p class="push"><img src="../logo-mark.svg" alt="" width="26" height="26" loading="lazy"><span><b>בעוד 10 דקות: חופה</b>לחצו לניווט עם Waze</span></p>
+    <div class="board done push-on rv" id="board" role="group" aria-label="הדגמה של עדכון הלו״ז: כותבים שינוי במשפט, מאשרים את ההצעה, והלו״ז מתעדכן אצל כולם">
+      <p class="push"><img src="../logo-mark.svg" alt="" width="26" height="26" loading="lazy"><span><b>החופה זזה ל-20:00</b>הלו״ז עודכן אצל כולם</span></p>
       <p class="cap"><span>הלו״ז של היום</span></p>
       <ol class="rows">
         <li><span class="num t">18:00</span><span class="n">קבלת פנים</span></li>
@@ -966,12 +1033,28 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     }, { threshold: .6 });
     zs.forEach(function(z, i){ z.textContent = 9; setTimeout(function(){ zio.observe(z); }, i * 140); });
 
-    // the schedule demo: a sentence is typed, the offer is approved, the hours roll
-    var board = d.getElementById("board"), typed = board.querySelector(".typed"), line = typed.textContent, ts = board.querySelectorAll(".rows .t"), lis = board.querySelectorAll(".rows li");
-    var was = [1080, 1170, 1215, 1290, 1380], seen = false, runId = 0;
+    // the schedule demo: a sentence is typed, the offer is approved, the schedule changes. Four different requests, and the chips let the reader pick one.
+    var board = d.getElementById("board"), typed = board.querySelector(".typed"), list = board.querySelector(".rows"), o1 = board.querySelector(".o1"), o2 = board.querySelector(".o2"), pushB = board.querySelector(".push b"), pushS = board.querySelector(".push span span") || board.querySelector(".push b").nextSibling;
+    var N = function(t){ return '<span class="num">' + t + '</span>'; };
+    var days = [
+      [["a", 1080, "קבלת פנים"], ["c", 1170, "חופה"], ["d", 1215, "ריקודים"], ["m", 1290, "ארוחה"], ["z", 1380, "קינוחים וסיום"]],
+      [["a", 1080, "קבלת פנים"], ["c", 1200, "חופה"], ["d", 1245, "ריקודים"], ["m", 1320, "ארוחה"], ["z", 1410, "קינוחים וסיום"]],
+      [["a", 1080, "קבלת פנים"], ["f", 1125, "צילומי משפחה"], ["c", 1200, "חופה"], ["d", 1245, "ריקודים"], ["m", 1320, "ארוחה"], ["z", 1410, "קינוחים וסיום"]],
+      [["a", 1080, "קבלת פנים"], ["f", 1125, "צילומי משפחה"], ["c", 1200, "חופה"], ["d", 1260, "ריקודים"], ["m", 1320, "ארוחה"], ["z", 1410, "קינוחים וסיום"]],
+      [["a", 1080, "קבלת פנים"], ["f", 1125, "צילומי משפחה"], ["c", 1200, "חופה"], ["d", 1260, "ריקודים"], ["m", 1320, "ארוחה"], ["z", 1380, "סיום"]]
+    ];
+    var acts = [
+      { chip: "להזיז חופה", say: "החופה זזה ל-20:00", offer: "חופה " + N("19:30") + " ← " + N("20:00") + ", וכל מה שאחריה זז בחצי שעה.", done: "הלו״ז עודכן. כל מי שבחתונה קיבל התראה על השינוי.", push: ["החופה זזה ל-20:00", "הלו״ז עודכן אצל כולם"] },
+      { chip: "להוסיף אירוע", say: "תוסיף צילומי משפחה ב-18:45", offer: "אירוע חדש: צילומי משפחה ב-" + N("18:45") + ", בין קבלת הפנים לחופה.", done: "נוסף ללו״ז. התזכורת תצא ב-18:35.", push: ["נוסף ללו״ז: צילומי משפחה", "היום ב-18:45"] },
+      { chip: "לדחות ברבע שעה", say: "הלהקה מאחרת, הריקודים רבע שעה אחרי", offer: "ריקודים " + N("20:45") + " ← " + N("21:00") + ". הארוחה נשארת ב-" + N("22:00") + ".", done: "עודכן. החופה והארוחה נשארו במקום.", push: ["הריקודים נדחו ל-21:00", "הלו״ז עודכן אצל כולם"] },
+      { chip: "לקצר את הערב", say: "מוותרים על הקינוחים, מסיימים ב-23:00", offer: "קינוחים וסיום " + N("23:30") + " ← סיום ב-" + N("23:00") + ".", done: "עודכן. הערב מסתיים ב-23:00.", push: ["שינוי בלו״ז: מסיימים ב-23:00", "הלו״ז עודכן אצל כולם"] }
+    ];
+    var seen = false, runId = 0, chips = [];
     var fmt = function(v){ v = Math.round(v); return pad(Math.floor(v / 60)) + ":" + pad(v % 60); };
     var wait = function(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); };
     var cls = function(on, off){ (off || "").split(" ").forEach(function(c){ if (c) board.classList.remove(c); }); (on || "").split(" ").forEach(function(c){ if (c) board.classList.add(c); }); };
+    var row = function(r){ var li = d.createElement("li"); li.dataset.k = r[0]; if (r[0] === "c") li.className = "hot"; li.innerHTML = '<span class="num t">' + fmt(r[1]) + '</span><span class="n"></span>'; li.lastChild.textContent = r[2]; return li; };
+    var paint = function(day){ list.textContent = ""; day.forEach(function(r){ list.appendChild(row(r)); }); };
     var roll = function(el, a, z, delay){
       var t0 = null;
       setTimeout(function(){ requestAnimationFrame(function step(t){
@@ -979,22 +1062,45 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
         el.textContent = fmt(a + (z - a) * u); if (u < 1) requestAnimationFrame(step);
       }); }, delay);
     };
-    var play = async function(){
-      var me = ++runId, live = function(){ return seen && me === runId; };
+    var apply = function(from, to){
+      var old = {}, n = 0; from.forEach(function(r){ old[r[0]] = r; });
+      to.forEach(function(r, i){
+        var li = list.querySelector('[data-k="' + r[0] + '"]'), was = old[r[0]];
+        if (!li) { li = row(r); li.classList.add("new", "mv"); list.insertBefore(li, list.children[i] || null); void li.offsetWidth; li.classList.remove("new"); return; }
+        if (was[1] !== r[1]) { roll(li.firstChild, was[1], r[1], n++ * 120); li.classList.add("mv"); }
+        if (was[2] !== r[2]) { li.lastChild.textContent = r[2]; li.classList.add("mv"); if (li.lastChild.animate) li.lastChild.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "ease-out" }); }
+      });
+    };
+    var play = async function(first){
+      var me = ++runId, live = function(){ return seen && me === runId; }, k = first || 0;
       while (live()) {
-        cls("", "done push-on offer-on ok think"); typed.textContent = "";
-        ts.forEach(function(t, i){ t.textContent = fmt(was[i]); }); lis.forEach(function(l){ l.classList.remove("mv"); });
-        await wait(900); if (!live()) return;
-        for (var i = 1; i <= line.length; i++) { typed.textContent = line.slice(0, i); await wait(48 + (i * 37) % 60); if (!live()) return; }
-        await wait(350); cls("think"); await wait(1000); if (!live()) return;
+        var a = acts[k];
+        cls("", "done push-on offer-on ok think"); typed.textContent = ""; paint(days[k]);
+        chips.forEach(function(c, i){ c.setAttribute("aria-pressed", i === k); });
+        await wait(k === (first || 0) ? 500 : 250); if (!live()) return;
+        for (var i = 1; i <= a.say.length; i++) { typed.textContent = a.say.slice(0, i); await wait(30 + (i * 37) % 42); if (!live()) return; }
+        await wait(300); cls("think"); await wait(800); if (!live()) return;
+        o1.innerHTML = a.offer; o2.textContent = a.done; pushB.textContent = a.push[0]; pushB.nextSibling.textContent = a.push[1];
         cls("offer-on", "think"); await wait(1500); if (!live()) return;
-        cls("ok"); await wait(380); cls("done", "offer-on ok");
-        for (var k = 1; k < ts.length; k++) { roll(ts[k], was[k], was[k] + 30, (k - 1) * 130); lis[k].classList.add("mv"); }
-        await wait(1500); if (!live()) return;
-        cls("push-on"); await wait(3600);
+        cls("ok"); await wait(360); cls("done", "offer-on ok"); apply(days[k], days[k + 1]);
+        await wait(1200); if (!live()) return;
+        cls("push-on"); await wait(2600);
+        k = (k + 1) % acts.length;
       }
     };
-    new IntersectionObserver(function(es){ seen = es[0].isIntersecting; if (seen) play(); else runId++; }, { threshold: .35 }).observe(board);
+    var tries = d.createElement("p"); tries.className = "tries";
+    acts.forEach(function(a, k){
+      var c = d.createElement("button"); c.type = "button"; c.textContent = a.chip; c.setAttribute("aria-pressed", "false");
+      c.addEventListener("click", function(){ seen = true; play(k); }); tries.appendChild(c); chips.push(c);
+    });
+    board.insertBefore(tries, board.querySelector(".ask"));
+    new IntersectionObserver(function(es){ seen = es[0].isIntersecting; if (seen) play(); else runId++; }, { threshold: .3 }).observe(board);
+
+    // buttons lean towards the pointer on desktop
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) d.querySelectorAll(".hero .btn, .close .btn").forEach(function(bt){
+      bt.addEventListener("pointermove", function(e){ var r = bt.getBoundingClientRect(); bt.style.transform = "translate(" + ((e.clientX - r.left) / r.width - .5) * 10 + "px," + ((e.clientY - r.top) / r.height - .5) * 8 + "px)"; });
+      bt.addEventListener("pointerleave", function(){ bt.style.transform = ""; });
+    });
   }
 
   if (!("IntersectionObserver" in window)) { d.querySelectorAll(".rv").forEach(function(e){ e.classList.add("in"); }); return; }
@@ -1016,6 +1122,12 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   });
   var h = d.querySelector(".hero .cta-row"), c = d.querySelector(".close .cta-row");
   h.dataset.k = "hero"; c.dataset.k = "close"; dio.observe(h); dio.observe(c);
+  // and it steps aside while one of the two demos fills the middle of the screen
+  var busy = {}, sio = new IntersectionObserver(function(es){
+    es.forEach(function(e){ busy[e.target.id] = e.isIntersecting; });
+    dock.classList.toggle("off", !!(busy.day || busy.board));
+  }, { rootMargin: "-48% 0px -48% 0px" });
+  sio.observe(day); sio.observe(d.getElementById("board"));
 })();
 </script>
 </body>
