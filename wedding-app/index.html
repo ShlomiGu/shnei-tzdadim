@@ -661,6 +661,60 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   .mo .sides.in:not(.met) .meet{animation:nudge 2.6s ease-in-out 1.6s infinite}
 }
 @keyframes nudge{0%,60%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent)}80%{box-shadow:0 0 0 10px transparent}}
+
+/* the extras: a title, one plain line, and a small scene that plays when the row is the one in focus */
+.extras li{display:flex;align-items:center;gap:16px;--k:var(--groom)}
+.extras li.b{--k:var(--bride)}.extras li.o{--k:var(--gold-ink)}
+.extras .x{display:flex;flex-direction:column;gap:3px;min-width:0}
+.extras .x-t b{color:var(--k)}
+.extras .x-d{font-family:var(--f-body);font-size:15px;line-height:1.45;color:var(--muted)}
+.demo{position:relative;flex:none;order:2;margin-inline-start:auto;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);transition:color .4s ease, background-color .4s ease, box-shadow .4s ease, transform .5s cubic-bezier(.2,1.3,.4,1)}
+.demo svg{width:28px;height:28px}
+.demo i,.demo em{position:absolute;font-style:normal}
+.mo .extras li{cursor:pointer}
+.mo .extras li .x-t,.mo .extras li .x-d{transition:opacity .4s ease}
+.mo .extras.in li:not(.on) .x-t{opacity:.62}
+.mo .extras.in li:not(.on) .x-d{opacity:.5}
+.extras li.on .demo{color:var(--k);background:color-mix(in srgb,var(--k) 13%,transparent);box-shadow:inset 0 0 0 1.5px var(--k);transform:scale(1.08)}
+.d1 .fly{width:9px;height:9px;border-radius:2px;background:currentColor;top:9px;right:6px;opacity:0}
+.on .d1 .fly{animation:d-fly 1.8s ease-in-out infinite}
+@keyframes d-fly{0%{opacity:0;transform:translate(14px,-4px) scale(.6)}25%{opacity:1}70%{opacity:1;transform:translate(-22px,6px) scale(1)}100%{opacity:0;transform:translate(-22px,6px) scale(.4)}}
+.on .d2 svg{animation:d-guard 2s ease-in-out infinite}
+@keyframes d-guard{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.d3 .bar{bottom:13px;width:10px;border-radius:3px 3px 0 0;height:16px;transform-origin:bottom;background:currentColor;opacity:.55}
+.d3 .bg{right:15px;background:var(--groom)}.d3 .bb{left:15px;height:22px;background:var(--bride)}
+.d3 em{top:5px;right:8px;font-size:12px;font-weight:700;color:var(--groom);opacity:0}
+.on .d3 .bar{opacity:1}
+.on .d3 .bg{animation:d-grow 2.4s ease-in-out infinite}
+.on .d3 em{animation:d-plus 2.4s ease-out infinite}
+@keyframes d-grow{0%,20%{transform:scaleY(1)}45%,85%{transform:scaleY(1.75)}100%{transform:scaleY(1)}}
+@keyframes d-plus{0%,20%{opacity:0;transform:translateY(8px)}35%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.d4 svg{position:absolute;left:6px;top:13px;width:22px;height:22px}
+.d4 .road{left:14px;right:10px;bottom:15px;height:0;border-top:2px dashed currentColor;opacity:.5}
+.d4 .car{right:8px;bottom:11px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.on .d4 .car{animation:d-drive 2.2s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes d-drive{0%{transform:none;opacity:0}15%{opacity:1}80%{transform:translateX(-26px);opacity:1}100%{transform:translateX(-26px);opacity:0}}
+.screen{position:relative;width:36px;height:24px;border-radius:5px;box-shadow:inset 0 0 0 1.6px currentColor;overflow:hidden}
+.screen::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:2px;margin-left:-7px;background:currentColor}
+.d5{overflow:visible}
+.screen i{inset:4px;border-radius:2px;background:var(--groom);opacity:.5}
+.screen i:nth-child(2){background:var(--bride);opacity:0}.screen i:nth-child(3){background:var(--gold);opacity:0}
+.on .screen i{animation:d-slide 3.6s ease-in-out infinite}
+.on .screen i:nth-child(2){animation-delay:1.2s}.on .screen i:nth-child(3){animation-delay:2.4s}
+@keyframes d-slide{0%,100%{opacity:0;transform:scale(1.15)}8%,30%{opacity:.9;transform:none}40%{opacity:0}}
+.on .d6 svg{animation:d-blink 2.6s ease-in-out infinite}
+@keyframes d-blink{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}
+.on .d7 .arrow{animation:d-drop 1.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes d-drop{0%{transform:translateY(-7px);opacity:0}35%{opacity:1}75%,100%{transform:none;opacity:1}}
+.d8 .badge{top:12px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--bride);transform:scale(0)}
+.on .d8 svg{transform-origin:50% 15%;animation:d-ring 2.2s ease-in-out infinite}
+.on .d8 .badge{animation:d-pop 2.2s ease-out infinite}
+@keyframes d-ring{0%,45%,100%{transform:none}8%{transform:rotate(16deg)}18%{transform:rotate(-13deg)}28%{transform:rotate(8deg)}36%{transform:rotate(-4deg)}}
+@keyframes d-pop{0%,30%{transform:scale(0)}42%{transform:scale(1.3)}50%,90%{transform:scale(1)}100%{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){ .extras .demo *{animation:none!important} }
+@media (max-width:620px){ .demo{width:52px;height:52px;border-radius:14px} .extras li{gap:12px} }
+.also .extras li{color:var(--ink)}
+@media (max-width:620px){ .extras .x-t{font-size:20px} }
 </style>
 </head>
 <body>
@@ -836,15 +890,15 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   <div class="wrap">
     <h2 class="vh" id="also-h">ומה עוד יש באפליקציה</h2>
     <p class="lead rv">ויש גם</p>
-    <ul class="extras" data-in>
-      <li>תמונה שנשלחת <b class="b">רק למלווים</b> של הצד השני</li>
-      <li><b class="g">סוד של החבורה</b>, שלא נחשף אף פעם</li>
-      <li>משימות צילום עם <b class="o">נקודות ותחרות</b> בין החבורות</li>
-      <li>עדכון של <b class="g">"יצאנו לדרך"</b></li>
-      <li>מצגת <b class="b">למסך באולם</b></li>
-      <li>קישור לצפייה בלבד, <b class="o">לסבתא</b></li>
-      <li>גיבוי של כל האלבום <b class="g">בקובץ אחד</b></li>
-      <li>התראה <b class="b">רגע לפני</b> שהכל נפתח</li>
+    <ul class="extras" id="extras" data-in>
+      <li class="b"><span class="demo d1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M3.5 19.5c.7-3.2 2.9-5 5.5-5s4.8 1.8 5.5 5"/><path d="M14.8 14.7c.5-.1 1.1-.2 1.7-.2 2.2 0 4 1.5 4.5 4.5"/></svg><i class="fly"></i></span><span class="x"><span class="x-t">תמונה שנשלחת <b>רק למלווים</b> של הצד השני</span><span class="x-d">המלווים רואים אותה כבר עכשיו. החתן והכלה, רק בחופה.</span></span></li>
+      <li class="g"><span class="demo d2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 5 6v5.6c0 4.3 3 7.8 7 9 4-1.2 7-4.7 7-9V6z"/><path d="m9.3 12 1.900 1.900 3.6-3.7"/></svg></span><span class="x"><span class="x-t"><b>סוד של החבורה</b>, שלא נחשף אף פעם</span><span class="x-d">תמונות שנשארות בתוך החבורה גם אחרי החשיפה.</span></span></li>
+      <li class="o"><span class="demo d3" aria-hidden="true"><i class="bar bg"></i><i class="bar bb"></i><em class="num">+10</em></span><span class="x"><span class="x-t">משימות צילום עם <b>נקודות ותחרות</b></span><span class="x-d">כל משימה שווה נקודות, והלוח מראה איזו חבורה מובילה.</span></span></li>
+      <li class="g"><span class="demo d4" aria-hidden="true"><i class="road"></i><i class="car"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.1 6.5-11.2a6.5 6.5 0 0 0-13 0C5.5 14.900 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><span class="x"><span class="x-t">עדכון של <b>"יצאנו לדרך"</b></span><span class="x-d">לחיצה אחת, והצד השני יודע איפה אתם.</span></span></li>
+      <li class="b"><span class="demo d5" aria-hidden="true"><span class="screen"><i></i><i></i><i></i></span></span><span class="x"><span class="x-t">מצגת <b>למסך באולם</b></span><span class="x-d">התמונות רצות על המסך הגדול, ישר מהאלבום.</span></span></li>
+      <li class="o"><span class="demo d6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="x"><span class="x-t">קישור לצפייה בלבד, <b>לסבתא</b></span><span class="x-d">נפתח בדפדפן, בלי להתקין ובלי להצטרף.</span></span></li>
+      <li class="g"><span class="demo d7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="arrow" d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 17.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1.5"/></svg></span><span class="x"><span class="x-t">גיבוי של כל האלבום <b>בקובץ אחד</b></span><span class="x-d">כל התמונות והסרטונים המקוריים, בהורדה אחת.</span></span></li>
+      <li class="b"><span class="demo d8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="badge"></i></span><span class="x"><span class="x-t">התראה <b>רגע לפני</b> שהכל נפתח</span><span class="x-d">כדי שאף אחד לא יפספס את החשיפה.</span></span></li>
     </ul>
   </div>
 </section>
@@ -1152,6 +1206,11 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
         if (c.animate) c.animate([{ transform: "translate(" + (z.left - a.left) + "px," + (z.top - a.top) + "px)", width: z.width + "px" }, { transform: "none", width: a.width + "px" }], { duration: 720, delay: k * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
       });
     });
+
+    // the extras: the row in the middle of the screen comes alive, or the one you tap
+    var xs = [].slice.call(d.querySelectorAll("#extras li")), wake = function(li){ xs.forEach(function(x){ x.classList.toggle("on", x === li); }); };
+    var xio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) wake(e.target); }); }, { rootMargin: "-46% 0px -46% 0px" });
+    xs.forEach(function(li){ xio.observe(li); li.addEventListener("click", function(){ wake(li); }); });
 
     // buttons lean towards the pointer on desktop
     if (matchMedia("(hover:hover) and (pointer:fine)").matches) d.querySelectorAll(".hero .btn, .close .btn").forEach(function(bt){
