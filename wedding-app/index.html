@@ -369,7 +369,10 @@ html:not(.js) .media + .media,html:not(.js) .times,html:not(.js) .next{display:n
 
 /* everything else, in one long sentence */
 .also{padding-block:clamp(56px,8vw,112px)}
-.also p{font-family:var(--f-display);font-size:clamp(25px,3.5vw,46px);line-height:1.32;letter-spacing:-.005em;max-width:24em}
+.also .lead{font-family:var(--f-display);font-size:clamp(40px,6vw,76px);line-height:1}
+.extras{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,5vw,72px);margin-top:clamp(18px,3vw,32px)}
+.extras li{font-family:var(--f-display);font-size:clamp(21px,2.4vw,31px);line-height:1.25;padding-block:clamp(13px,1.6vw,20px);border-top:1px solid var(--line)}
+@media (max-width:760px){ .extras{grid-template-columns:1fr} }
 .also b{font-weight:500}
 .also .g{color:var(--groom)}.also .b{color:var(--bride)}.also .o{color:var(--gold-ink)}
 
@@ -440,8 +443,8 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 
 /* the day, scroll-driven: the section pins under the header and the page scroll is the playhead */
 .live{display:none}
-.scrolly .day{overflow:clip;padding-block:0;--pin:calc(100vh - var(--top,60px));height:calc(100vh + 400vh)}
-@supports (height:1svh){ .scrolly .day{--pin:calc(100svh - var(--top,60px));height:calc(100svh + 400vh)} }
+.scrolly .day{overflow:clip;padding-block:0;--pin:calc(100vh - var(--top,60px));height:calc(100vh + 300vh)}
+@supports (height:1svh){ .scrolly .day{--pin:calc(100svh - var(--top,60px));height:calc(100svh + 300vh)} }
 .scrolly .day .wrap{position:sticky;top:var(--top,60px);height:var(--pin);display:flex;flex-direction:column;justify-content:center;padding-block:14px}
 .scrolly .next{display:none}
 .scrolly .panel .when{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -492,10 +495,13 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 
 .two{overflow:clip}
 .two-cols .g{--from:80px}.two-cols .b{--from:-80px}
-.mo .two-cols p{opacity:var(--t,1);transform:translateX(calc((1 - var(--t,1)) * var(--from)))}
+.mo .two-cols p{opacity:0;transform:translateX(var(--from));transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
+.mo .two-cols p + p{transition-delay:.14s}
+.mo .two-cols.in p{opacity:1;transform:none}
 
-.mo .also .w{opacity:.18;transition:opacity .45s ease}
-.mo .also .w.lit{opacity:1}
+.mo .extras li{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+.mo .extras.in li{opacity:1;transform:none}
+.extras li:nth-child(2){transition-delay:.06s}.extras li:nth-child(3){transition-delay:.12s}.extras li:nth-child(4){transition-delay:.18s}.extras li:nth-child(5){transition-delay:.24s}.extras li:nth-child(6){transition-delay:.3s}.extras li:nth-child(7){transition-delay:.36s}.extras li:nth-child(8){transition-delay:.42s}
 
 /* the schedule demo */
 .ai{padding-block:clamp(56px,8vw,104px);overflow:clip}
@@ -543,8 +549,10 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 }
 
 .close .wrap{position:relative;z-index:1}
-.close .ring{width:min(560px,82vw);margin:0;translate:-50% -50%;opacity:.24;transition:none;--gap:calc(15% + (1 - var(--t,1)) * 80%)}
-.mo .close .mark{transform:scale(calc(.5 + .5 * var(--t,1))) rotate(calc((1 - var(--t,1)) * -60deg))}
+.close .ring{width:min(560px,82vw);margin:0;translate:-50% -50%;opacity:.24;--gap:15%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.mo .close:not(.in) .ring{--gap:95%}
+.mo .close .mark{transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .15s, opacity .6s ease .15s}
+.mo .close:not(.in) .mark{transform:scale(.5) rotate(-60deg);opacity:0}
 
 /* the screen recording takes the place of the still once it is actually playing */
 .phone video{display:none;width:100%;border-radius:32px;aspect-ratio:1008/2183;object-fit:cover;background:#F6F2F4}
@@ -597,11 +605,11 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 <section class="two" aria-labelledby="two-h">
   <div class="wrap">
     <h2 class="rv" id="two-h">ביום החתונה שלכם קורות שתי חתונות.</h2>
-    <div class="two-cols">
+    <div class="two-cols" data-in>
       <p class="g"><b>אצל החתן</b>החברים שמגיעים עם בורקס, העניבה שאף אחד לא יודע לקשור, אבא שמתרגש בשקט.</p>
       <p class="b"><b>אצל הכלה</b>האיפור, הרגע שהשמלה נסגרת, אמא שבוכה כבר בעשר בבוקר.</p>
     </div>
-    <p class="two-after rv">אף אחד מכם לא רואה את החצי השני של היום, ובקבוצת הוואטסאפ כולם רואים הכל מיד. שני צדדים אוספת את שני החצאים בזמן אמת, שומרת על ההפתעה, ומחברת אותם ברגע שאתם נפגשים מתחת לחופה.</p>
+    <p class="two-after rv">אתם לא רואים את החצי השני של היום שלכם. שני צדדים שומרת אותו בצד, ופותחת אותו כשאתם נפגשים מתחת לחופה.</p>
   </div>
 </section>
 
@@ -693,7 +701,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   <div class="wrap ai-in">
     <div class="ai-text">
       <h2 class="rv" id="ai-h">כותבים משפט.<br>הלו״ז מסתדר לבד.</h2>
-      <p class="rv">חתונות לא עומדות בזמנים. כותבים מה השתנה, במילים רגילות, מקבלים הצעה לעדכון ומאשרים. כל מי שבחתונה רואה את הלו״ז החדש, ומקבל תזכורת עשר דקות לפני כל שלב.</p>
+      <p class="rv">חתונות מאחרות. כותבים מה השתנה, מאשרים את ההצעה, וכולם רואים את הלו״ז החדש. עשר דקות לפני כל שלב מגיעה תזכורת.</p>
     </div>
     <div class="board done push-on rv" id="board" role="img" aria-label="הדגמה: כותבים ״החופה זזה ל-20:00״, מאשרים את ההצעה, וכל השעות מהחופה והלאה זזות בחצי שעה">
       <p class="push"><img src="../logo-mark.svg" alt="" width="26" height="26" loading="lazy"><span><b>בעוד 10 דקות: חופה</b>לחצו לניווט עם Waze</span></p>
@@ -714,7 +722,17 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 <section class="also" aria-labelledby="also-h">
   <div class="wrap">
     <h2 class="vh" id="also-h">ומה עוד יש באפליקציה</h2>
-    <p>ויש גם תמונה שנשלחת <b class="b">רק למלווים של הצד השני</b>, <b class="g">סוד של החבורה</b> שלא נחשף אף פעם, משימות צילום עם <b class="o">נקודות ותחרות</b> בין החבורות, עדכון של <b class="g">"יצאנו לדרך"</b>, מצגת <b class="b">למסך באולם</b>, קישור לצפייה בלבד <b class="o">לסבתא</b>, גיבוי של כל האלבום <b class="g">בקובץ אחד</b>, והתראה <b class="b">רגע לפני שהכל נפתח</b>.</p>
+    <p class="lead rv">ויש גם</p>
+    <ul class="extras" data-in>
+      <li>תמונה שנשלחת <b class="b">רק למלווים</b> של הצד השני</li>
+      <li><b class="g">סוד של החבורה</b>, שלא נחשף אף פעם</li>
+      <li>משימות צילום עם <b class="o">נקודות ותחרות</b> בין החבורות</li>
+      <li>עדכון של <b class="g">"יצאנו לדרך"</b></li>
+      <li>מצגת <b class="b">למסך באולם</b></li>
+      <li>קישור לצפייה בלבד, <b class="o">לסבתא</b></li>
+      <li>גיבוי של כל האלבום <b class="g">בקובץ אחד</b></li>
+      <li>התראה <b class="b">רגע לפני</b> שהכל נפתח</li>
+    </ul>
   </div>
 </section>
 
@@ -751,7 +769,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   </div>
 </section>
 
-<section class="close split" id="start" aria-labelledby="close-h">
+<section class="close split" id="start" data-in aria-labelledby="close-h">
   <span class="ring b" aria-hidden="true"></span><span class="ring g" aria-hidden="true"></span>
   <div class="wrap">
     <img class="mark" src="../logo-mark.svg" alt="הלוגו של שני צדדים: שתי טבעות שלובות" width="144" height="144" loading="lazy">
@@ -832,26 +850,38 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   // where sticky works, the section pins and the scroll itself plays the day: the clock runs, the screen flips, the rings close in
   var pin = day.querySelector(".wrap"), bar = d.querySelector(".top"), live = d.getElementById("live"), m = d.getElementById("medias");
   var scrolly = !calm && window.CSS && CSS.supports && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip") && !!window.requestAnimationFrame;
-  var mins = [450, 630, 780, 960, 1170, 1230, 1435], gaps = [46, 37, 28, 20, 14, 14, 14], queued = false, lit = false;
+  var mins = [450, 630, 780, 960, 1170, 1230, 1435], queued = false;
   function span(){ return day.offsetHeight - pin.offsetHeight; }
-  function hhmm(v){ v = Math.round(v / 5) * 5; return pad(Math.floor(v / 60)) + ":" + pad(v % 60); }
+  function hhmm(v){ v = Math.round(v); return pad(Math.floor(v / 60)) + ":" + pad(v % 60); }
   function say(text, word){ if (live.textContent !== text) live.textContent = text; live.classList.toggle("word", word); live.classList.toggle("num", !word); }
   function boom(){ m.classList.remove("boom"); void m.offsetWidth; m.classList.add("boom"); }
+  // The scroll only picks the moment. Every change then plays through on its own clock, so nothing can rest half-way.
+  var shown = mins[0], raf = 0, prev = 0;
+  function count(to){
+    cancelAnimationFrame(raf);
+    var from = shown, t0 = null;
+    raf = requestAnimationFrame(function step(t){
+      if (t0 === null) t0 = t;
+      var u = Math.min(1, (t - t0) / 720), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      shown = from + (to - from) * e; say(hhmm(shown), false);
+      if (u < 1) raf = requestAnimationFrame(step);
+    });
+  }
+  function show(n){
+    var word = n === 0 ? "שבוע לפני" : n === 6 ? "למחרת" : "", wasWord = live.classList.contains("word");
+    if (word) { cancelAnimationFrame(raf); shown = mins[n]; say(word, true); }
+    else count(mins[n]);
+    if (!!word !== wasWord && live.animate) live.animate([{ opacity: 0, transform: "translateY(.12em)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
   function frame(){
     queued = false;
-    var p = Math.max(0, Math.min(1, (bar.offsetHeight - day.getBoundingClientRect().top) / span())) * 6;
-    var k = Math.min(5, Math.floor(p)), e = Math.max(0, Math.min(1, (p - k - .28) / .44)); e = e * e * (3 - 2 * e);
-    var now = e < .5 ? k : k + 1;
-    if (now !== at) go(now);
-    if (p >= 3.72 && !lit) { lit = true; boom(); } else if (p < 3.5) lit = false;
-    day.style.setProperty("--gap", (gaps[k] + (gaps[k + 1] - gaps[k]) * e).toFixed(2) + "%");
-    day.style.setProperty("--rot", ((e < .5 ? e : e - 1) * 180).toFixed(1) + "deg");
-    day.style.setProperty("--spin", Math.sin(e * Math.PI).toFixed(3));
-    if (k === 0 && e < .5) say("שבוע לפני", true);
-    else if (k === 5 && e >= .5) say("למחרת", true);
-    else if (k === 0) say(hhmm(mins[0] + (mins[1] - mins[0]) * (e - .5) * 2), false);
-    else if (k === 5) say(hhmm(mins[5] + (mins[6] - mins[5]) * e * 2), false);
-    else say(hhmm(mins[k] + (mins[k + 1] - mins[k]) * e), false);
+    var p = Math.max(0, Math.min(1, (bar.offsetHeight - day.getBoundingClientRect().top) / span())) * 6, now = Math.round(p);
+    if (now === at) return;
+    prev = at; m.style.setProperty("--s", now > prev ? 1 : -1);
+    for (var k = 0; k < medias.length; k++) medias[k].classList.toggle("out", k === prev);
+    var gone = medias[prev]; setTimeout(function(){ gone.classList.remove("out"); }, 230);
+    go(now); show(now);
+    if (now === 4 && prev < 4) setTimeout(function(){ if (at === 4) boom(); }, 480);
   }
   function ask(){ if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function to(n){
@@ -884,38 +914,19 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     d.documentElement.classList.add("scrolly"); stop();
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", function(){ day.style.setProperty("--top", bar.offsetHeight + "px"); ask(); });
-    frame();
+    say("שבוע לפני", true); frame();
   }
 
   // motion that follows the reader. None of it runs with reduced motion.
   if (!calm && window.requestAnimationFrame && "IntersectionObserver" in window) {
-    var root = d.documentElement, hero = d.querySelector(".hero"), two = d.querySelector(".two-cols"), also = d.querySelector(".also p"), fin = d.getElementById("start");
-    var wds = [], litNow = -1, mq = false;
+    var root = d.documentElement, hero = d.querySelector(".hero"), mq = false;
     root.classList.add("mo");
-    (function split(node){
-      [].slice.call(node.childNodes).forEach(function(n){
-        if (n.nodeType === 1) { split(n); return; }
-        if (n.nodeType !== 3) return;
-        var f = d.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function(s){
-          if (!s) return;
-          if (/^\s+$/.test(s)) { f.appendChild(d.createTextNode(" ")); return; }
-          var w = d.createElement("span"); w.className = "w"; w.textContent = s; f.appendChild(w); wds.push(w);
-        });
-        node.replaceChild(f, n);
-      });
-    })(also);
     var unit = function(v){ return Math.max(0, Math.min(1, v)); };
     var move = function(){
       mq = false;
-      var vh = window.innerHeight, y = window.scrollY, r;
-      bar.style.setProperty("--read", unit(y / (root.scrollHeight - vh)).toFixed(4));
+      var y = window.scrollY;
+      bar.style.setProperty("--read", unit(y / (root.scrollHeight - window.innerHeight)).toFixed(4));
       if (y < hero.offsetHeight + 200) hero.style.setProperty("--sc", unit(y / (hero.offsetHeight * .8)).toFixed(3));
-      r = two.getBoundingClientRect(); two.style.setProperty("--t", unit((vh * .96 - r.top) / (vh * .4)).toFixed(3));
-      r = also.getBoundingClientRect();
-      var lit = Math.round(unit((vh * .84 - r.top) / (r.height + vh * .28)) * wds.length);
-      if (lit !== litNow) { for (var i = 0; i < wds.length; i++) wds[i].classList.toggle("lit", i < lit); litNow = lit; }
-      r = fin.getBoundingClientRect(); fin.style.setProperty("--t", unit((vh - r.top) / (vh * .8)).toFixed(3));
     };
     var nudge = function(){ if (!mq) { mq = true; requestAnimationFrame(move); } };
     window.addEventListener("scroll", nudge, { passive: true }); window.addEventListener("resize", nudge); move();
@@ -995,7 +1006,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   }, { threshold: .5 }).observe(day);
 
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: .08 });
-  d.querySelectorAll(".rv").forEach(function(e){ io.observe(e); });
+  d.querySelectorAll(".rv,[data-in]").forEach(function(e){ io.observe(e); });
 
   // the mobile dock shows between the first buttons and the last ones
   var dock = d.getElementById("dock"), seen = { hero: true, close: false };
