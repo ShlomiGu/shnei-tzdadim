@@ -766,6 +766,23 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   .mo .extras.in{animation:peek 1.1s cubic-bezier(.3,0,.2,1) .5s 1 both}
 }
 @keyframes peek{0%,100%{translate:0}45%{translate:34px}}
+
+/* two weddings, fixed: photo messages of one size, in a grid that never changes height. Merging only swaps places. */
+.sides{max-width:680px}
+.moments{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.moments li{position:relative;flex-direction:row;align-items:center;gap:10px;height:68px;padding:8px 10px;font-size:15.5px;line-height:1.22;overflow:hidden}
+.moments li img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}
+.moments li > span{display:flex;flex-direction:column;gap:1px;min-width:0;font-family:var(--f-body)}
+.moments .num{font-family:var(--f-display);font-size:13.5px}
+.wall{bottom:78px}
+.sides.met .side-h{grid-template-columns:1fr}
+.sides.met .moments{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
+.sides.met .moments li{grid-column:auto;width:auto;justify-self:stretch}
+@media (max-width:620px){
+  .side-h,.moments{column-gap:22px}
+  .moments li{height:66px;padding:8px;gap:8px;font-size:14px;border-radius:14px}
+  .moments li img{width:44px;height:44px}
+}
 </style>
 </head>
 <body>
@@ -815,14 +832,14 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   <div class="wrap">
     <h2 class="rv" id="two-h">ביום החתונה שלכם קורות שתי חתונות.</h2>
     <div class="sides" id="sides" data-in>
-      <p class="side-h" aria-hidden="true"><span class="g">אצל החתן</span><span class="b">אצל הכלה</span><span class="o">ובחופה, הכל ביחד</span></p>
-      <ol class="moments">
-        <li class="g"><span class="num">09:10</span>החברים מגיעים עם בורקס</li>
-        <li class="b"><span class="num">09:30</span>האיפור מתחיל</li>
-        <li class="b"><span class="num">10:00</span>אמא כבר בוכה</li>
-        <li class="g"><span class="num">10:40</span>אף אחד לא יודע לקשור עניבה</li>
-        <li class="b"><span class="num">11:20</span>הרגע שהשמלה נסגרת</li>
-        <li class="g"><span class="num">12:15</span>אבא מתרגש בשקט</li>
+      <p class="side-h" aria-hidden="true"><span class="g">אצל החתן</span><span class="b">אצל הכלה</span><span class="o">בחופה: אלבום אחד, לפי הסדר</span></p>
+      <ol class="moments" aria-label="תמונות מהבוקר של שני הצדדים">
+        <li class="g"><img src="img/m1.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">09:10</span>החברים מגיעים עם בורקס</span></li>
+        <li class="b"><img src="img/m2.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">09:30</span>האיפור מתחיל</span></li>
+        <li class="b"><img src="img/m3.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">10:00</span>אמא כבר בוכה</span></li>
+        <li class="g"><img src="img/m4.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">10:40</span>אף אחד לא יודע לקשור עניבה</span></li>
+        <li class="b"><img src="img/m5.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">11:20</span>הרגע שהשמלה נסגרת</span></li>
+        <li class="g"><img src="img/m6.webp" alt="" width="48" height="48" loading="lazy"><span><span class="num">12:15</span>אבא מתרגש בשקט</span></li>
       </ol>
       <span class="wall" aria-hidden="true"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></i></span>
       <button class="meet" id="meet" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>ומה קורה בחופה?</span></button>
@@ -1254,7 +1271,8 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
       sides.classList.toggle("met", on); meet.setAttribute("aria-pressed", on); meet.lastChild.textContent = on ? "ובבוקר, כל צד לחוד" : "ומה קורה בחופה?";
       cards.forEach(function(c, k){
         var a = c.getBoundingClientRect(), z = before[k];
-        if (c.animate) c.animate([{ transform: "translate(" + (z.left - a.left) + "px," + (z.top - a.top) + "px)", width: z.width + "px" }, { transform: "none", width: a.width + "px" }], { duration: 720, delay: k * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+        var dx = z.left - a.left, dy = z.top - a.top;
+        if (c.animate && (dx || dy)) { c.style.zIndex = 2; c.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "translate(" + dx * .5 + "px," + (dy * .5 - 10) + "px) scale(1.04)", offset: .5 }, { transform: "none" }], { duration: 620, delay: k * 40, easing: "cubic-bezier(.3,.1,.2,1)", fill: "backwards" }).onfinish = function(){ c.style.zIndex = ""; }; }
       });
     });
 
