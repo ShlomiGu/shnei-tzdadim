@@ -832,26 +832,38 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   // where sticky works, the section pins and the scroll itself plays the day: the clock runs, the screen flips, the rings close in
   var pin = day.querySelector(".wrap"), bar = d.querySelector(".top"), live = d.getElementById("live"), m = d.getElementById("medias");
   var scrolly = !calm && window.CSS && CSS.supports && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip") && !!window.requestAnimationFrame;
-  var mins = [450, 630, 780, 960, 1170, 1230, 1435], gaps = [46, 37, 28, 20, 14, 14, 14], queued = false, lit = false;
+  var mins = [450, 630, 780, 960, 1170, 1230, 1435], queued = false;
   function span(){ return day.offsetHeight - pin.offsetHeight; }
-  function hhmm(v){ v = Math.round(v / 5) * 5; return pad(Math.floor(v / 60)) + ":" + pad(v % 60); }
+  function hhmm(v){ v = Math.round(v); return pad(Math.floor(v / 60)) + ":" + pad(v % 60); }
   function say(text, word){ if (live.textContent !== text) live.textContent = text; live.classList.toggle("word", word); live.classList.toggle("num", !word); }
   function boom(){ m.classList.remove("boom"); void m.offsetWidth; m.classList.add("boom"); }
+  // The scroll only picks the moment. Every change then plays through on its own clock, so nothing can rest half-way.
+  var shown = mins[0], raf = 0, prev = 0;
+  function count(to){
+    cancelAnimationFrame(raf);
+    var from = shown, t0 = null;
+    raf = requestAnimationFrame(function step(t){
+      if (t0 === null) t0 = t;
+      var u = Math.min(1, (t - t0) / 720), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      shown = from + (to - from) * e; say(hhmm(shown), false);
+      if (u < 1) raf = requestAnimationFrame(step);
+    });
+  }
+  function show(n){
+    var word = n === 0 ? "שבוע לפני" : n === 6 ? "למחרת" : "", wasWord = live.classList.contains("word");
+    if (word) { cancelAnimationFrame(raf); shown = mins[n]; say(word, true); }
+    else count(mins[n]);
+    if (!!word !== wasWord && live.animate) live.animate([{ opacity: 0, transform: "translateY(.12em)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
   function frame(){
     queued = false;
-    var p = Math.max(0, Math.min(1, (bar.offsetHeight - day.getBoundingClientRect().top) / span())) * 6;
-    var k = Math.min(5, Math.floor(p)), e = Math.max(0, Math.min(1, (p - k - .28) / .44)); e = e * e * (3 - 2 * e);
-    var now = e < .5 ? k : k + 1;
-    if (now !== at) go(now);
-    if (p >= 3.72 && !lit) { lit = true; boom(); } else if (p < 3.5) lit = false;
-    day.style.setProperty("--gap", (gaps[k] + (gaps[k + 1] - gaps[k]) * e).toFixed(2) + "%");
-    day.style.setProperty("--rot", ((e < .5 ? e : e - 1) * 180).toFixed(1) + "deg");
-    day.style.setProperty("--spin", Math.sin(e * Math.PI).toFixed(3));
-    if (k === 0 && e < .5) say("שבוע לפני", true);
-    else if (k === 5 && e >= .5) say("למחרת", true);
-    else if (k === 0) say(hhmm(mins[0] + (mins[1] - mins[0]) * (e - .5) * 2), false);
-    else if (k === 5) say(hhmm(mins[5] + (mins[6] - mins[5]) * e * 2), false);
-    else say(hhmm(mins[k] + (mins[k + 1] - mins[k]) * e), false);
+    var p = Math.max(0, Math.min(1, (bar.offsetHeight - day.getBoundingClientRect().top) / span())) * 6, now = Math.round(p);
+    if (now === at) return;
+    prev = at; m.style.setProperty("--s", now > prev ? 1 : -1);
+    for (var k = 0; k < medias.length; k++) medias[k].classList.toggle("out", k === prev);
+    var gone = medias[prev]; setTimeout(function(){ gone.classList.remove("out"); }, 230);
+    go(now); show(now);
+    if (now === 4 && prev < 4) setTimeout(function(){ if (at === 4) boom(); }, 480);
   }
   function ask(){ if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function to(n){
@@ -884,7 +896,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     d.documentElement.classList.add("scrolly"); stop();
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", function(){ day.style.setProperty("--top", bar.offsetHeight + "px"); ask(); });
-    frame();
+    say("שבוע לפני", true); frame();
   }
 
   // motion that follows the reader. None of it runs with reduced motion.
