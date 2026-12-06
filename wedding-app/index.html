@@ -310,8 +310,8 @@ p{text-wrap:pretty}
 .words{position:relative;z-index:2}
 .times{position:relative;z-index:2}
 .panels{display:grid}
-.panel .when{display:block;font-family:var(--f-display);line-height:.9;color:var(--c);font-size:clamp(84px,12.5vw,184px);letter-spacing:-.03em;transition:color .7s}
-.panel .when.word{font-size:clamp(60px,8.4vw,124px);letter-spacing:-.02em;line-height:1}
+.panel .when,.live{display:block;font-family:var(--f-display);line-height:.9;color:var(--c);font-size:clamp(84px,12.5vw,184px);letter-spacing:-.03em;transition:color .7s}
+.panel .when.word,.live.word{font-size:clamp(60px,8.4vw,124px);letter-spacing:-.02em;line-height:1}
 .panel h3{font-size:clamp(28px,3.4vw,46px);margin-top:18px;max-width:13em}
 .panel p{font-size:clamp(17px,1.5vw,20px);margin-top:14px;max-width:27em;color:color-mix(in srgb,var(--ink) 86%,var(--tone))}
 .next{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-weight:600;font-size:16px;padding:10px 0;border-bottom:1.5px solid var(--ink)}
@@ -341,8 +341,8 @@ html:not(.js) .media + .media,html:not(.js) .times,html:not(.js) .next{display:n
   .times{order:-1;display:flex;gap:0;border:0;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
   .times::-webkit-scrollbar{display:none}
   .times button{width:auto;white-space:nowrap;padding:10px 12px;font-size:18px;border-inline-start:0;margin:0 0 -1px;border-bottom:3px solid transparent}
-  .panel .when{font-size:clamp(76px,24vw,120px)}
-  .panel .when.word{font-size:clamp(52px,15vw,84px)}
+  .panel .when,.live{font-size:clamp(76px,24vw,120px)}
+  .panel .when.word,.live.word{font-size:clamp(52px,15vw,84px)}
   .medias{height:500px;margin-top:8px}
   .medias .phone{width:220px;padding:7px;border-radius:34px}
   .medias .phone img{border-radius:27px}
@@ -437,6 +437,37 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   .js .rv.in{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .ring,.day,.js .panel,.js .media{transition:none} }
+
+/* the day, scroll-driven: the section pins under the header and the page scroll is the playhead */
+.live{display:none}
+.scrolly .day{overflow:clip;padding-block:0;--pin:calc(100vh - var(--top,60px));height:calc(100vh + 400vh)}
+@supports (height:1svh){ .scrolly .day{--pin:calc(100svh - var(--top,60px));height:calc(100svh + 400vh)} }
+.scrolly .day .wrap{position:sticky;top:var(--top,60px);height:var(--pin);display:flex;flex-direction:column;justify-content:center;padding-block:14px}
+.scrolly .next{display:none}
+.scrolly .panel .when{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scrolly .live{display:block;text-align:right;filter:blur(calc(var(--spin,0) * 2.5px));transition:color .7s}
+.scrolly .ring{transition:none}
+.scrolly .medias{perspective:1100px;height:min(600px,calc(var(--pin) - 70px))}
+.scrolly .medias .phone{width:min(270px,calc((var(--pin) - 90px) * .45))}
+.scrolly .media,.scrolly .media.on{transition:none;transform:rotateY(var(--rot,0deg)) scale(calc(1 - var(--spin,0) * .08))}
+.burst{position:absolute;top:50%;left:50%;width:0;height:0;z-index:2;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--k);opacity:0}
+.burst i:nth-child(3n){width:6px;height:15px;border-radius:2px}
+.boom .burst i{animation:pop 1.15s cubic-bezier(.15,.7,.3,1) var(--d) both}
+.boom .ring{animation:lock .9s ease-out}
+@keyframes pop{0%{opacity:1;transform:rotate(var(--a)) translateX(70px) scale(.4)}65%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(1)}}
+@keyframes lock{0%{opacity:.4;border-width:3px}30%{opacity:1;border-width:7px}100%{opacity:.4;border-width:3px}}
+@media (max-width:960px){
+  .scrolly .day .wrap{justify-content:flex-start;padding-block:10px 0}
+  .scrolly .stage{display:flex;flex-direction:column;align-items:stretch;flex:1;min-height:0;gap:8px;margin-top:2px}
+  .scrolly .live{font-size:clamp(60px,19vw,92px);margin-top:6px}
+  .scrolly .live.word{font-size:clamp(46px,13.5vw,72px)}
+  .scrolly .panel h3{margin-top:8px;font-size:clamp(24px,6.6vw,30px)}
+  .scrolly .panel p{margin-top:8px;font-size:16px;line-height:1.5}
+  .scrolly .medias{flex:1;min-height:0;height:auto;place-items:start center;margin-top:4px;padding-top:12px}
+  .scrolly .medias .phone{width:220px}
+  .scrolly .ring{top:210px}
+}
 </style>
 </head>
 <body>
@@ -496,6 +527,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     <h2 id="day-h">יום חתונה לדוגמה, שעה אחרי שעה</h2>
     <div class="stage">
       <div class="words">
+      <div class="live num" id="live" aria-hidden="true"></div>
       <ol class="panels" aria-live="polite">
         <li class="panel on">
           <span class="when word">שבוע לפני</span>
@@ -691,18 +723,63 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
   }
   function stop(){ if (timer) { clearInterval(timer); timer = null; } stop.done = true; }
-  tabs.forEach(function(t, k){ t.addEventListener("click", function(){ stop(); go(k); }); });
-  next.addEventListener("click", function(){ stop(); go(at + 1); });
+  // where sticky works, the section pins and the scroll itself plays the day: the clock runs, the screen flips, the rings close in
+  var pin = day.querySelector(".wrap"), bar = d.querySelector(".top"), live = d.getElementById("live"), m = d.getElementById("medias");
+  var scrolly = !calm && window.CSS && CSS.supports && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip") && !!window.requestAnimationFrame;
+  var mins = [450, 630, 780, 960, 1170, 1230, 1435], gaps = [46, 37, 28, 20, 14, 14, 14], queued = false, lit = false;
+  function span(){ return day.offsetHeight - pin.offsetHeight; }
+  function hhmm(v){ v = Math.round(v / 5) * 5; return pad(Math.floor(v / 60)) + ":" + pad(v % 60); }
+  function say(text, word){ if (live.textContent !== text) live.textContent = text; live.classList.toggle("word", word); live.classList.toggle("num", !word); }
+  function boom(){ m.classList.remove("boom"); void m.offsetWidth; m.classList.add("boom"); }
+  function frame(){
+    queued = false;
+    var p = Math.max(0, Math.min(1, (bar.offsetHeight - day.getBoundingClientRect().top) / span())) * 6;
+    var k = Math.min(5, Math.floor(p)), e = Math.max(0, Math.min(1, (p - k - .28) / .44)); e = e * e * (3 - 2 * e);
+    var now = e < .5 ? k : k + 1;
+    if (now !== at) go(now);
+    if (p >= 3.72 && !lit) { lit = true; boom(); } else if (p < 3.5) lit = false;
+    day.style.setProperty("--gap", (gaps[k] + (gaps[k + 1] - gaps[k]) * e).toFixed(2) + "%");
+    day.style.setProperty("--rot", ((e < .5 ? e : e - 1) * 180).toFixed(1) + "deg");
+    day.style.setProperty("--spin", Math.sin(e * Math.PI).toFixed(3));
+    if (k === 0 && e < .5) say("שבוע לפני", true);
+    else if (k === 5 && e >= .5) say("למחרת", true);
+    else if (k === 0) say(hhmm(mins[0] + (mins[1] - mins[0]) * (e - .5) * 2), false);
+    else if (k === 5) say(hhmm(mins[5] + (mins[6] - mins[5]) * e * 2), false);
+    else say(hhmm(mins[k] + (mins[k + 1] - mins[k]) * e), false);
+  }
+  function ask(){ if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  function to(n){
+    if (!scrolly) { stop(); go(n); return; }
+    n = Math.max(0, Math.min(tones.length - 1, n));
+    window.scrollTo({ top: window.scrollY + day.getBoundingClientRect().top - bar.offsetHeight + span() * n / 6, behavior: "smooth" });
+  }
+  tabs.forEach(function(t, k){ t.addEventListener("click", function(){ to(k); }); });
+  next.addEventListener("click", function(){ to(at + 1); });
   day.addEventListener("keydown", function(e){
-    if (e.key === "ArrowLeft") { stop(); go(at + 1); } else if (e.key === "ArrowRight") { stop(); go(at - 1); }
+    if (e.key === "ArrowLeft") to(at + 1); else if (e.key === "ArrowRight") to(at - 1);
   });
-  var m = d.getElementById("medias"), x0 = null;
+  var x0 = null;
   m.addEventListener("pointerdown", function(e){ x0 = e.clientX; });
   m.addEventListener("pointerup", function(e){
     if (x0 === null) return; var dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40) { stop(); go(at + (dx > 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 40) to(at + (dx > 0 ? 1 : -1));
   });
   go(0);
+  if (scrolly) {
+    var burst = d.createElement("span"), ink = ["var(--groom)", "var(--bride)", "var(--gold)"];
+    burst.className = "burst"; burst.setAttribute("aria-hidden", "true");
+    for (var q = 0; q < 24; q++) {
+      var dot = d.createElement("i");
+      dot.style.cssText = "--a:" + (q * 15 + (q % 2) * 6) + "deg;--r:" + (190 + (q * 53) % 130) + "px;--d:" + ((q * 7) % 5) * .03 + "s;--k:" + ink[q % 3];
+      burst.appendChild(dot);
+    }
+    m.appendChild(burst);
+    day.style.setProperty("--top", bar.offsetHeight + "px");
+    d.documentElement.classList.add("scrolly"); stop();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", function(){ day.style.setProperty("--top", bar.offsetHeight + "px"); ask(); });
+    frame();
+  }
 
   if (!("IntersectionObserver" in window)) { d.querySelectorAll(".rv").forEach(function(e){ e.classList.add("in"); }); return; }
   // it plays by itself while it is on screen, until someone takes over
