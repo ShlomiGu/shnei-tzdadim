@@ -468,6 +468,83 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   .scrolly .medias .phone{width:220px}
   .scrolly .ring{top:210px}
 }
+
+/* motion layer. Everything under .mo is switched on by script, and never with reduced motion. */
+.top::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(to left,var(--groom),var(--gold),var(--bride));transform-origin:right;transform:scaleX(var(--read,0))}
+.hero .phone{position:relative}
+.toast{position:absolute;z-index:1;top:6%;inset-inline:6%;display:flex;align-items:center;gap:.65em;padding:.7em .85em;border-radius:1.25em;background:rgb(255 255 255 / .95);color:#241821;
+  font-size:clamp(8px,2.45vw,12.5px);line-height:1.25;text-align:start;box-shadow:0 8px 24px rgb(36 24 33 / .24);opacity:0;pointer-events:none}
+.toast img{width:2em;height:2em;flex:none}
+.toast b{display:block;font-weight:600}
+.hero-phone.g{--yaw:-9deg}.hero-phone.b{--yaw:9deg}
+.mo .hero .phone{transform:perspective(1100px) rotateY(calc(var(--mx,0) * 6deg + var(--yaw) * (1 - var(--sc,0)))) rotateX(calc(var(--my,0) * -4deg)) translateY(calc(var(--sc,0) * -44px));transition:transform .3s ease-out;will-change:transform}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 span{animation:line .9s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1 span + span{animation-delay:.2s}
+  .hero-phone{animation:arrive 1.1s cubic-bezier(.2,.7,.2,1) .3s both}
+  .hero-phone.b{animation-delay:.45s}
+  .toast{animation:toast 10s cubic-bezier(.2,.8,.2,1) 1.6s infinite}
+  .hero-phone.b .toast{animation-delay:6.6s}
+}
+@keyframes line{from{opacity:0;transform:translateY(.5em);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(-25% 0 -25% 0)}}
+@keyframes arrive{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:none}}
+@keyframes toast{0%{opacity:0;transform:translateY(-130%) scale(.94)}5%,40%{opacity:1;transform:none}46%,100%{opacity:0;transform:translateY(-130%) scale(.94)}}
+
+.two{overflow:clip}
+.two-cols .g{--from:80px}.two-cols .b{--from:-80px}
+.mo .two-cols p{opacity:var(--t,1);transform:translateX(calc((1 - var(--t,1)) * var(--from)))}
+
+.mo .also .w{opacity:.18;transition:opacity .45s ease}
+.mo .also .w.lit{opacity:1}
+
+/* the schedule demo */
+.ai{padding-block:clamp(56px,8vw,104px);overflow:clip}
+.ai-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:clamp(36px,7vw,96px);align-items:center}
+.ai h2{font-size:clamp(36px,5vw,64px)}
+.ai-text p{margin-top:20px;font-size:clamp(17px,1.5vw,20px);max-width:27em}
+.board{position:relative;display:flex;flex-direction:column;min-height:500px;background:var(--surface);border-radius:30px;padding:20px 22px 20px;box-shadow:var(--shadow)}
+.board .cap{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:0 4px 6px}
+.board .state{color:var(--groom);font-weight:600;opacity:0;transition:opacity .4s}
+.board.done .state{opacity:1}
+.rows li{display:flex;align-items:baseline;gap:18px;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:10px;transition:background-color .6s ease}
+.rows .t{font-size:27px;line-height:1;min-width:2.9em}
+.rows .n{font-size:17px}
+.rows .hot .n{font-weight:600}
+.rows .hot .t{color:var(--gold-ink)}
+.rows li.mv{background:color-mix(in srgb,var(--gold-soft) 75%,transparent)}
+.board.think .rows li{animation:mull .9s ease-in-out infinite}
+.board.think .rows li:nth-child(2n){animation-delay:.2s}
+.board.think .send{animation:mull .6s ease-in-out infinite}
+@keyframes mull{50%{opacity:.35}}
+.offer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1), opacity .3s ease}
+.offer > div{overflow:hidden;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--gold-soft);border-radius:18px;padding:0 16px;font-size:15.5px;line-height:1.4;transition:padding .45s, margin .45s}
+.board.offer-on .offer,.board.done .offer{grid-template-rows:1fr;opacity:1}
+.board.offer-on .offer > div,.board.done .offer > div{padding:13px 16px;margin-block:14px}
+.board.done .offer > div{background:var(--groom-soft);color:var(--groom);font-weight:500;transition:background-color .4s}
+.o2,.board.done .o1,.board.done .yes{display:none}
+.board.done .o2{display:block}
+.offer .num{font-size:1.1em}
+.yes{flex:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 18px;font-weight:600;font-size:15px;transition:transform .15s, background-color .15s}
+.board.ok .yes{transform:scale(.88);background:var(--gold)}
+.ask{display:flex;align-items:center;gap:10px;margin-top:auto;min-height:52px;padding-inline:18px 8px;border:1.5px solid var(--line);border-radius:999px}
+.ask .line{flex:1;display:flex;align-items:center;gap:3px;font-size:16px;white-space:nowrap;overflow:hidden}
+.caret{width:2px;height:20px;background:var(--groom);animation:blink 1s steps(2,jump-none) infinite}
+.board.done .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+.send{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--groom);color:var(--bg)}
+.push{position:absolute;z-index:2;top:-44px;inset-inline-end:-22px;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.3;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(-16px) scale(.92);transition:opacity .35s ease, transform .5s cubic-bezier(.2,1.3,.4,1)}
+.push b{display:block;font-size:14.5px;font-weight:600}
+.push img{width:26px;height:26px;flex:none}
+.board.push-on .push{opacity:1;transform:none}
+@media (max-width:860px){
+  .ai-in{grid-template-columns:1fr;gap:44px}
+  .push{inset-inline-end:10px}
+}
+
+.close .wrap{position:relative;z-index:1}
+.close .ring{width:min(560px,82vw);margin:0;translate:-50% -50%;opacity:.24;transition:none;--gap:calc(15% + (1 - var(--t,1)) * 80%)}
+.mo .close .mark{transform:scale(calc(.5 + .5 * var(--t,1))) rotate(calc((1 - var(--t,1)) * -60deg))}
 </style>
 </head>
 <body>
@@ -502,11 +579,11 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     </div>
     <figure class="hero-phone g">
       <figcaption>חבורת החתן</figcaption>
-      <div class="phone"><img src="img/home-640.webp" srcset="img/home-360.webp 360w, img/home-640.webp 640w" sizes="(max-width:1020px) 42vw, 270px" width="1008" height="2183" fetchpriority="high" alt="מסך הבית של חבורת החתן באפליקציית שני צדדים: ספירה לאחור עד החשיפה, הרגעים שצילמה החבורה וכפתור צילום"></div>
+      <div class="phone"><span class="toast" aria-hidden="true"><img src="../logo-mark.svg" alt="" width="24" height="24"><span><b>חבורת הכלה</b>העלתה 2 תמונות. נעול עד החופה</span></span><img src="img/home-640.webp" srcset="img/home-360.webp 360w, img/home-640.webp 640w" sizes="(max-width:1020px) 42vw, 270px" width="1008" height="2183" fetchpriority="high" alt="מסך הבית של חבורת החתן באפליקציית שני צדדים: ספירה לאחור עד החשיפה, הרגעים שצילמה החבורה וכפתור צילום"></div>
     </figure>
     <figure class="hero-phone b">
       <figcaption>חבורת הכלה</figcaption>
-      <div class="phone"><img src="img/album-640.webp" srcset="img/album-360.webp 360w, img/album-640.webp 640w" sizes="(max-width:1020px) 42vw, 270px" width="1008" height="2183" alt="האלבום של הצד השני כפי שחבורת הכלה רואה אותו לפני החופה: תמונות נעולות, וטיזר אחד מטושטש"></div>
+      <div class="phone"><span class="toast" aria-hidden="true"><img src="../logo-mark.svg" alt="" width="24" height="24"><span><b>חבורת החתן</b>שלחה לכם טיזר</span></span><img src="img/album-640.webp" srcset="img/album-360.webp 360w, img/album-640.webp 640w" sizes="(max-width:1020px) 42vw, 270px" width="1008" height="2183" alt="האלבום של הצד השני כפי שחבורת הכלה רואה אותו לפני החופה: תמונות נעולות, וטיזר אחד מטושטש"></div>
     </figure>
   </div>
 </div>
@@ -514,7 +591,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 <section class="two" aria-labelledby="two-h">
   <div class="wrap">
     <h2 class="rv" id="two-h">ביום החתונה שלכם קורות שתי חתונות.</h2>
-    <div class="two-cols rv">
+    <div class="two-cols">
       <p class="g"><b>אצל החתן</b>החברים שמגיעים עם בורקס, העניבה שאף אחד לא יודע לקשור, אבא שמתרגש בשקט.</p>
       <p class="b"><b>אצל הכלה</b>האיפור, הרגע שהשמלה נסגרת, אמא שבוכה כבר בעשר בבוקר.</p>
     </div>
@@ -606,10 +683,32 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
   </div>
 </section>
 
+<section class="ai" id="ai" aria-labelledby="ai-h">
+  <div class="wrap ai-in">
+    <div class="ai-text">
+      <h2 class="rv" id="ai-h">כותבים משפט.<br>הלו״ז מסתדר לבד.</h2>
+      <p class="rv">חתונות לא עומדות בזמנים. כותבים מה השתנה, במילים רגילות, מקבלים הצעה לעדכון ומאשרים. כל מי שבחתונה רואה את הלו״ז החדש, ומקבל תזכורת עשר דקות לפני כל שלב.</p>
+    </div>
+    <div class="board done push-on rv" id="board" role="img" aria-label="הדגמה: כותבים ״החופה זזה ל-20:00״, מאשרים את ההצעה, וכל השעות מהחופה והלאה זזות בחצי שעה">
+      <p class="push"><img src="../logo-mark.svg" alt="" width="26" height="26" loading="lazy"><span><b>בעוד 10 דקות: חופה</b>לחצו לניווט עם Waze</span></p>
+      <p class="cap"><span>הלו״ז של היום</span></p>
+      <ol class="rows">
+        <li><span class="num t">18:00</span><span class="n">קבלת פנים</span></li>
+        <li class="hot"><span class="num t">20:00</span><span class="n">חופה</span></li>
+        <li><span class="num t">20:45</span><span class="n">ריקודים</span></li>
+        <li><span class="num t">22:00</span><span class="n">ארוחה</span></li>
+        <li><span class="num t">23:30</span><span class="n">קינוחים וסיום</span></li>
+      </ol>
+      <div class="offer"><div><p class="o1">חופה <span class="num">19:30</span> ← <span class="num">20:00</span>, וכל מה שאחריה זז בחצי שעה.</p><span class="yes">לאשר</span><p class="o2">הלו״ז עודכן. כל מי שבחתונה קיבל התראה על השינוי.</p></div></div>
+      <p class="ask"><span class="line"><span class="typed">החופה זזה ל-20:00</span><i class="caret"></i></span><span class="send"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.500 4.500"/></svg></span></p>
+    </div>
+  </div>
+</section>
+
 <section class="also" aria-labelledby="also-h">
   <div class="wrap">
     <h2 class="vh" id="also-h">ומה עוד יש באפליקציה</h2>
-    <p class="rv">ויש גם תמונה שנשלחת <b class="b">רק למלווים של הצד השני</b>, <b class="g">סוד של החבורה</b> שלא נחשף אף פעם, משימות צילום עם <b class="o">נקודות ותחרות</b> בין החבורות, עדכון של <b class="g">"יצאנו לדרך"</b>, מצגת <b class="b">למסך באולם</b>, קישור לצפייה בלבד <b class="o">לסבתא</b>, גיבוי של כל האלבום <b class="g">בקובץ אחד</b>, והתראה <b class="b">רגע לפני שהכל נפתח</b>.</p>
+    <p>ויש גם תמונה שנשלחת <b class="b">רק למלווים של הצד השני</b>, <b class="g">סוד של החבורה</b> שלא נחשף אף פעם, משימות צילום עם <b class="o">נקודות ותחרות</b> בין החבורות, עדכון של <b class="g">"יצאנו לדרך"</b>, מצגת <b class="b">למסך באולם</b>, קישור לצפייה בלבד <b class="o">לסבתא</b>, גיבוי של כל האלבום <b class="g">בקובץ אחד</b>, והתראה <b class="b">רגע לפני שהכל נפתח</b>.</p>
   </div>
 </section>
 
@@ -647,6 +746,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 </section>
 
 <section class="close split" id="start" aria-labelledby="close-h">
+  <span class="ring b" aria-hidden="true"></span><span class="ring g" aria-hidden="true"></span>
   <div class="wrap">
     <img class="mark" src="../logo-mark.svg" alt="הלוגו של שני צדדים: שתי טבעות שלובות" width="144" height="144" loading="lazy">
     <h2 id="close-h">החתונה שלכם קורית פעם אחת.<br>משני הצדדים.</h2>
@@ -779,6 +879,92 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", function(){ day.style.setProperty("--top", bar.offsetHeight + "px"); ask(); });
     frame();
+  }
+
+  // motion that follows the reader. None of it runs with reduced motion.
+  if (!calm && window.requestAnimationFrame && "IntersectionObserver" in window) {
+    var root = d.documentElement, hero = d.querySelector(".hero"), two = d.querySelector(".two-cols"), also = d.querySelector(".also p"), fin = d.getElementById("start");
+    var wds = [], litNow = -1, mq = false;
+    root.classList.add("mo");
+    (function split(node){
+      [].slice.call(node.childNodes).forEach(function(n){
+        if (n.nodeType === 1) { split(n); return; }
+        if (n.nodeType !== 3) return;
+        var f = d.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function(s){
+          if (!s) return;
+          if (/^\s+$/.test(s)) { f.appendChild(d.createTextNode(" ")); return; }
+          var w = d.createElement("span"); w.className = "w"; w.textContent = s; f.appendChild(w); wds.push(w);
+        });
+        node.replaceChild(f, n);
+      });
+    })(also);
+    var unit = function(v){ return Math.max(0, Math.min(1, v)); };
+    var move = function(){
+      mq = false;
+      var vh = window.innerHeight, y = window.scrollY, r;
+      bar.style.setProperty("--read", unit(y / (root.scrollHeight - vh)).toFixed(4));
+      if (y < hero.offsetHeight + 200) hero.style.setProperty("--sc", unit(y / (hero.offsetHeight * .8)).toFixed(3));
+      r = two.getBoundingClientRect(); two.style.setProperty("--t", unit((vh * .96 - r.top) / (vh * .4)).toFixed(3));
+      r = also.getBoundingClientRect();
+      var lit = Math.round(unit((vh * .84 - r.top) / (r.height + vh * .28)) * wds.length);
+      if (lit !== litNow) { for (var i = 0; i < wds.length; i++) wds[i].classList.toggle("lit", i < lit); litNow = lit; }
+      r = fin.getBoundingClientRect(); fin.style.setProperty("--t", unit((vh - r.top) / (vh * .8)).toFixed(3));
+    };
+    var nudge = function(){ if (!mq) { mq = true; requestAnimationFrame(move); } };
+    window.addEventListener("scroll", nudge, { passive: true }); window.addEventListener("resize", nudge); move();
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      hero.addEventListener("pointermove", function(e){
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+        hero.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+      });
+      hero.addEventListener("pointerleave", function(){ hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
+    }
+
+    // the three zeros count down to zero when they come into view
+    var zs = d.querySelectorAll(".zeros .z"), zio = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return; zio.unobserve(e.target);
+        var el = e.target, n = 9, gap = 55;
+        (function tick(){
+          el.textContent = n;
+          if (el.animate) el.animate([{ transform: "translateY(-16%)", opacity: .25 }, { transform: "none", opacity: 1 }], { duration: Math.min(gap, 260), easing: "ease-out" });
+          if (n-- > 0) { gap *= 1.28; setTimeout(tick, gap); }
+        })();
+      });
+    }, { threshold: .6 });
+    zs.forEach(function(z, i){ z.textContent = 9; setTimeout(function(){ zio.observe(z); }, i * 140); });
+
+    // the schedule demo: a sentence is typed, the offer is approved, the hours roll
+    var board = d.getElementById("board"), typed = board.querySelector(".typed"), line = typed.textContent, ts = board.querySelectorAll(".rows .t"), lis = board.querySelectorAll(".rows li");
+    var was = [1080, 1170, 1215, 1290, 1380], seen = false, runId = 0;
+    var fmt = function(v){ v = Math.round(v); return pad(Math.floor(v / 60)) + ":" + pad(v % 60); };
+    var wait = function(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); };
+    var cls = function(on, off){ (off || "").split(" ").forEach(function(c){ if (c) board.classList.remove(c); }); (on || "").split(" ").forEach(function(c){ if (c) board.classList.add(c); }); };
+    var roll = function(el, a, z, delay){
+      var t0 = null;
+      setTimeout(function(){ requestAnimationFrame(function step(t){
+        if (t0 === null) t0 = t; var u = unit((t - t0) / 650); u = 1 - Math.pow(1 - u, 3);
+        el.textContent = fmt(a + (z - a) * u); if (u < 1) requestAnimationFrame(step);
+      }); }, delay);
+    };
+    var play = async function(){
+      var me = ++runId, live = function(){ return seen && me === runId; };
+      while (live()) {
+        cls("", "done push-on offer-on ok think"); typed.textContent = "";
+        ts.forEach(function(t, i){ t.textContent = fmt(was[i]); }); lis.forEach(function(l){ l.classList.remove("mv"); });
+        await wait(900); if (!live()) return;
+        for (var i = 1; i <= line.length; i++) { typed.textContent = line.slice(0, i); await wait(48 + (i * 37) % 60); if (!live()) return; }
+        await wait(350); cls("think"); await wait(1000); if (!live()) return;
+        cls("offer-on", "think"); await wait(1500); if (!live()) return;
+        cls("ok"); await wait(380); cls("done", "offer-on ok");
+        for (var k = 1; k < ts.length; k++) { roll(ts[k], was[k], was[k] + 30, (k - 1) * 130); lis[k].classList.add("mv"); }
+        await wait(1500); if (!live()) return;
+        cls("push-on"); await wait(3600);
+      }
+    };
+    new IntersectionObserver(function(es){ seen = es[0].isIntersecting; if (seen) play(); else runId++; }, { threshold: .35 }).observe(board);
   }
 
   if (!("IntersectionObserver" in window)) { d.querySelectorAll(".rv").forEach(function(e){ e.classList.add("in"); }); return; }
