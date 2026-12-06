@@ -545,6 +545,12 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 .close .wrap{position:relative;z-index:1}
 .close .ring{width:min(560px,82vw);margin:0;translate:-50% -50%;opacity:.24;transition:none;--gap:calc(15% + (1 - var(--t,1)) * 80%)}
 .mo .close .mark{transform:scale(calc(.5 + .5 * var(--t,1))) rotate(calc((1 - var(--t,1)) * -60deg))}
+
+/* the screen recording takes the place of the still once it is actually playing */
+.phone video{display:none;width:100%;border-radius:32px;aspect-ratio:1008/2183;object-fit:cover;background:#F6F2F4}
+.phone.live video{display:block}
+.phone.live > img,.phone.live .toast{display:none}
+@media (max-width:1020px){ .hero .phone video{border-radius:clamp(21px,5.6vw,32px)} }
 </style>
 </head>
 <body>
@@ -921,6 +927,19 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
       });
       hero.addEventListener("pointerleave", function(){ hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
     }
+
+    // the groom's phone in the hero plays a screen recording of the app: the countdown ends and the two albums open
+    var hp = d.querySelector(".hero-phone.g .phone"), net = navigator.connection;
+    if (hp && !(net && net.saveData)) window.addEventListener("load", function(){
+      var v = d.createElement("video");
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("disablepictureinpicture", "");
+      v.setAttribute("aria-label", "הקלטת מסך מהאפליקציה: הספירה לאחור נגמרת, מופיע מזל טוב, והאלבומים של שני הצדדים נפתחים לאלבום אחד");
+      [["img/reveal.mp4", "video/mp4"], ["img/reveal.webm", "video/webm"]].forEach(function(s){ var e = d.createElement("source"); e.src = s[0]; e.type = s[1]; v.appendChild(e); });
+      v.addEventListener("playing", function(){ hp.classList.add("live"); });
+      hp.appendChild(v);
+      new IntersectionObserver(function(es){ if (es[0].isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }, { threshold: .15 }).observe(hp);
+    });
 
     // the three zeros count down to zero when they come into view
     var zs = d.querySelectorAll(".zeros .z"), zio = new IntersectionObserver(function(es){
