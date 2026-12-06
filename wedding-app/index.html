@@ -715,6 +715,57 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
 @media (max-width:620px){ .demo{width:52px;height:52px;border-radius:14px} .extras li{gap:12px} }
 .also .extras li{color:var(--ink)}
 @media (max-width:620px){ .extras .x-t{font-size:20px} }
+
+/* extras, third take: cards. A swipe row with snapping on phones, a 4-by-2 grid on desktop. */
+.extras{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(18px,3vw,30px)}
+.extras li{flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;border-radius:22px;background:color-mix(in srgb,var(--k) 9%,var(--surface));overflow:hidden;transition:background-color .45s ease, transform .5s cubic-bezier(.2,.8,.2,1), opacity .6s ease}
+.extras .demo{order:0;margin:0;width:auto;height:132px;border-radius:0;box-shadow:none;background:none;color:color-mix(in srgb,var(--k) 55%,var(--muted));transform:none}
+.extras .demo > *{scale:1}
+.extras .demo{--z:2.1}
+.extras .demo::before{content:"";position:absolute;width:58px;height:58px}
+.extras li .demo{display:block}
+.extras li .demo > svg,.extras li .demo > .screen{position:absolute;top:50%;left:50%;margin:-14px 0 0 -14px;scale:var(--z)}
+.extras li .demo > .screen{margin:-12px 0 0 -18px}
+.extras .x{padding:0 16px 18px;gap:5px}
+.extras .x-t{font-size:20px;line-height:1.22}
+.extras .x-d{font-size:14.5px}
+.extras li.on{background:color-mix(in srgb,var(--k) 20%,var(--surface));transform:translateY(-4px)}
+.extras li.on .demo{color:var(--k);background:none;box-shadow:none;transform:none}
+.mo .extras.in li:not(.on) .x-t,.mo .extras.in li:not(.on) .x-d{opacity:1}
+/* scene pieces, re-placed for the larger stage */
+.extras .d1 .fly{top:38px;right:50%;margin-right:-34px;width:13px;height:13px;border-radius:3px}
+.extras .d3 .bar{bottom:38px;width:18px;height:30px;border-radius:5px 5px 0 0}
+.extras .d3 .bg{right:50%;margin-right:4px}.extras .d3 .bb{left:50%;margin-left:4px;height:42px}
+.extras .d3 em{top:22px;right:50%;margin-right:2px;font-size:17px}
+.extras .d4 svg{left:50%;top:50%;margin:-30px 0 0 -52px;scale:1.7}
+.extras .d4 .road{left:50%;right:auto;width:74px;margin-left:-28px;bottom:44px}
+.extras .d4 .car{right:50%;margin-right:-50px;bottom:38px;width:14px;height:14px}
+@keyframes d-drive{0%{transform:none;opacity:0}15%{opacity:1}80%{transform:translateX(-66px);opacity:1}100%{transform:translateX(-66px);opacity:0}}
+.extras .d8 .badge{top:38px;right:50%;margin-right:-24px;width:13px;height:13px}
+.x-dots{display:none}
+@media (max-width:899px){
+  .extras{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding:6px var(--pad) 10px;scroll-padding-inline:var(--pad);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .extras::-webkit-scrollbar{display:none}
+  .extras li{flex:none;width:min(74vw,300px);scroll-snap-align:center}
+  .extras .demo{height:150px;--z:2.5}
+  .mo .extras.in li:not(.on){opacity:.55;transform:scale(.95)}
+  .extras li.on{transform:none}
+  .x-dots{display:flex;justify-content:center;gap:4px;margin-top:8px}
+  .x-dots button{width:22px;height:22px;display:grid;place-items:center}
+  .x-dots button::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .3s ease, background-color .3s ease}
+  .x-dots button[aria-current="true"]::before{width:20px;background:var(--ink)}
+  .x-dots button[aria-current="true"]{width:34px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .extras li{transform:translateY(22px);opacity:0}
+  .mo .extras.in li{opacity:1;transform:none}
+  .mo .extras.in li.on{transform:translateY(-4px)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:899px){
+  .mo .extras.in li.on{transform:none}
+  .mo .extras.in{animation:peek 1.1s cubic-bezier(.3,0,.2,1) .5s 1 both}
+}
+@keyframes peek{0%,100%{translate:0}45%{translate:34px}}
 </style>
 </head>
 <body>
@@ -1207,10 +1258,31 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));font-size:14.
       });
     });
 
-    // the extras: the row in the middle of the screen comes alive, or the one you tap
-    var xs = [].slice.call(d.querySelectorAll("#extras li")), wake = function(li){ xs.forEach(function(x){ x.classList.toggle("on", x === li); }); };
-    var xio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) wake(e.target); }); }, { rootMargin: "-46% 0px -46% 0px" });
-    xs.forEach(function(li){ xio.observe(li); li.addEventListener("click", function(){ wake(li); }); });
+    // the extras: a swipe row on phones (the card in the middle plays), a grid on desktop where a spotlight walks through the cards until you point at one
+    var ex = d.getElementById("extras"), xs = [].slice.call(ex.children), dots = d.createElement("p"), spot = 0, roam = null;
+    var wake = function(li){ xs.forEach(function(x, k){ var on = x === li; x.classList.toggle("on", on); if (dots.children[k]) dots.children[k].setAttribute("aria-current", on); }); };
+    dots.className = "x-dots";
+    xs.forEach(function(li, k){
+      var b = d.createElement("button"); b.type = "button"; b.setAttribute("aria-label", li.querySelector(".x-t").textContent);
+      b.addEventListener("click", function(){ li.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }); dots.appendChild(b);
+    });
+    ex.parentNode.insertBefore(dots, ex.nextSibling);
+    var wide = matchMedia("(min-width:900px)");
+    var xq = false, nearest = function(){
+      xq = false; if (wide.matches) return;
+      var r = ex.getBoundingClientRect(), mid = r.left + r.width / 2, best = xs[0], gap = 1e9;
+      xs.forEach(function(li){ var q = li.getBoundingClientRect(), g = Math.abs(q.left + q.width / 2 - mid); if (g < gap) { gap = g; best = li; } });
+      if (!best.classList.contains("on")) wake(best);
+    };
+    ex.addEventListener("scroll", function(){ if (!xq) { xq = true; requestAnimationFrame(nearest); } }, { passive: true });
+    xs.forEach(function(li){
+      li.addEventListener("pointerenter", function(e){ if (wide.matches && e.pointerType === "mouse") { clearInterval(roam); roam = null; wake(li); } });
+    });
+    nearest();
+    new IntersectionObserver(function(es){
+      var seen = es[0].isIntersecting; clearInterval(roam); roam = null;
+      if (seen && wide.matches) { wake(xs[spot]); roam = setInterval(function(){ spot = (spot + 1) % xs.length; wake(xs[spot]); }, 2400); }
+    }, { threshold: .3 }).observe(ex);
 
     // buttons lean towards the pointer on desktop
     if (matchMedia("(hover:hover) and (pointer:fine)").matches) d.querySelectorAll(".hero .btn, .close .btn").forEach(function(bt){
