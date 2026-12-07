@@ -3,10 +3,29 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["W2D8369KKL.com.shneitzdadim.app"],
-        "components": [{ "/": "/j/*", "comment": "invite links open the app" }],
+        "appIDs": [
+          "W2D8369KKL.com.shneitzdadim.app"
+        ],
+        "components": [
+          {
+            "/": "/",
+            "comment": "the short link opens the app"
+          },
+          {
+            "/": "/go",
+            "comment": "the short link opens the app"
+          },
+          {
+            "/": "/j/*",
+            "comment": "invite links open the app"
+          }
+        ],
         "appID": "W2D8369KKL.com.shneitzdadim.app",
-        "paths": ["/j/*"]
+        "paths": [
+          "/",
+          "/go",
+          "/j/*"
+        ]
       }
     ]
   }
