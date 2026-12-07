@@ -2420,6 +2420,67 @@ function recapJobSheet() {
     recapUi();
   });
 }
+// What the user watches before the film plays: the moments arrive from both sides, fall into each side's lane
+// in story order, then snap to the beat of the song. It shows the real choices the film is built from.
+function planDraw(x, P, t) {
+  const Wd = 1080, Ht = 1920, gold = "#C9A65A", col = { groom: "#2E7F83", bride: "#C2557A", together: gold };
+  const ease = v => v < 0 ? 0 : v > 1 ? 1 : v * v * (3 - 2 * v), eo = v => v < 0 ? 0 : v > 1 ? 1 : 1 - Math.pow(1 - v, 3);
+  const g = x.createLinearGradient(0, 0, 0, Ht); g.addColorStop(0, "#1D1520"); g.addColorStop(1, "#120D14"); x.fillStyle = g; x.fillRect(0, 0, Wd, Ht);
+  const T1 = P.loadEnd == null ? Infinity : P.loadEnd, stage = t < T1 ? 0 : t < T1 + 1.2 ? 1 : 2;
+  const N = P.total || P.items.length, got = P.items.filter(m => m.at <= t).length;
+  const heads = [["אוספים את הרגעים", `${got} מתוך ${N} · משני הצדדים`], ["בונים את הסיפור", P.lanes.map(l => l.label).join(" · ")], ["חותכים על הביט", `${Math.round(P.bpm)} BPM · כל מעבר על פעימה`]];
+  const sa = stage === 0 ? 1 : ease((t - T1 - (stage === 2 ? 1.2 : 0)) / .35);
+  x.save(); x.textAlign = "center"; x.direction = "rtl"; x.globalAlpha = sa;
+  x.fillStyle = "#F6EEF2"; x.font = '500 86px "Frank Ruhl Libre", serif'; x.fillText(heads[stage][0], Wd / 2, 250 + 18 * (1 - sa));
+  x.fillStyle = gold; x.font = '400 40px "Rubik", sans-serif'; x.fillText(heads[stage][1], Wd / 2, 326 + 18 * (1 - sa)); x.restore();
+  // a grid while they arrive
+  const cols = N > 30 ? 6 : N > 12 ? 5 : 4, gap = 14, rows = Math.ceil(N / cols);
+  let gw = (986 - (cols - 1) * gap) / cols; if (rows * (gw * 4 / 3 + gap) > 1340) gw = (1340 / rows - gap) * .75;
+  const gh = gw * 4 / 3, gx0 = (Wd - (cols * gw + (cols - 1) * gap)) / 2;
+  const gridPos = i => { const c = i % cols, r = Math.floor(i / cols); return [Wd - gx0 - (c + 1) * gw - c * gap, 420 + r * (gh + gap), gw, gh]; };
+  // then one lane per side, in the order of the film
+  const L = Math.max(1, P.lanes.length), maxK = Math.max(1, ...P.lanes.map(l => l.n));
+  const lw = Math.min(150, (986 - (maxK - 1) * 10) / maxK), lh = lw * 4 / 3, lsp = lh + 130, ly0 = 430 + Math.max(0, (1380 - (L * lsp + 170)) / 2);
+  const lanePos = m => [Wd - 47 - (m.k + 1) * lw - m.k * 10, ly0 + m.lane * lsp + 40, lw, lh];
+  const ph = eo((t - T1 - 1.2) / 1.1);
+  if (stage > 0) P.lanes.forEach((l, j) => {
+    x.save(); x.globalAlpha = ease((t - T1 - .3 - j * .12) / .4); x.fillStyle = col[l.ch] || gold; x.font = '500 42px "Rubik", sans-serif';
+    x.textAlign = "right"; x.direction = "rtl"; x.fillText(l.label, Wd - 47, ly0 + j * lsp + 16); x.restore();
+  });
+  P.items.forEach((m, i) => {
+    if (m.at > t) return;
+    let [bx, by, bw, bh] = gridPos(i);
+    if (stage > 0 && m.lane != null) {
+      const q = eo((t - T1 - i * .02) / .8), [cx, cy, cw, ch] = lanePos(m);
+      bx += (cx - bx) * q; by += (cy - by) * q; bw += (cw - bw) * q; bh += (ch - bh) * q;
+    }
+    const snapAt = m.f == null ? Infinity : T1 + 1.2 + 1.1 * (1 - Math.cbrt(1 - m.f));
+    const s = (.7 + .3 * eo((t - m.at) / .35)) * (t >= snapAt ? 1 + .12 * (1 - eo((t - snapAt) / .3)) : 1);
+    const w = bw * s, h = bh * s, X = bx + (bw - w) / 2, Y = by + (bh - h) / 2, r = 12 * w / 186;
+    const box = () => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+    x.save(); x.globalAlpha = ease((t - m.at) / .2);
+    box(); x.fillStyle = "#2A2230"; x.fill(); x.save(); box(); x.clip();
+    const src = m.im, iw = src && (src.videoWidth || src.width), ih = src && (src.videoHeight || src.height);
+    if (iw && ih) { const k = Math.max(w / iw, h / ih); try { x.drawImage(src, X + (w - iw * k) / 2, Y + (h - ih * k) / 2, iw * k, ih * k); } catch {} }
+    x.fillStyle = col[m.ch] || gold; x.fillRect(X, Y + h - Math.max(5, h * .03), w, Math.max(5, h * .03)); x.restore();
+    if (m.vid) {
+      const rr = w * .13, cx = X + w / 2, cy = Y + h / 2; x.fillStyle = "rgba(18,13,20,.55)"; x.beginPath(); x.arc(cx, cy, rr, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#fff"; x.beginPath(); x.moveTo(cx - rr * .35, cy - rr * .5); x.lineTo(cx + rr * .55, cy); x.lineTo(cx - rr * .35, cy + rr * .5); x.fill();
+    }
+    if (t >= snapAt) { x.strokeStyle = gold; x.lineWidth = Math.max(3, w * .03); box(); x.stroke(); }
+    x.restore();
+  });
+  // the beat ruler and a playhead that locks every cut to a beat
+  if (stage === 2) {
+    const a = ease((t - T1 - 1.2) / .3), y = ly0 + L * lsp + 30, n = 32, x0 = 47, x1 = Wd - 47;
+    x.save(); x.globalAlpha = a;
+    for (let k = 0; k < n; k++) {
+      const f = (k + .5) / n, fx = x1 - f * (x1 - x0), near = Math.max(0, 1 - Math.abs(f - ph) * n / 1.5), hh = 26 + (k % 4 === 0 ? 22 : 0) + 56 * near;
+      x.fillStyle = f <= ph ? gold : "rgba(246,238,242,.22)"; x.fillRect(fx - 5, y + 60 - hh / 2, 10, hh);
+    }
+    x.fillStyle = "#F6EEF2"; x.fillRect(x1 - ph * (x1 - x0) - 2, y - 6, 4, 132); x.restore();
+  }
+}
 async function makeRecap(pick, preview, onProg, music = { score: makeScore("build", newSeed()) }, ctl = {}) {
   let instP = null;
   if (!canCompress()) throw new ApiError("too_big");
@@ -2429,9 +2490,13 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } }
   if (ac) { try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1500))]); } catch {} }
 
-  // 1) load everything first, so nothing stalls once recording starts
+  // 1) load everything first, so nothing stalls once recording starts; meanwhile the preview shows the plan forming
   if (music.score && ac) instP = loadScoreInstruments(ac, music.score).catch(e => { console.warn("instruments", e); return null; });
   const media = [];
+  const P = { items: [], lanes: [], bpm: 60 / BEAT, total: pick.length, loadEnd: null }, pt0 = performance.now(), pnow = () => (performance.now() - pt0) / 1000;
+  const pcv = document.createElement("canvas"); pcv.width = Wd; pcv.height = Ht; const pctx = pcv.getContext("2d");
+  const pdraw = () => { const c = ctl.preview || preview; if (!c || !c.isConnected) return; planDraw(pctx, P, pnow()); c.getContext("2d").drawImage(pcv, 0, 0, c.width, c.height); };
+  const piv = setInterval(pdraw, 1000 / 30);
   for (let i = 0; i < pick.length; i++) {
     const p = pick[i];
     try {
@@ -2442,10 +2507,12 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
         let poster = null; try { if (p.thumb_path) poster = await loadForCanvas(pub(p.thumb_path)); } catch {}
         media.push({ p, kind: "vid", ...c, im: poster });
       } else media.push({ p, kind: "img", im: await loadForCanvas(pub(p.path)), beats: PB });
+      const m = media[media.length - 1];
+      m.plan = { im: m.im || m.v, ch: recapChapter(p), vid: p.kind === "video", at: pnow() }; P.items.push(m.plan);
     } catch (e) { console.warn("recap skip", e); }
     onProg((i + 1) / pick.length * .15);
   }
-  if (media.length < 3) throw new Error("not enough media");
+  if (media.length < 3) { clearInterval(piv); throw new Error("not enough media"); }
   media.forEach(m => { const src = m.im || m.v; const w = m.kind === "vid" ? m.v.videoWidth : m.im.width, h = m.kind === "vid" ? m.v.videoHeight : m.im.height; m.wide = w / h > .8; if (m.wide) try { m.bg = blurredOf(src); } catch {} });
 
   // 2) the timeline: intro · groom's side · bride's side · "together" split · together · outro
@@ -2481,6 +2548,12 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
   segs.forEach(s => { s.t = s.tb * BEAT; s.dur = s.beats * BEAT; });
   const total = tb * BEAT + .6;
   const sec = { intro: HB * BEAT, drop: dropB * BEAT, outro: outB * BEAT, total };
+  { // the plan: lanes in film order, and where each moment falls in the film
+    const order = segs.filter(s => s.m).map(s => s.m), keys = [...new Set(order.map(m => recapChapter(m.p)))];
+    P.lanes = keys.map(k => ({ ch: k, label: multi ? chapLabel[k] : "הסרטון", n: 0 }));
+    order.forEach((m, j) => { const it = m.plan; if (!it) return; const l = keys.indexOf(recapChapter(m.p)); it.lane = l; it.k = P.lanes[l].n++; it.f = (j + .5) / order.length; });
+    P.loadEnd = pnow();
+  }
 
   // 3) drawing
   const cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
@@ -2679,6 +2752,9 @@ async function makeRecap(pick, preview, onProg, music = { score: makeScore("buil
     const pc = pvOf(); if (pc) pc.getContext("2d").drawImage(cv, 0, 0, pc.width, pc.height);
   };
 
+  // let the plan finish on screen (about two seconds), then record
+  { const left = P.loadEnd + 2.5 - pnow(); if (left > 0) await new Promise(r => setTimeout(r, left * 1000)); }
+  clearInterval(piv);
   // 4) record, with the picture clock locked to the music clock
   const inst = instP ? await instP : null;
   ctl.onTotal && ctl.onTotal(total);
