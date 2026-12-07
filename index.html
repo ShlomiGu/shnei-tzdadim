@@ -2031,24 +2031,45 @@ async function recapMood(pick, seed) {
 }
 // your own song: find the tempo and the first beat, so the cuts still fall on the music
 function analyzeSong(buf) {
-  const sr = buf.sampleRate, ch = buf.getChannelData(0), hop = Math.round(sr / 100);
-  const n = Math.floor(Math.min(ch.length, sr * 120) / hop), env = new Float32Array(n), lvl = new Float32Array(n);
-  let prev = 0;
-  for (let i = 0; i < n; i++) { let e = 0; for (let j = 0; j < hop; j += 4) { const v = ch[i * hop + j]; e += v * v; } e = Math.sqrt(e / (hop / 4)); lvl[i] = e; env[i] = Math.max(0, e - prev); prev = e; }
-  let best = 0, bestBpm = 100;
-  for (let bpm = 64; bpm <= 160; bpm += .5) {
-    const lag = 6000 / bpm; let s = 0;
-    for (let i = 0; i + 2 * lag < n; i += 2) s += env[i] * (env[Math.round(i + lag)] + .5 * env[Math.round(i + 2 * lag)]);
-    s *= Math.exp(-Math.pow(Math.log2(bpm / 105), 2) * 1.2);
+  // half the sample rate first (still covers 8 kHz): the same detail at half the work
+  const c0 = buf.getChannelData(0), half = buf.sampleRate >= 32000, sr = half ? buf.sampleRate / 2 : buf.sampleRate, len = Math.min(half ? c0.length >> 1 : c0.length, Math.round(sr * 120));
+  let ch = c0; if (half) { ch = new Float32Array(len); for (let i = 0; i < len; i++) ch[i] = .5 * (c0[2 * i] + c0[2 * i + 1]); }
+  const hop = Math.round(sr / 100), fps = sr / hop, N = 1024, NB = 24, n = Math.max(0, Math.floor((len - N) / hop));
+  // onsets: how much each of 24 log-spaced bands (up to 8 kHz) grows from one 10 ms frame to the next, on a log scale
+  const top = Math.min(N / 2, Math.round(8000 / sr * N)), edges = [];
+  for (let b = 0; b <= NB; b++) { const e = Math.round(2 * Math.pow(top / 2, b / NB)); if (!edges.length || e > edges[edges.length - 1]) edges.push(e); }
+  const nb = edges.length - 1, win = new Float32Array(N), re = new Float32Array(N), im = new Float32Array(N), rev = new Uint32Array(N);
+  for (let i = 0; i < N; i++) { win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1)); let r = 0; for (let b = 1, x = i; b < N; b <<= 1, x >>= 1) r = (r << 1) | (x & 1); rev[i] = r; }
+  const cosT = new Float32Array(N / 2), sinT = new Float32Array(N / 2); for (let i = 0; i < N / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / N); sinT[i] = -Math.sin(2 * Math.PI * i / N); }
+  const bands = new Float32Array(n * nb), lvl = new Float32Array(n); let bmax = 1e-9;
+  for (let f = 0; f < n; f++) {
+    const o = f * hop; let e = 0;
+    for (let i = 0; i < N; i++) { const v = ch[o + i]; re[rev[i]] = v * win[i]; im[rev[i]] = 0; if (i < hop) e += v * v; }
+    lvl[f] = Math.sqrt(e / hop);
+    for (let s = 2; s <= N; s <<= 1) { const h = s >> 1, st = N / s; for (let k = 0; k < N; k += s) for (let j = 0; j < h; j++) { const c = cosT[j * st], d = sinT[j * st], a = k + j, b = a + h, tr = re[b] * c - im[b] * d, ti = re[b] * d + im[b] * c; re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; } }
+    for (let b = 0; b < nb; b++) { let s = 0; for (let k = edges[b]; k < edges[b + 1]; k++) s += Math.sqrt(re[k] * re[k] + im[k] * im[k]); bands[f * nb + b] = s; if (s > bmax) bmax = s; }
+  }
+  const flux = new Float32Array(n);
+  for (let f = 1; f < n; f++) { let s = 0; for (let b = 0; b < nb; b++) { const d = Math.log1p(100 * bands[f * nb + b] / bmax) - Math.log1p(100 * bands[(f - 1) * nb + b] / bmax); if (d > 0) s += d; } flux[f] = s; }
+  // keep only what rises above the last half second
+  const env = new Float32Array(n); { let acc = 0; const W = Math.round(fps / 2); for (let i = 0; i < n + W / 2; i++) { if (i < n) acc += flux[i]; if (i - W >= 0) acc -= flux[i - W]; const c = i - W / 2; if (c >= 0 && c < n) env[c] = Math.max(0, flux[c] - acc / W); } }
+  // tempo: the beat length whose 1, 2, 4 and 8 beat repeats line up best, gently preferring ~120 BPM
+  const ML = 700, A = new Float32Array(ML); let mean = 0; for (let i = 0; i < n; i++) mean += env[i]; mean /= n || 1;
+  for (let L = 0; L < ML; L++) { let s = 0; for (let i = 0; i + L < n; i++) s += (env[i] - mean) * (env[i + L] - mean); A[L] = s; }
+  const ac = L => { const a = Math.floor(L), t = L - a; return a + 1 < ML ? A[a] * (1 - t) + A[a + 1] * t : 0; };
+  let best = -Infinity, bestBpm = 120;
+  for (let bpm = 60; bpm <= 180; bpm += .5) {
+    const lag = 60 * fps / bpm; let s = 0, c = 0; for (const k of [1, 2, 4, 8]) { if (k * lag < ML - 1) { s += ac(k * lag); c++; } }
+    s = s / c * Math.exp(-.5 * Math.pow(Math.log2(bpm / 120), 2));
     if (s > best) { best = s; bestBpm = bpm; }
   }
-  const per = 6000 / bestBpm; let ph = 0, phBest = -1;
-  for (let o = 0; o < per; o++) { let s = 0; for (let k = o; k < n; k += per) s += env[Math.round(k)] || 0; if (s > phBest) { phBest = s; ph = o; } }
-  const mean = lvl.reduce((a, b) => a + b, 0) / n;
+  const per = 60 * fps / bestBpm; let ph = 0, phBest = -1;
+  for (let o = 0; o < per; o += .5) { let s = 0; for (let k = o; k < n; k += per) s += env[Math.round(k)] || 0; if (s > phBest) { phBest = s; ph = o; } }
+  let lm = 0; for (let i = 0; i < n; i++) lm += lvl[i]; lm /= n || 1;
   let start = ph;
   // skip a quiet intro: start on the first beat that is already playing at full strength
-  while (start + per < n) { let e = 0, c = 0; for (let k = 0; k < per && start + k < n; k++, c++) e += lvl[Math.round(start + k)]; if (e / c > mean * .55) break; start += per; }
-  return { bpm: Math.round(bestBpm * 2) / 2, start: start / 100 };
+  while (start + per < n) { let e = 0, c = 0; for (let k = 0; k < per && start + k < n; k++, c++) e += lvl[Math.round(start + k)]; if (e / c > lm * .55) break; start += per; }
+  return { bpm: Math.round(bestBpm * 2) / 2, start: start / fps + N / 2 / sr }; // a frame hears a beat about half a window early
 }
 let RECAP_SONG = null;
 // ---- the song library (real recordings, CC BY, see songs/CREDITS.md) ----
