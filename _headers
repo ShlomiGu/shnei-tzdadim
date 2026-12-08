@@ -1,0 +1,13 @@
+# Cloudflare Pages headers (Netlify reads the same from netlify.toml)
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+
+# the old address checks this before it sends anyone over (see mv.js)
+/move-ok.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache
