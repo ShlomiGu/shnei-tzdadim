@@ -8,7 +8,8 @@
 // A plain server redirect: no page in between, no ads, no tracking.
 import type { Config } from "@netlify/edge-functions";
 
-const SITE = "https://twosides.co.il/";
+// until twosides.co.il answers, the old address (mv.js moves people over, signed in, once it does)
+const SITE = "https://shlomigu.github.io/shnei-tzdadim/";
 const APP_STORE = "https://apps.apple.com/app/id6830552852";
 const BOT = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|pinterest|googlebot|bingbot|applebot|embedly|vkshare|redditbot/i;
 
