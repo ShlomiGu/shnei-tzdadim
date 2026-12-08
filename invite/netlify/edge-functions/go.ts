@@ -1,5 +1,5 @@
-// The short link: shnei-tzdadim.netlify.app (Instagram bio, posts, QR, WhatsApp).
-// - iPhone with the app installed: iOS opens the app straight from the link (Universal Links, "/" in
+// The short link: twosides.co.il/go (Instagram bio, stories, QR, WhatsApp).
+// - iPhone with the app installed: iOS opens the app straight from the link (Universal Links, "/go" in
 //   /.well-known/apple-app-site-association), so this never runs.
 // - iPhone / iPad without the app, or inside an in-app browser that ignores Universal Links: the App Store page
 //   (it shows "Open" when the app is installed).
@@ -8,7 +8,7 @@
 // A plain server redirect: no page in between, no ads, no tracking.
 import type { Config } from "@netlify/edge-functions";
 
-const SITE = "https://shlomigu.github.io/shnei-tzdadim/";
+const SITE = "https://twosides.co.il/";
 const APP_STORE = "https://apps.apple.com/app/id6830552852";
 const BOT = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|pinterest|googlebot|bingbot|applebot|embedly|vkshare|redditbot/i;
 
@@ -19,7 +19,7 @@ const preview = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="u
 <meta property="og:title" content="שני צדדים · האפליקציה ליום החתונה">
 <meta property="og:description" content="כל צד מצלם את הבוקר שלו, ובחופה הכל נחשף. חינם להורדה.">
 <meta property="og:image" content="${SITE}og.png">
-<meta property="og:url" content="https://shnei-tzdadim.netlify.app/">
+<meta property="og:url" content="https://twosides.co.il/go">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6830552852">
@@ -35,4 +35,4 @@ export default async (req: Request) => {
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "private, no-store", vary: "user-agent" } });
 };
 
-export const config: Config = { path: ["/", "/go"] };
+export const config: Config = { path: ["/go", "/go/"] };

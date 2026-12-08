@@ -2,13 +2,14 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="mv.js"></script>
 <meta name="apple-itunes-app" content="app-id=6830552852">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>שני צדדים</title>
 <meta name="description" content="אפליקציית יום החתונה לחבורת החתן וחבורת הכלה: אלבומים נפרדים, טיזרים, חשיפה בחופה, לו״ז ומשימות.">
 <meta property="og:title" content="שני צדדים · יום החתונה">
 <meta property="og:description" content="קיבלתם קוד? הצטרפו לחבורה, צלמו בשקט, והכל נחשף בחופה.">
-<meta property="og:image" content="https://shlomigu.github.io/shnei-tzdadim/og.png">
+<meta property="og:image" content="https://twosides.co.il/og.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#F6F2F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#140F16" media="(prefers-color-scheme: dark)">
@@ -837,7 +838,7 @@ function ago(t) {
   return new Date(t).toLocaleDateString("he-IL");
 }
 const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const SITE_URL = "https://shlomigu.github.io/shnei-tzdadim/";
+const SITE_URL = "https://twosides.co.il/";
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // invite links go through a small page that gives WhatsApp the couple photo, then opens the app (invite/ in the repo)
 /* ============ links that open the app ============ */
@@ -3350,7 +3351,7 @@ function renderLanding() {
       <div class="feat"><span class="fi" style="color:var(--bride)">${ic("eye", 20)}</span><span><b>טיזרים מטושטשים</b><span>רמזים קטנים לצד השני, בלי לגלות הכל</span></span></div>
       <div class="feat"><span class="fi" style="color:var(--gold)">${ic("sparkle", 20)}</span><span><b>חשיפה בחופה</b><span>כל התמונות נפתחות לשני הצדדים ברגע אחד</span></span></div>
     </div>
-    <a class="link small" style="display:block;text-align:center;margin-top:-6px;text-decoration:underline;text-underline-offset:4px" href="https://shlomigu.github.io/shnei-tzdadim/wedding-app/" target="_blank" rel="noopener">איך זה עובד? כל מה שיש באפליקציה</a>
+    <a class="link small" style="display:block;text-align:center;margin-top:-6px;text-decoration:underline;text-underline-offset:4px" href="https://twosides.co.il/wedding-app/" target="_blank" rel="noopener">איך זה עובד? כל מה שיש באפליקציה</a>
     ${myWeddings().length ? `<div class="stack"><p class="small muted" style="text-align:center">החתונות שלכם במכשיר הזה</p>${weddingRows(myWeddings(), null)}</div>` : ""}
     <div class="stack">
       <button class="btn block" data-act="go-join" style="background:var(--ink);color:var(--bg)">יש לי קוד הצטרפות</button>

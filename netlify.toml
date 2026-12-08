@@ -1,0 +1,31 @@
+# twosides.co.il: the whole site on Netlify (the same files GitHub Pages serves), plus
+# - /j/CODE  invite links with a preview of the couple, that open the app when it's installed
+# - /go      the short link: iPhone to the App Store (or straight into the app), everyone else to the site
+# Edge functions live in invite/netlify/edge-functions. No build step: the files are served as they are.
+[build]
+  publish = "."
+  edge_functions = "invite/netlify/edge-functions"
+
+[[headers]]
+  for = "/.well-known/apple-app-site-association"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=3600"
+    Access-Control-Allow-Origin = "*"
+
+# the old address checks this before it sends anyone over (see mv.js)
+[[headers]]
+  for = "/move-ok.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

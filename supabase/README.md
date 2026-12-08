@@ -19,7 +19,7 @@ supabase functions deploy ai-plan --project-ref yexzrxygjzzgsweiaqcm
 אחרי כל שינוי שנעשה ישירות בלוח הבקרה, כדאי לעדכן גם כאן כדי שהמאגר יישאר זהה למה שרץ.
 
 ## ניטור (רק לבעלים)
-- עמוד: https://shlomigu.github.io/shnei-tzdadim/monitor.html (נפתח רק עם המפתח `monitor_key` מטבלת `app_secrets`).
+- עמוד: https://twosides.co.il/monitor.html (נפתח רק עם המפתח `monitor_key` מטבלת `app_secrets`).
 - הפונקציה `monitor` מחזירה תמונת מצב (`monitor_stats`), מריצה בדיקות (`check`, ועם `deep` גם את כל ה-selftest ובקשת AI אמיתית) ושומרת אותן ב-`health_runs`.
 - `pg_cron` מריץ בדיקה מהירה כל שעה (בדקה 41) ובדיקה מלאה כל לילה ב-04:41.
 - שגיאות מהאפליקציה נשמרות ב-`app_events` דרך `log_client_error` (עד 300 בשעה).
@@ -43,7 +43,7 @@ supabase functions deploy ai-plan --project-ref yexzrxygjzzgsweiaqcm
    - `B2_ENDPOINT`: הכתובת שמופיעה בדף הדלי תחת Endpoint, עם `https://` בהתחלה
 
 ## ניהול (רק לבעלים)
-- עמוד: https://shlomigu.github.io/shnei-tzdadim/admin.html, עם אותו מפתח של הניטור (`monitor_key`). אין אליו קישור מהאפליקציה, והוא לא נארז לאפליקציות.
+- עמוד: https://twosides.co.il/admin.html, עם אותו מפתח של הניטור (`monitor_key`). אין אליו קישור מהאפליקציה, והוא לא נארז לאפליקציות.
 - כל הפעולות עוברות דרך הפונקציה `monitor` (`weddings`, `wedding`, `coupons`, `coupon_save`, `coupon_set`, `grant`, `log`) ונרשמות ב-`admin_log`.
 - אחרי 8 מפתחות שגויים מאותה כתובת ב-15 דקות, הכניסה נחסמת לכתובת הזאת.
 - קופון (`coupons`) ומתנה ישירה לחתונה נרשמים ב-`grants`, לא ב-`purchases`, כדי שנתוני ההכנסות יישארו נקיים.

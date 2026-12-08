@@ -8,10 +8,6 @@
         ],
         "components": [
           {
-            "/": "/",
-            "comment": "the short link opens the app"
-          },
-          {
             "/": "/go",
             "comment": "the short link opens the app"
           },
@@ -22,7 +18,6 @@
         ],
         "appID": "W2D8369KKL.com.shneitzdadim.app",
         "paths": [
-          "/",
           "/go",
           "/j/*"
         ]

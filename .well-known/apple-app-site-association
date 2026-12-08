@@ -1,0 +1,27 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "W2D8369KKL.com.shneitzdadim.app"
+        ],
+        "components": [
+          {
+            "/": "/go",
+            "comment": "the short link opens the app"
+          },
+          {
+            "/": "/j/*",
+            "comment": "invite links open the app"
+          }
+        ],
+        "appID": "W2D8369KKL.com.shneitzdadim.app",
+        "paths": [
+          "/go",
+          "/j/*"
+        ]
+      }
+    ]
+  }
+}

@@ -26,9 +26,9 @@
 
 ## קישורים
 
-- [דף המוצר, כולל שאלות ותשובות](https://shlomigu.github.io/shnei-tzdadim/wedding-app/)
-- [האפליקציה בדפדפן](https://shlomigu.github.io/shnei-tzdadim/)
+- [דף המוצר, כולל שאלות ותשובות](https://twosides.co.il/wedding-app/)
+- [האפליקציה בדפדפן](https://twosides.co.il/)
 - [App Store](https://apps.apple.com/il/app/id6830552852)
-- [מדיניות פרטיות](https://shlomigu.github.io/shnei-tzdadim/privacy.html)
-- [תנאי שימוש](https://shlomigu.github.io/shnei-tzdadim/terms.html)
-- [יצירת קשר](https://shlomigu.github.io/shnei-tzdadim/contact.html)
+- [מדיניות פרטיות](https://twosides.co.il/privacy.html)
+- [תנאי שימוש](https://twosides.co.il/terms.html)
+- [יצירת קשר](https://twosides.co.il/contact.html)

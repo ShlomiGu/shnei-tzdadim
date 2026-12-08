@@ -33,7 +33,7 @@ npm run sync        # מעתיק את האתר העדכני לאפליקציה �
    - **צילומי מסך:** `store/screenshots/ios-6.9-1.png` עד `6`, בגודל 6.9 אינץ'.
    - **פרטיות:** `store/privacy-answers.txt`.
    - **הערות לבודקים:** `store/review-notes.txt`. יש שם קודים של חתונת דמו שכבר הכנתי בשרת.
-   - **כתובת מדיניות פרטיות:** https://shlomigu.github.io/shnei-tzdadim/privacy.html
+   - **כתובת מדיניות פרטיות:** https://twosides.co.il/privacy.html
 7. בחרו את הגרסה שהעליתם ולחצו **Submit for Review**.
 
 ## שלב 3: אנדרואיד
