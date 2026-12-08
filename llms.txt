@@ -73,6 +73,9 @@ Shnei Tzdadim ("Two Sides") is an Israeli wedding-day photo sharing app in Hebre
 ## קישורים
 
 - [דף המוצר, כולל שאלות ותשובות](https://shlomigu.github.io/shnei-tzdadim/wedding-app/)
+- [מדריך: ברקוד לתמונות בחתונה, איך אוספים תמונות מהאורחים](https://shlomigu.github.io/shnei-tzdadim/wedding-app/qr-photos/)
+- [מדריך: אלבום משותף לחתונה, השוואה בין וואטסאפ, גוגל פוטוס ואפליקציה ייעודית](https://shlomigu.github.io/shnei-tzdadim/wedding-app/shared-album/)
+- [מדריך: לו״ז יום החתונה, דוגמה שעה אחרי שעה](https://shlomigu.github.io/shnei-tzdadim/wedding-app/wedding-day-schedule/)
 - [האפליקציה בדפדפן](https://shlomigu.github.io/shnei-tzdadim/)
 - [App Store](https://apps.apple.com/il/app/id6830552852)
 - [מדיניות פרטיות](https://shlomigu.github.io/shnei-tzdadim/privacy.html)
