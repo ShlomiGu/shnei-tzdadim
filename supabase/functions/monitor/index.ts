@@ -10,7 +10,7 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const A = Deno.env.get("SUPABASE_ANON_KEY")!;
 const HS = { apikey: SR, Authorization: `Bearer ${SR}` };
 const HA = { apikey: A, Authorization: `Bearer ${A}`, "Content-Type": "application/json" };
-const SITE = "https://shlomigu.github.io/shnei-tzdadim/";
+const SITE = "https://twosides.co.il/";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

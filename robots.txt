@@ -1,0 +1,31 @@
+# twosides.co.il
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /monitor.html
+Disallow: /album.html
+Disallow: /docs/
+Disallow: /reports/
+Disallow: /research_notes/
+Disallow: /supabase/
+Disallow: /app/
+Disallow: /invite/
+
+# Search and AI answer engines are welcome to read the product pages
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot
+Allow: /
+Disallow: /admin.html
+Disallow: /monitor.html
+Disallow: /album.html
+
+Sitemap: https://twosides.co.il/sitemap.xml

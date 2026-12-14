@@ -9,7 +9,7 @@ import type { Config, Context } from "@netlify/edge-functions";
 
 const SB = "https://yexzrxygjzzgsweiaqcm.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlleHpyeHlnanp6Z3N3ZWlhcWNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODk0NzksImV4cCI6MjEwOTI2NTQ3OX0.oxbOFBA4XqjFJ4-WsBSNyh-60_4Rm8Me8CVxzpPKrJY"; // public anon key, same as the app
-const APP = "https://shlomigu.github.io/shnei-tzdadim/";
+const APP = "https://twosides.co.il/";
 const APP_STORE_ID = "6830552852";
 const APP_STORE = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 const SCHEME = "shneitzdadim";

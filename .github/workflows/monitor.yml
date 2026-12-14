@@ -47,7 +47,7 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("## " + ("✅ הכל תקין" if not problems else "❌ יש בעיות") + "\n\n")
               for p in problems: f.write(f"- {p}\n")
-              f.write("\nhttps://shlomigu.github.io/shnei-tzdadim/monitor.html\n")
+              f.write("\nhttps://twosides.co.il/monitor.html\n")
           for p in problems: print("::error::" + p)
           sys.exit(1 if problems else 0)
           '
