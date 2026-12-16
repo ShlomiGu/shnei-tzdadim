@@ -4,6 +4,8 @@ Allow: /
 Disallow: /admin.html
 Disallow: /monitor.html
 Disallow: /album.html
+Disallow: /app.html
+Disallow: /app-site/
 Disallow: /docs/
 Disallow: /reports/
 Disallow: /research_notes/

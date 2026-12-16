@@ -1,0 +1,28 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Robots-Tag: noindex
+
+/
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache
+
+# the native apps load the recap music and songs from here
+/music/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=2592000
+
+/songs/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/brand/*
+  Access-Control-Allow-Origin: *
+
+/venues.json
+  Access-Control-Allow-Origin: *

@@ -2,6 +2,14 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+// The web app lives at app.twosides.co.il. Links that were made for the app (join codes, app screens, the home-screen
+// app) keep working: they move there with the same query and hash.
+(function(){try{var s=location.search,h=location.hash,v=h.slice(1),
+app=/[?&]code=/.test(s)||["home","album","schedule","tasks","teasers","plan","recap"].indexOf(v)>=0||
+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+if(app)location.replace("https://app.twosides.co.il/"+s+h);}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>העמוד לא נמצא | שני צדדים</title>
 <meta name="description" content="העמוד שחיפשתם לא נמצא. שני צדדים, אפליקציה לחתונה לשיתוף תמונות.">
@@ -83,11 +91,11 @@ details p{margin-top:8px}
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/wedding-app/" aria-label="שני צדדים, לדף הבית">
+    <a class="brand" href="/" aria-label="שני צדדים, לדף הבית">
       <img src="/logo-mark.svg" alt="" width="38" height="38">
       <span>שני צדדים</span>
     </a>
-    <a class="btn btn-ink btn-sm" href="/">לאפליקציה</a>
+    <a class="btn btn-ink btn-sm" href="https://app.twosides.co.il/">לאפליקציה</a>
   </div>
 </header>
 <main id="main">
@@ -95,11 +103,11 @@ details p{margin-top:8px}
   <h1>העמוד הזה לא נמצא</h1>
   <p class="sum">אולי הקישור השתנה. הנה המקומות שכנראה חיפשתם:</p>
   <ul>
-    <li><a href="/">לאפליקציה בדפדפן</a>: הצטרפות לחתונה עם קוד</li>
-    <li><a href="/wedding-app/">שני צדדים: איך זה עובד</a></li>
-    <li><a href="/wedding-app/qr-photos/">ברקוד לתמונות בחתונה</a></li>
-    <li><a href="/wedding-app/alternatives/">השוואת אפליקציות לתמונות מהחתונה</a></li>
-    <li><a href="/wedding-app/photo-missions/">משימות צילום לחתונה</a></li>
+    <li><a href="https://app.twosides.co.il/">לאפליקציה בדפדפן</a>: הצטרפות לחתונה עם קוד</li>
+    <li><a href="/">שני צדדים: איך זה עובד</a></li>
+    <li><a href="/qr-photos/">ברקוד לתמונות בחתונה</a></li>
+    <li><a href="/alternatives/">השוואת אפליקציות לתמונות מהחתונה</a></li>
+    <li><a href="/photo-missions/">משימות צילום לחתונה</a></li>
     <li><a href="/contact.html">יצירת קשר</a></li>
   </ul>
   <p class="more" lang="en" dir="ltr">Page not found. <a href="/en/">Two Sides in English</a>.</p>
