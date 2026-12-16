@@ -1,0 +1,5 @@
+# app.twosides.co.il is the web app. The product pages are at https://twosides.co.il/
+User-agent: *
+Disallow:
+
+Sitemap: https://twosides.co.il/sitemap.xml

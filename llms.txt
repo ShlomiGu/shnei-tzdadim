@@ -5,7 +5,8 @@
 ## עובדות
 
 - קהל: זוגות שמתחתנים, המלווים שלהם והאורחים.
-- פלטפורמות: אפליקציה לאייפון (App Store, iOS 15 ומעלה). באנדרואיד ובמחשב עובדת במלואה בדפדפן.
+- פלטפורמות: אפליקציה לאייפון (App Store, iOS 15 ומעלה). באנדרואיד ובמחשב עובדת במלואה בדפדפן, בכתובת app.twosides.co.il.
+- אתר: twosides.co.il (דף המוצר והמדריכים). האפליקציה בדפדפן: app.twosides.co.il.
 - הצטרפות: קוד של 6 תווים ושם. אין הרשמה, מייל, סיסמה או מספר טלפון.
 - מחיר: חינם לכל חתונה, עם כל הפיצ'רים, עד 60 צילומים לחתונה ושמירה של האלבום המלא לשבוע. חבילה מלאה בתשלום חד-פעמי לכל החתונה, בלי מנוי: צילומים בלי הגבלה ושמירת הקבצים המקוריים לתמיד. כל אחד בחתונה יכול לשלם.
 - פרטיות: ההפרדה בין הצדדים נאכפת בשרת. אין פרסומות, אין כלי מעקב ואין מכירת מידע. המידע נשמר בשרתים באירופה.
@@ -26,7 +27,7 @@
 
 ## In English
 
-Two Sides (Hebrew: שני צדדים, "Shnei Tzdadim"; website twosides.co.il) is an Israeli wedding-day photo sharing app in Hebrew. The groom's friends and family and the bride's friends and family each shoot into their own locked album; at the reveal time the couple sets (usually the chuppah) both albums open and merge into one shared album. Guests add photos by scanning a QR code at the table, in the browser, with no install and no sign-up. It also has blurred teasers between the sides, a wedding-day schedule that can be edited in plain words, photo missions, a slideshow for the venue screen and an automatic recap video. Free for up to 60 shots per wedding; the full package is a one-time payment per wedding with no subscription. iPhone app on the App Store; works fully in the browser on Android and desktop.
+Two Sides (Hebrew: שני צדדים, "Shnei Tzdadim"; website twosides.co.il, web app app.twosides.co.il) is an Israeli wedding-day photo sharing app in Hebrew. The groom's friends and family and the bride's friends and family each shoot into their own locked album; at the reveal time the couple sets (usually the chuppah) both albums open and merge into one shared album. Guests add photos by scanning a QR code at the table, in the browser, with no install and no sign-up. It also has blurred teasers between the sides, a wedding-day schedule that can be edited in plain words, photo missions, a slideshow for the venue screen and an automatic recap video. Free for up to 60 shots per wedding; the full package is a one-time payment per wedding with no subscription. iPhone app on the App Store; works fully in the browser on Android and desktop.
 
 ## שאלות ותשובות
 
@@ -72,15 +73,15 @@ Two Sides (Hebrew: שני צדדים, "Shnei Tzdadim"; website twosides.co.il) i
 
 ## קישורים
 
-- [דף המוצר, כולל שאלות ותשובות](https://twosides.co.il/wedding-app/)
-- [מדריך: ברקוד לתמונות בחתונה, איך אוספים תמונות מהאורחים](https://twosides.co.il/wedding-app/qr-photos/)
-- [מדריך: אלבום משותף לחתונה, השוואה בין וואטסאפ, גוגל פוטוס ואפליקציה ייעודית](https://twosides.co.il/wedding-app/shared-album/)
-- [מדריך: לו״ז יום החתונה, דוגמה שעה אחרי שעה](https://twosides.co.il/wedding-app/wedding-day-schedule/)
-- [השוואה: אפליקציות לשיתוף תמונות בחתונה (שני צדדים, WedShoots, Kululu, Wedibox, גוגל פוטוס, וואטסאפ)](https://twosides.co.il/wedding-app/alternatives/)
-- [מדריך: משימות צילום לחתונה, רעיונות לחבורות ולאורחים](https://twosides.co.il/wedding-app/photo-missions/)
+- [דף המוצר, כולל שאלות ותשובות](https://twosides.co.il/)
+- [מדריך: ברקוד לתמונות בחתונה, איך אוספים תמונות מהאורחים](https://twosides.co.il/qr-photos/)
+- [מדריך: אלבום משותף לחתונה, השוואה בין וואטסאפ, גוגל פוטוס ואפליקציה ייעודית](https://twosides.co.il/shared-album/)
+- [מדריך: לו״ז יום החתונה, דוגמה שעה אחרי שעה](https://twosides.co.il/wedding-day-schedule/)
+- [השוואה: אפליקציות לשיתוף תמונות בחתונה (שני צדדים, WedShoots, Kululu, Wedibox, גוגל פוטוס, וואטסאפ)](https://twosides.co.il/alternatives/)
+- [מדריך: משימות צילום לחתונה, רעיונות לחבורות ולאורחים](https://twosides.co.il/photo-missions/)
 - [Two Sides in English](https://twosides.co.il/en/)
 - [llms-full.txt: כל התוכן של האתר בקובץ אחד](https://twosides.co.il/llms-full.txt)
-- [האפליקציה בדפדפן](https://twosides.co.il/)
+- [האפליקציה בדפדפן](https://app.twosides.co.il/)
 - [App Store](https://apps.apple.com/il/app/id6830552852)
 - [מדיניות פרטיות](https://twosides.co.il/privacy.html)
 - [תנאי שימוש](https://twosides.co.il/terms.html)

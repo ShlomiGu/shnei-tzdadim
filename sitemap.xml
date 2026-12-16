@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://twosides.co.il/wedding-app/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
-  <url><loc>https://twosides.co.il/</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
+  <url><loc>https://twosides.co.il/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
+  <url><loc>https://twosides.co.il/alternatives/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://twosides.co.il/qr-photos/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://twosides.co.il/shared-album/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://twosides.co.il/wedding-day-schedule/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://twosides.co.il/photo-missions/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://twosides.co.il/en/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://twosides.co.il/privacy.html</loc><priority>0.3</priority></url>
   <url><loc>https://twosides.co.il/terms.html</loc><priority>0.3</priority></url>
   <url><loc>https://twosides.co.il/contact.html</loc><priority>0.3</priority></url>
-  <url><loc>https://twosides.co.il/wedding-app/qr-photos/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
-  <url><loc>https://twosides.co.il/wedding-app/shared-album/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
-  <url><loc>https://twosides.co.il/wedding-app/wedding-day-schedule/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
-  <url><loc>https://twosides.co.il/wedding-app/alternatives/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://twosides.co.il/wedding-app/photo-missions/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
-  <url><loc>https://twosides.co.il/en/</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
 </urlset>

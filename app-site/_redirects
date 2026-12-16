@@ -1,0 +1,15 @@
+# app.twosides.co.il: only the web app lives here; everything else is on twosides.co.il
+/index.html        /                                     301
+/app.html          /                                     301
+/privacy.html      https://twosides.co.il/privacy.html   301
+/terms.html        https://twosides.co.il/terms.html     301
+/contact.html      https://twosides.co.il/contact.html   301
+/llms.txt          https://twosides.co.il/llms.txt       301
+/sitemap.xml       https://twosides.co.il/sitemap.xml    301
+/wedding-app/*     https://twosides.co.il/:splat         301
+/en/*              https://twosides.co.il/en/:splat      301
+/qr-photos/*       https://twosides.co.il/qr-photos/:splat 301
+/shared-album/*    https://twosides.co.il/shared-album/:splat 301
+/wedding-day-schedule/* https://twosides.co.il/wedding-day-schedule/:splat 301
+/alternatives/*    https://twosides.co.il/alternatives/:splat 301
+/photo-missions/*  https://twosides.co.il/photo-missions/:splat 301

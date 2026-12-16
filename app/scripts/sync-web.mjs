@@ -3,7 +3,9 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node
 const src = process.env.SITE_DIR || "../shnei-tzdadim/site";
 if (existsSync(src)) {
   mkdirSync("www", { recursive: true });
-  for (const f of ["index.html", "logo-mark.svg", "venues.json", "manifest.json", "privacy.html", "terms.html", "contact.html", "og.png", "icon-180.png", "icon-192.png", "icon-512.png"])
+  // the web app is app.html in the repo (index.html there is the landing page)
+  cpSync(existsSync(`${src}/app.html`) ? `${src}/app.html` : `${src}/index.html`, "www/index.html");
+  for (const f of ["logo-mark.svg", "venues.json", "manifest.json", "privacy.html", "terms.html", "contact.html", "og.png", "icon-180.png", "icon-192.png", "icon-512.png"])
     if (existsSync(`${src}/${f}`)) cpSync(`${src}/${f}`, `www/${f}`);
   // third-party libraries are served from the app itself, not from a CDN
   if (existsSync(`${src}/vendor`)) cpSync(`${src}/vendor`, "www/vendor", { recursive: true });
