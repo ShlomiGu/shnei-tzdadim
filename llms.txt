@@ -1,4 +1,4 @@
-# שני צדדים (Shnei Tzdadim)
+# שני צדדים (Two Sides, Shnei Tzdadim)
 
 > אפליקציה ישראלית בעברית ליום החתונה. חבורת החתן וחבורת הכלה מצלמות כל אחת לאלבום משלה, שולחות זו לזו טיזרים מטושטשים, וברגע החופה שני האלבומים נפתחים ונפגשים לאלבום משותף אחד. אורחים מעלים תמונות בסריקת QR, בלי התקנה.
 
@@ -26,7 +26,7 @@
 
 ## In English
 
-Shnei Tzdadim ("Two Sides") is an Israeli wedding-day photo sharing app in Hebrew. The groom's friends and family and the bride's friends and family each shoot into their own locked album; at the reveal time the couple sets (usually the chuppah) both albums open and merge into one shared album. Guests add photos by scanning a QR code at the table, in the browser, with no install and no sign-up. It also has blurred teasers between the sides, a wedding-day schedule that can be edited in plain words, photo missions, a slideshow for the venue screen and an automatic recap video. Free for up to 60 shots per wedding; the full package is a one-time payment per wedding with no subscription. iPhone app on the App Store; works fully in the browser on Android and desktop.
+Two Sides (Hebrew: שני צדדים, "Shnei Tzdadim"; website twosides.co.il) is an Israeli wedding-day photo sharing app in Hebrew. The groom's friends and family and the bride's friends and family each shoot into their own locked album; at the reveal time the couple sets (usually the chuppah) both albums open and merge into one shared album. Guests add photos by scanning a QR code at the table, in the browser, with no install and no sign-up. It also has blurred teasers between the sides, a wedding-day schedule that can be edited in plain words, photo missions, a slideshow for the venue screen and an automatic recap video. Free for up to 60 shots per wedding; the full package is a one-time payment per wedding with no subscription. iPhone app on the App Store; works fully in the browser on Android and desktop.
 
 ## שאלות ותשובות
 
@@ -72,12 +72,12 @@ Shnei Tzdadim ("Two Sides") is an Israeli wedding-day photo sharing app in Hebre
 
 ## קישורים
 
-- [דף המוצר, כולל שאלות ותשובות](https://shlomigu.github.io/shnei-tzdadim/wedding-app/)
-- [מדריך: ברקוד לתמונות בחתונה, איך אוספים תמונות מהאורחים](https://shlomigu.github.io/shnei-tzdadim/wedding-app/qr-photos/)
-- [מדריך: אלבום משותף לחתונה, השוואה בין וואטסאפ, גוגל פוטוס ואפליקציה ייעודית](https://shlomigu.github.io/shnei-tzdadim/wedding-app/shared-album/)
-- [מדריך: לו״ז יום החתונה, דוגמה שעה אחרי שעה](https://shlomigu.github.io/shnei-tzdadim/wedding-app/wedding-day-schedule/)
-- [האפליקציה בדפדפן](https://shlomigu.github.io/shnei-tzdadim/)
+- [דף המוצר, כולל שאלות ותשובות](https://twosides.co.il/wedding-app/)
+- [מדריך: ברקוד לתמונות בחתונה, איך אוספים תמונות מהאורחים](https://twosides.co.il/wedding-app/qr-photos/)
+- [מדריך: אלבום משותף לחתונה, השוואה בין וואטסאפ, גוגל פוטוס ואפליקציה ייעודית](https://twosides.co.il/wedding-app/shared-album/)
+- [מדריך: לו״ז יום החתונה, דוגמה שעה אחרי שעה](https://twosides.co.il/wedding-app/wedding-day-schedule/)
+- [האפליקציה בדפדפן](https://twosides.co.il/)
 - [App Store](https://apps.apple.com/il/app/id6830552852)
-- [מדיניות פרטיות](https://shlomigu.github.io/shnei-tzdadim/privacy.html)
-- [תנאי שימוש](https://shlomigu.github.io/shnei-tzdadim/terms.html)
-- [יצירת קשר](https://shlomigu.github.io/shnei-tzdadim/contact.html)
+- [מדיניות פרטיות](https://twosides.co.il/privacy.html)
+- [תנאי שימוש](https://twosides.co.il/terms.html)
+- [יצירת קשר](https://twosides.co.il/contact.html)
