@@ -645,7 +645,7 @@ var KB = [
   a:"אני העוזר של שני צדדים, ואני מכיר את האפליקציה לעומק. אפשר לשאול אותי על כל דבר שקשור אליה, ואם תרצו לדבר עם אדם, אפשר לכתוב לנו.",
   l:[["יצירת קשר","contact.html"]], f:["what","price"]},
  {id:"congrats", w:0.5, k:["מתחתנים","מתחתן","מתחתנת","התארסנו","התארסתי","החתונה שלנו","החתונה שלי"],
-  a:"מזל טוב! 💍 שני צדדים נבנתה בדיוק בשביל היום הזה. רוצים שאסביר איך זה עובד, או כמה זה עולה?",
+  a:"מזל טוב! שני צדדים נבנתה בדיוק בשביל היום הזה. רוצים שאסביר איך זה עובד, או כמה זה עולה?",
   f:["what","price","start"]}
 ];
 var Q = {what:"מה זה שני צדדים?",peek:"הצד השני באמת לא יכול להציץ?",reveal:"מתי האלבומים נפתחים?",price:"כמה זה עולה?",limit:"מה קורה אחרי 60 צילומים?",guests:"איך האורחים מעלים תמונות?",qrcount:"כמה ברקודים להדפיס?",signal:"ואם אין קליטה באולם?",signup:"צריך להירשם?",devices:"זה עובד באנדרואיד?",after:"מה קורה לתמונות אחרי החתונה?",quality:"התמונות נשמרות באיכות מלאה?",photographer:"זה מחליף צלם?",compare:"במה זה שונה מוואטסאפ?",teasers:"מה זה טיזרים?",letter:"מה זה המכתב החתום?",schedule:"איך עובד הלו״ז?",reception:"מתי לעשות צילומי זוג?",status:"מה עוד יש ביום עצמו?",missions:"מה זה משימות צילום?",recap:"יש סרטון סיכום?",slideshow:"אפשר להציג תמונות על המסך באולם?",privacy:"מה עם הפרטיות?",viewlink:"איך משתפים את האלבום עם המשפחה?",start:"איך פותחים חתונה?",join:"קיבלתי קוד, מה עושים?",crews:"מי נמצא בכל חבורה?",language:"יש באנגלית?",contact:"איך מדברים איתכם?",share:"איך משתפים עם חברים?"};
@@ -678,7 +678,7 @@ function reply(it){
  },reduce?150:550+Math.min(1100,text.length*4));
 }
 function ask(q){q=String(q||"").trim();if(!q||busy)return;open();add("me",q);inp.value="";reply(match(q))}
-function greet(){if(log.children.length)return;var m=add("bot","היי 👋 אני העוזר של שני צדדים. אפשר לשאול אותי כל דבר על האפליקציה, ואני אענה. על מה תרצו לשאול?");chips(["price","guests","peek","devices","after","compare"])}
+function greet(){if(log.children.length)return;var m=add("bot","היי, אני העוזר של שני צדדים. אפשר לשאול אותי כל דבר על האפליקציה, ואני אענה. על מה תרצו לשאול?");chips(["price","guests","peek","devices","after","compare"])}
 function open(focusInput){if(!opened){opened=true;lastFocus=d.activeElement;P.hidden=false;fab.setAttribute("aria-expanded","true");d.documentElement.classList.add("qa-open");greet();scroll();
  if(focusInput!==false&&fine)inp.focus();else P.querySelector(".qa-top h3").focus()}}
 function close(){if(!opened)return;opened=false;P.hidden=true;fab.setAttribute("aria-expanded","false");d.documentElement.classList.remove("qa-open");(lastFocus&&lastFocus.focus?lastFocus:fab).focus()}
